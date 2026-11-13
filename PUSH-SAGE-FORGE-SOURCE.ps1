@@ -68,6 +68,12 @@ try {
         foreach ($file in $excludeFiles) { $robocopyArgs += @('/XF', $file) }
         & robocopy @robocopyArgs
         if ($LASTEXITCODE -ge 8) { throw "Robocopy failed with exit code $LASTEXITCODE." }
+        $syntheticReplay = Join-Path $SourceRoot 'tests\fixtures\synthetic-format271.replay'
+        if (Test-Path $syntheticReplay) {
+            $fixtureTarget = Join-Path $CloneRoot 'tests\fixtures'
+            New-Item -ItemType Directory -Path $fixtureTarget -Force | Out-Null
+            Copy-Item -Path $syntheticReplay -Destination (Join-Path $fixtureTarget 'synthetic-format271.replay') -Force
+        }
 
         $gitIgnore = Join-Path $CloneRoot '.gitignore'
         $requiredIgnores = @(

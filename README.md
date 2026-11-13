@@ -1,6 +1,6 @@
 # SAGE FORGE — Brawlhalla Player Development Workspace
 
-**Staged source import: v9.5.1**
+**Staged source import: v9.5.2**
 
 SAGE FORGE is a local-first player-development and replay-review workspace. It combines a static web shell, React/Vite UI, a local Node server, and an optional Python FastAPI sidecar.
 
@@ -42,3 +42,15 @@ The production Vite build was not verified in the authoring environment because 
 ## Privacy and repository hygiene
 
 Do not commit API keys, .env files, local replay recordings, caches, node_modules, generated dist output, or runtime logs. Use the supplied .gitignore and the PowerShell publish helper's exclusion list.
+
+## v9.5.2 Windows launcher fix
+
+The launcher now validates the Vite-generated code-split module graph instead of requiring dist/ui/forge-ui.js itself to be large. See docs/RELEASE_NOTES_v9.5.2.md.
+
+## Full source publishing and GitHub prerelease
+
+From the complete extracted v9.5.2 project root, install Git for Windows and GitHub CLI, run gh auth login, then execute PUSH-SAGE-FORGE-SOURCE.ps1 to publish the complete source tree as ordinary files (no ZIP in the Git tree). To publish/update the v9.5.2 testing prerelease and attach the ZIP as a GitHub Release asset, run:
+
+    .\PUBLISH-SAGE-FORGE-GITHUB.ps1 -ReleaseAsset "C:\path\to\SAGE-FORGE-v9.5.2-windows-hotfix.zip"
+
+The GitHub Release is a prerelease by default. The ZIP is a Release asset, not a source-tree ZIP commit.
