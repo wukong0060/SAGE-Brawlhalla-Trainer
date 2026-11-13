@@ -34,7 +34,7 @@ try {
    }
    & $npm.Source 'run' 'build'
    if ($LASTEXITCODE -ne 0) { throw 'npm run build failed; source and release were not published.' }
-   & $node.Source 'scripts\\validate-vite-bundle.mjs' 'dist'
+   & $node.Source 'scripts\validate-vite-bundle.mjs' 'dist'
    if ($LASTEXITCODE -ne 0) { throw 'Vite bundle validation failed; source and release were not published.' }
  } finally { Pop-Location }
  Write-Host '[SAGE FORGE] Pushing complete source as normal Git files...' -ForegroundColor Cyan
