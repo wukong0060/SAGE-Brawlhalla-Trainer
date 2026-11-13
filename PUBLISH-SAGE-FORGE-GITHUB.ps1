@@ -6,6 +6,7 @@ param(
  [string]$ReleaseAsset='',
  [string]$Repository='wukong0060/SAGE-Brawlhalla-Trainer',
  [string]$Branch='feat/sage-forge-v9.5.1-source-import',
+ [switch]$RunChecks,
  [switch]$StableRelease
 )
 Set-StrictMode -Version 2.0
@@ -20,6 +21,22 @@ try {
  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Install GitHub CLI from https://cli.github.com/.' }
  & gh auth status
  if ($LASTEXITCODE -ne 0) { throw 'Run gh auth login before publishing.' }
+ $node=Get-Command 'node.exe' -ErrorAction SilentlyContinue
+ if (-not $node) { $node=Get-Command 'node' -ErrorAction SilentlyContinue }
+ $npm=Get-Command 'npm.cmd' -ErrorAction SilentlyContinue
+ if (-not $npm) { $npm=Get-Command 'npm' -ErrorAction SilentlyContinue }
+ if (-not $node -or -not $npm) { throw 'Node.js and npm are required. Run the Windows webapp builder first.' }
+ Push-Location $root
+ try {
+   if ($RunChecks) {
+     & $npm.Source 'run' 'check'
+     if ($LASTEXITCODE -ne 0) { throw 'npm run check failed; source and release were not published.' }
+   }
+   & $npm.Source 'run' 'build'
+   if ($LASTEXITCODE -ne 0) { throw 'npm run build failed; source and release were not published.' }
+   & $node.Source 'scripts\\validate-vite-bundle.mjs' 'dist'
+   if ($LASTEXITCODE -ne 0) { throw 'Vite bundle validation failed; source and release were not published.' }
+ } finally { Pop-Location }
  Write-Host '[SAGE FORGE] Pushing complete source as normal Git files...' -ForegroundColor Cyan
  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $sourcePublisher -Branch $Branch
  if ($LASTEXITCODE -ne 0) { throw 'Source upload failed; release not created.' }

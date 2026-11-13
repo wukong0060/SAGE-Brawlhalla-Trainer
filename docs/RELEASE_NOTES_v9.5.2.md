@@ -17,7 +17,7 @@ The Windows installation completed npm ci and the production Vite build succeede
 
 ## Verification
 
-- Node tests: 731 passed, 0 failed, 2 skipped.
+- Node tests: 732 passed, 0 failed, 2 skipped.
 - Python backend tests: 76 passed, 1 skipped.
 - Asset checks: 70/70 generated SVGs parse.
 - Fingerprint parity: 8/8 observations agree.
