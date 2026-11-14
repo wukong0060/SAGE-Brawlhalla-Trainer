@@ -2,14 +2,31 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("GitHub publisher validates build output before pushing and can publish a prerelease asset",async()=>{
- const s=await readFile(new URL("../PUBLISH-SAGE-FORGE-GITHUB.ps1",import.meta.url),"utf8");
- assert.match(s,/gh auth status/);
- assert.match(s,/npm\\.Source/);
- assert.match(s,/validate-vite-bundle\\.mjs/);
- assert.match(s,/PUSH-SAGE-FORGE-SOURCE\\.ps1/);
- assert.match(s,/release','create/);
- assert.match(s,/--prerelease/);
- assert.match(s,/gh release upload/);
- assert.match(s,/ReleaseAsset/);
+const scriptUrl = new URL("../PUBLISH-SAGE-FORGE-GITHUB.ps1", import.meta.url);
+
+test("GitHub publisher builds and validates before pushing source or creating a Release", async () => {
+  const script = await readFile(scriptUrl, "utf8");
+  for (const contract of [
+    "Invoke-Native 'gh' @('auth','status')",
+    "npm ci",
+    "validate-vite-bundle.mjs",
+    "PUSH-SAGE-FORGE-SOURCE.ps1",
+    "System.IO.Compression.ZipFile]::CreateFromDirectory",
+    "Get-FileHash -Path $zipPath -Algorithm SHA256",
+    "'release','create'",
+    "'release','upload'",
+    "--prerelease",
+    "release-assets"
+  ]) assert.ok(script.includes(contract), `Publisher is missing contract: ${contract}`);
+});
+
+test("GitHub release ZIP stays outside Git history and private runtime data is excluded", async () => {
+  const script = await readFile(scriptUrl, "utf8");
+  for (const contract of [
+    "'node_modules'",
+    "'.env.*'",
+    "'*.replay'",
+    "'release-assets'",
+    "The ZIP was uploaded as a Release asset only; it was not committed"
+  ]) assert.ok(script.includes(contract), `Publisher is missing exclusion contract: ${contract}`);
 });
