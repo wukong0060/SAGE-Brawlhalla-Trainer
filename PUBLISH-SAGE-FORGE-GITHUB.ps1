@@ -89,6 +89,13 @@ try {
         New-Item -ItemType Directory -Path $fixtureDirectory -Force | Out-Null
         Copy-Item -Path $syntheticFixture -Destination (Join-Path $fixtureDirectory 'synthetic-format271.replay') -Force
     }
+    # Keep the non-secret environment template required by the sidecar setup test.
+    $safeEnvExample = Join-Path $root 'backend\.env.example'
+    if (Test-Path $safeEnvExample -PathType Leaf) {
+        $backendDirectory = Join-Path $tempStage 'backend'
+        New-Item -ItemType Directory -Path $backendDirectory -Force | Out-Null
+        Copy-Item -Path $safeEnvExample -Destination (Join-Path $backendDirectory '.env.example') -Force
+    }
     Copy-Item -Path (Join-Path $root 'dist') -Destination (Join-Path $tempStage 'dist') -Recurse -Force
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     if (Test-Path $checksumPath) { Remove-Item $checksumPath -Force }
