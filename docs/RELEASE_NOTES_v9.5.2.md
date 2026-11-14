@@ -1,7 +1,7 @@
 # SAGE FORGE v9.5.2 — Windows Vite code-split launcher hotfix
 
 **Release type:** Testing prerelease / engineering hotfix  
-**Date:** 2026-11-13
+**Date:** 2026-11-14
 
 ## User-reported issue
 
@@ -17,14 +17,14 @@ The Windows installation completed npm ci and the production Vite build succeede
 
 ## Verification
 
-- Node tests: 732 passed, 0 failed, 2 skipped.
+- Node tests: 734 passed, 0 failed, 2 skipped (736 total).
 - Python backend tests: 76 passed, 1 skipped.
 - Asset checks: 70/70 generated SVGs parse.
 - Fingerprint parity: 8/8 observations agree.
 - Register and prompt inventory checks passed.
 - ZIP integrity and clean-extract test suites passed.
 
-The actual Windows test is the user's next step. The earlier Windows output proved npm ci and Vite build succeeded before the obsolete entrypoint-size check failed. This release fixes that check.
+The actual Windows test is the user's next step. The GitHub publisher now uses the .NET ZIP API so hidden project files are retained. It preserves the Forge-authored synthetic replay fixture required by the parser test while continuing to exclude personal replay recordings. The earlier Windows output proved npm ci and Vite build succeeded before the obsolete entrypoint-size check failed. This release fixes that check.
 
 ## Remaining limits
 
