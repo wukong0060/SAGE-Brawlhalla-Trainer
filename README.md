@@ -6,11 +6,11 @@ SAGE FORGE is a local-first player-development and replay-review workspace. It c
 
 ## Current repository state
 
-This branch publishes the Windows bootstrap and prompt-audit documentation as a staged import. It does **not yet contain the entire 576-file application source tree**. The complete source is available in the v9.5.1 project directory from the project handoff. Run PUSH-SAGE-FORGE-SOURCE.ps1 from that complete extracted project root to copy the normal source files into this branch and push them to GitHub. No ZIP is committed to this repository.
+This branch publishes the Windows bootstrap and prompt-audit documentation as a staged import. It does **not yet contain the entire 576-file application source tree**. The complete source is available in the v9.5.2 project directory from the project handoff. Run PUSH-SAGE-FORGE-SOURCE.ps1 from that complete extracted project root to copy the normal source files into this branch and push them to GitHub. No ZIP is committed to this repository.
 
 ## Windows setup
 
-1. Extract the full SAGE FORGE v9.5.1 project directory.
+1. Extract the full SAGE FORGE v9.5.2 project directory.
 2. Open PowerShell in its root.
 3. Run:
 
@@ -25,13 +25,13 @@ The setup script checks Node/npm, installs locked dependencies with npm ci, runs
 The project indexes 1,320 source candidates from the supplied prompt text and developer guide. Repeated-text grouping is a review aid only; it does not prove feature implementation. Requirements remain unaudited until mapped to source code, tests, and runtime evidence.
 
 See:
-- docs/PROMPT_COVERAGE_STATUS_v9.5.1.md
+- docs/PROMPT_COVERAGE_STATUS_v9.5.2.md
 - docs/PROMPT_PATH_REFERENCE_AUDIT.csv
 
 ## Verification and limits
 
-The latest v9.5.1 source validation recorded:
-- Node: 726 passed, 0 failed, 2 skipped.
+The latest v9.5.2 source validation recorded:
+- Node: 734 passed, 0 failed, 2 skipped.
 - Python: 76 passed, 1 skipped.
 - JS/Python replay-fingerprint parity: 8/8 matched.
 - Generated SVG validation: 70/70 passed.
