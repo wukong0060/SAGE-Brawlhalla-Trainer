@@ -1,6 +1,6 @@
 # SAGE FORGE — Brawlhalla Player Development Workspace
 
-**Staged source import: v9.5.1**
+**Staged source import: v9.5.2**
 
 SAGE FORGE is a local-first player-development and replay-review workspace. It combines a static web shell, React/Vite UI, a local Node server, and an optional Python FastAPI sidecar.
 
@@ -42,3 +42,25 @@ The production Vite build was not verified in the authoring environment because 
 ## Privacy and repository hygiene
 
 Do not commit API keys, .env files, local replay recordings, caches, node_modules, generated dist output, or runtime logs. Use the supplied .gitignore and the PowerShell publish helper's exclusion list.
+
+## v9.5.2 Windows launcher fix
+
+The launcher now validates the Vite-generated code-split module graph instead of requiring dist/ui/forge-ui.js itself to be large. See docs/RELEASE_NOTES_v9.5.2.md.
+
+## Full source publishing and GitHub prerelease
+
+From the complete extracted v9.5.2 project root, install Git for Windows and GitHub CLI, then authenticate with:
+
+    gh auth login
+
+Run the following to rebuild, validate the code-split Vite bundle, push source files, create a source-plus-dist test ZIP, calculate SHA-256, and publish/update the GitHub prerelease with both assets:
+
+    .\PUBLISH-SAGE-FORGE-GITHUB.ps1 -RunChecks
+
+The publisher creates its ZIP in release-assets/ and excludes that directory from Git commits. It preserves the Forge-authored tests/fixtures/synthetic-format271.replay test fixture but excludes personal replay recordings. Hidden files are included in the Release ZIP. The ZIP is a Release asset only; it is not committed to Git history.
+
+The release publisher requires Git for Windows, GitHub CLI, an authenticated GitHub account, Node/npm, and an internet connection. The default release is a prerelease; use -StableRelease only when intentionally publishing a stable release.
+
+## v9.5.2 validation
+
+Latest source checks: 734 Node tests passed, 0 failed, 2 skipped; Python backend 76 passed, 1 skipped; replay fingerprint parity 8/8; 70/70 SVG assets validated. The production Vite build should be run on the test PC before publishing.
