@@ -17,7 +17,8 @@ test("GitHub publisher builds and validates before pushing source or creating a 
     "'release','upload'",
     "--prerelease",
     "release-assets",
-    "synthetic-format271.replay"
+    "synthetic-format271.replay",
+    "backend\\.env.example"
   ]) assert.ok(script.includes(contract), `Publisher is missing contract: ${contract}`);
 });
 
@@ -38,5 +39,6 @@ test("source publishing keeps only Forge's synthetic replay fixture and ignores 
   assert.ok(script.includes("'*.replay'"));
   assert.ok(script.includes("!tests/fixtures/synthetic-format271.replay"));
   assert.ok(script.includes("Copy-Item -Path $syntheticFixture"));
+  assert.ok(script.includes("backend\\.env.example"));
   assert.ok(script.includes("'release-assets'"));
 });
