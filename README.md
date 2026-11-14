@@ -57,7 +57,7 @@ Run the following to rebuild, validate the code-split Vite bundle, push source f
 
     .\PUBLISH-SAGE-FORGE-GITHUB.ps1 -RunChecks
 
-The publisher creates its ZIP in release-assets/ and excludes that directory from Git commits. It preserves the Forge-authored tests/fixtures/synthetic-format271.replay test fixture but excludes personal replay recordings. Hidden files are included in the Release ZIP. The ZIP is a Release asset only; it is not committed to Git history.
+The publisher creates its ZIP in release-assets/ and excludes that directory from Git commits. It preserves the Forge-authored tests/fixtures/synthetic-format271.replay test fixture and the safe backend/.env.example template, but excludes personal replay recordings and populated .env files. Hidden files are included in the Release ZIP. The ZIP is a Release asset only; it is not committed to Git history.
 
 The release publisher requires Git for Windows, GitHub CLI, an authenticated GitHub account, Node/npm, and an internet connection. The default release is a prerelease; use -StableRelease only when intentionally publishing a stable release.
 
