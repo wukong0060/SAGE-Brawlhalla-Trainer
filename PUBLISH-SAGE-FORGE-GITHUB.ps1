@@ -81,6 +81,14 @@ try {
     foreach ($file in $excludeFiles) { $copyArgs += @('/XF',$file) }
     & robocopy @copyArgs
     if ($LASTEXITCODE -ge 8) { throw "Release source staging failed with robocopy exit code $LASTEXITCODE." }
+    # Keep the synthetic fixture required by the replay-parser regression suite;
+    # all user replay recordings remain excluded by the *.replay filter above.
+    $syntheticFixture = Join-Path $root 'tests\fixtures\synthetic-format271.replay'
+    if (Test-Path $syntheticFixture -PathType Leaf) {
+        $fixtureDirectory = Join-Path $tempStage 'tests\fixtures'
+        New-Item -ItemType Directory -Path $fixtureDirectory -Force | Out-Null
+        Copy-Item -Path $syntheticFixture -Destination (Join-Path $fixtureDirectory 'synthetic-format271.replay') -Force
+    }
     Copy-Item -Path (Join-Path $root 'dist') -Destination (Join-Path $tempStage 'dist') -Recurse -Force
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     if (Test-Path $checksumPath) { Remove-Item $checksumPath -Force }
