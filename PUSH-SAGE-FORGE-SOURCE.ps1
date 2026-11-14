@@ -52,6 +52,13 @@ try {
       New-Item -ItemType Directory -Path $fixtureDirectory -Force | Out-Null
       Copy-Item -Path $syntheticFixture -Destination (Join-Path $fixtureDirectory 'synthetic-format271.replay') -Force
     }
+    # Keep the safe sidecar template; all populated .env files remain excluded.
+    $safeEnvExample = Join-Path $SourceRoot 'backend\.env.example'
+    if (Test-Path $safeEnvExample -PathType Leaf) {
+      $backendDirectory = Join-Path $CloneRoot 'backend'
+      New-Item -ItemType Directory -Path $backendDirectory -Force | Out-Null
+      Copy-Item -Path $safeEnvExample -Destination (Join-Path $backendDirectory '.env.example') -Force
+    }
     $ignore = Join-Path $CloneRoot '.gitignore'
     $rules = @('.env','.env.*','!.env.example','node_modules/','dist/','.venv/','__pycache__/','.pytest_cache/','.forge-runtime/','target/','release-assets/','*.log','*.replay','!tests/fixtures/synthetic-format271.replay','*.zip','*.7z','*.rar')
     $existing = if (Test-Path $ignore) { Get-Content $ignore } else { @() }
