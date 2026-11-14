@@ -45,8 +45,15 @@ try {
     foreach ($file in $excludeFiles) { $copyArgs += @('/XF',$file) }
     & robocopy @copyArgs
     if ($LASTEXITCODE -ge 8) { throw "Robocopy failed with exit code $LASTEXITCODE." }
+    # Preserve the Forge-authored synthetic parser fixture; personal recordings stay excluded.
+    $syntheticFixture = Join-Path $SourceRoot 'tests\fixtures\synthetic-format271.replay'
+    if (Test-Path $syntheticFixture -PathType Leaf) {
+      $fixtureDirectory = Join-Path $CloneRoot 'tests\fixtures'
+      New-Item -ItemType Directory -Path $fixtureDirectory -Force | Out-Null
+      Copy-Item -Path $syntheticFixture -Destination (Join-Path $fixtureDirectory 'synthetic-format271.replay') -Force
+    }
     $ignore = Join-Path $CloneRoot '.gitignore'
-    $rules = @('.env','.env.*','!.env.example','node_modules/','dist/','.venv/','__pycache__/','.pytest_cache/','.forge-runtime/','target/','release-assets/','*.log','*.replay','*.zip','*.7z','*.rar')
+    $rules = @('.env','.env.*','!.env.example','node_modules/','dist/','.venv/','__pycache__/','.pytest_cache/','.forge-runtime/','target/','release-assets/','*.log','*.replay','!tests/fixtures/synthetic-format271.replay','*.zip','*.7z','*.rar')
     $existing = if (Test-Path $ignore) { Get-Content $ignore } else { @() }
     Set-Content -Path $ignore -Value @($existing + $rules | Select-Object -Unique) -Encoding UTF8
     Invoke-Git @('add','--all') 'Git staging'
