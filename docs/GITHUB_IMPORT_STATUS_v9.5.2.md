@@ -2,7 +2,7 @@
 
 This branch is a staged/partial import until the full source publisher has run from the complete extracted project tree.
 
-The source publisher now preserves the explicitly synthetic test replay fixture needed by the Node regression suite while excluding user replay recordings, archives, secrets and caches.
+The source publisher now preserves the Forge-authored synthetic replay fixture and the safe backend/.env.example template required by tests/setup. It still excludes user replay recordings, populated environment files, archives, secrets and caches.
 
 The v9.5.2 launcher hotfix validates Vite's complete code-split import graph instead of applying a minimum size requirement to the 36-byte entrypoint.
 
