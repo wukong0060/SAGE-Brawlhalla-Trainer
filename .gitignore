@@ -12,6 +12,9 @@ coverage/
 .cache/
 *.log
 *.replay
+!tests/fixtures/synthetic-format271.replay
 *.zip
 *.7z
 *.rar
+
+release-assets/

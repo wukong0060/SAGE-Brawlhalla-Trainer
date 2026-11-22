@@ -265,13 +265,17 @@ try {
     Write-Step 'Building the production webapp (static shell + React/Vite workspace).'
     Invoke-NativeChecked -Executable $runtime.Npm -Arguments @('run', 'build') -Label 'npm run build'
 
-    $distIndex = Join-Path $ProjectRoot 'dist\index.html'
-    $reactBundle = Join-Path $ProjectRoot 'dist\ui\forge-ui.js'
-    if (-not (Test-Path $distIndex)) { throw 'Build did not produce dist\index.html. The webapp will not be launched.' }
-    if (-not (Test-Path $reactBundle)) { throw 'Build did not produce dist\ui\forge-ui.js. The React workspace bundle is missing; the webapp will not be launched.' }
-    $bundleSize = (Get-Item $reactBundle).Length
-    if ($bundleSize -lt 10000) { throw "React bundle is unexpectedly small ($bundleSize bytes). Refusing to launch a likely incomplete build." }
-    Write-Ok "Production files verified: dist\index.html and dist\ui\forge-ui.js ($([Math]::Round($bundleSize / 1KB, 1)) KB)."
+    $distRoot = Join-Path $ProjectRoot 'dist'
+    $bundleValidator = Join-Path $ProjectRoot 'scripts\validate-vite-bundle.mjs'
+    if (-not (Test-Path (Join-Path $distRoot 'index.html'))) {
+        throw 'Build did not produce dist\index.html. The webapp will not be launched.'
+    }
+    if (-not (Test-Path $bundleValidator)) {
+        throw 'scripts\validate-vite-bundle.mjs is missing. Cannot validate the React/Vite production output.'
+    }
+    Write-Step 'Validating the Vite entrypoint and its code-split JavaScript chunks.'
+    Invoke-NativeChecked -Executable $runtime.Node -Arguments @($bundleValidator, $distRoot) -Label 'React/Vite bundle graph validation'
+    Write-Ok 'The React entrypoint, generated chunks, and local module imports are present and consistent.'
 
     if ($WithAIBackend) { Start-PythonSidecar }
 
