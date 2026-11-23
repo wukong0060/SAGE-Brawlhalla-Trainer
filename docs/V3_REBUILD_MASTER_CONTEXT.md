@@ -37,9 +37,9 @@ The workout-app inspiration is a progression model: clear onboarding, a personal
 
 ## User-supplied V10.0 content map
 
-The 120-system playbook is a requirements source, not an automatically verified mechanics database. Its subject areas include telemetry, controls, connection context, movement, dodging, opponent observation, ranked adaptation, survival, character/game knowledge, match review, team mode, tournaments, mental preparation and progression logs.
+The 120-system playbook is a requirements source, not an automatically verified mechanics database. Safe product themes include telemetry, controls and connection context, general movement awareness, ranked adaptation, opponent observation, recovery and stage awareness, match review, team coordination, tournaments, mental preparation and progression logs.
 
-The full original material and the prior pasted discussion exports are preserved in the local foundation package under `research/source-material/`. The project keeps original text unchanged and puts corrections in separate, cited knowledge records.
+Weapon-use instructions, weapon-combo lessons, and tactical guidance for using weapons are not part of this project build.
 
 ## Content-quality policy
 
@@ -52,16 +52,18 @@ Every technical claim needs:
 - known limitations;
 - a changelog when corrected.
 
-Community advice stays community-reported. User-supplied claims remain user-supplied. A past assistant response is not an authoritative source. Frame, timing, roster, stance and combo claims must not be labeled verified without reproducible evidence.
+Community advice stays community-reported. User-supplied claims remain user-supplied. A past assistant response is not an authoritative source. Frame, timing and roster claims must not be labeled verified without reproducible evidence.
 
 ## Source import status
 
-Imported into the local package:
+Reviewed in the current conversation:
 - V10.0 120-system playbook text;
 - two prior conversation research-note exports;
-- three user-provided Reddit/Steam research URLs, recorded for later source review.
+- three user-provided Reddit/Steam reference URLs, recorded for later review.
 
-**Pending:** the user supplied `https://chatgpt.com/c/6b033b2b-3108-83e9-a21f-9dc18e153078`, but this `/c/` route could not be retrieved from the available session. It is not treated as imported. Request a working public Share link or exported conversation text before claiming the shared conversation is included.
+The local foundation package contains a source index and coverage map, not copies of the full source discussions.
+
+**Pending:** the user supplied `https://chatgpt.com/c/6b033b2b-3108-83e9-a21f-9dc18e153078`, but this `/c/` route could not be retrieved from the available session. It is not treated as imported. A working public Share link or exported conversation text is required before claiming the shared conversation is included.
 
 ## Current implementation foundation
 
