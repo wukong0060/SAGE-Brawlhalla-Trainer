@@ -13,7 +13,7 @@ are in [`docs/decisions/`](decisions/README.md).
 | Local-first core | State schema v3, ordered migrations (v1 → v2 → v3), repair-on-load, blocked screen for newer or unreadable data, checksummed backup/restore, and a **restore preview** — the chosen file is verified and summarised (export date, app version, counts) and nothing is replaced until you confirm. Settings → Data shows the stored size and can clear one section at a time behind a confirming click, keeping profile, settings and every other section. | `storage-backup.test.ts` (`storageBytes`, `clearSection`), `packages/core` `tsc`, live browser check |
 | First use | Onboarding (profile, goal, weekly target, up to three legends, optional preferred legend). | web `tsc`, preview walkthrough |
 | Home | Ranked mini-profile with synced Elo, tier banner, next-tier gap from labelled community cutoffs, and an **Elo trend line graph** built from saved syncs — segments are green when Elo rose and red when it dropped since the previous sync, grey on no change, with a "since first sync" summary and a **range selector** (7 days / 30 days / All, default All). Week plan and today's tasks. | `brawlhalla.test.ts` (`eloTrend` with and without a range window), live browser check with a synthetic 7-sync history |
-| Training | 20 authored drills with scoring, timers and a drill log; session logging; **search** by title, summary, step or success criteria (every word must match) plus area and tier filters; **Surprise me** starts a random drill from the filtered matches. | `drills.test.ts` (`filterDrills`), `plan.test.ts`, live browser check |
+| Training | 20 authored drills with scoring, timers and a drill log; session logging; **search** by title, summary, step or success criteria (every word must match) plus area and tier filters; **Surprise me** starts a random drill from the filtered matches. **From your review notes**: when a replay note from the last 30 days has a next action or a mistake marker, a matching drill from that area is suggested (up to three, newest note first); nothing opens or is logged until the player presses Open. | `drills.test.ts` (`filterDrills`), `plan.test.ts`, `habits.test.ts` (`practiceSuggestions`), live browser check |
 | Guided assessment & planning | Self-assessment, dimension scores and a generated weekly plan. | `assessment.test.ts`, `plan.test.ts` |
 | Ranked | Ranked session and set logging, opponent observations, stopping rule. When the newest event debrief wrote a next action, the session start form shows it with a *Use as intention* button that fills the intention field. | `ranked.test.ts`, `events.test.ts` (`latestEventFocus`), live browser check |
 | Events & tournaments | Event debriefs (name, date, event type, format, placement, sets won/lost, what held up, what to fix, one next action) with totals and a history list on Ranked. Pure record keeping — no brackets or fetched results. | `events.test.ts`, preview form + saved debrief |
@@ -21,26 +21,26 @@ are in [`docs/decisions/`](decisions/README.md).
 | Calendar & reminders | Monday-first weekly calendar on Progress (7 day cells, planned sessions for today and later, logged time, ticks); reminders with date, time and one-off/weekly repeat; today's reminders on Home. **In-app only** — no notification permission, no background run, no system notifications. | `calendar.test.ts`, preview add-reminder flow |
 | Review | Replay notes by file name with markers, summary, next action and area tags; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). The notes list has **search** (every word matches title, file name, summary, next action or marker text, case-insensitive) plus area and last-edited (7 / 30 days) filters, an "N of M" count, *Clear filters* and a no-match state. | `replays.test.ts` (`filterReplayNotes`), `fixtures.test.ts`, live browser check |
 | Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, content tests; in-app browser on 24 Dec 2026 (sample clip and local-file input): decode, play/pause, +1 frame, A–B loop wrap during live playback, −1 frame after pause, marker saved from the playhead — see ADR 0004 |
-| Progress | Elo trend graph (same green/red line as Home, with the same 7 days / 30 days / All range selector), rating stats, dimension progress and summary cards. | `progress.test.ts`, `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts`, live browser check |
+| Progress | Elo trend graph (same green/red line as Home, with the same 7 days / 30 days / All range selector), rating stats, dimension progress and summary cards. **Patterns in your log**: the player's own logged drills and ranked sets grouped by local time of day (counts and win rate per bucket), and a comparison of ranked sets per week in weeks with logged drills against weeks with ranked sets only — shown only with at least two of each week type in the last eight, and labelled as a hint from the log, not evidence of cause. | `progress.test.ts`, `habits.test.ts` (`timeOfDayPatterns`, `practiceOutcomeHint`), `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts`, live browser check |
 | Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. | `content.test.ts` |
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
-| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and four practice guides (training mode, replay review, screen and controls, session structure — 7, 7, 7 and 6 sections) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 4 practice guides (3 `community`, 1 `authored`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.11`. | `content.test.ts` |
-| Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (113 links in 32 Markdown files, 0 broken) |
+| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and five practice guides (training mode, replay review, screen and controls, session structure, observation procedure — 7, 7, 7, 6 and 6 sections) rendered from typed content. | `content.test.ts`, preview |
+| Content | 20 drills, 5 bot gates, 8 library articles, 5 practice guides (3 `community`, 2 `authored`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.12`. | `content.test.ts` |
+| Docs | Seven ADRs, content policy, a [file-type capability page](file-types.md) generated from the registry by `scripts/write-file-types-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated page checked by `content.test.ts`; relative links checked by a one-off script on 24 Dec 2026 (123 links in 33 Markdown files, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
 
-Current automated check: **281 tests in 21 files** (including
+Current automated check: **293 tests in 22 files** (including
 `packages/core/test/fixtures.test.ts`, `calendar.test.ts`, `events.test.ts`,
-`goals.test.ts`, `tracker.test.ts`, `legends.test.ts`), TypeScript checks for
+`goals.test.ts`, `tracker.test.ts`, `legends.test.ts`, `habits.test.ts`), TypeScript checks for
 core and web, and a production Vite build. GitHub Actions `CI`
 (`.github/workflows/ci.yml`) runs the same check on Node 20 (job `web`) and
 `cargo check` for the Tauri shell on Ubuntu (job `desktop`); first green run
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.11`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.12`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -201,6 +201,32 @@ method-level ideas only). The guide tests now accept `authored` or `community`
 examples as before. Numeric balance and design values from the research were
 not used, and the Wukong manual's `[DESIGN]` Spear sheet stays out. Content
 data changed, so `CONTENT_VERSION` moved with the release version.
+
+Plan pass (24 Dec 2026, `3.0.0-remake.12`): the compatible-in-principle items
+from [`docs/plans/`](plans/README.md) were built without touching any ADR
+boundary. Habits from the player's own logs (register items R45 and R46):
+`timeOfDayPatterns` and `practiceOutcomeHint` in `packages/core/src/habits.ts`
+power a *Patterns in your log* card on Progress — counts and win rate per local
+time-of-day bucket, and a comparison of ranked sets per week between weeks with
+logged drills and weeks without, shown only with at least two of each week type
+in the last eight weeks and worded as a hint from the log, never as cause.
+Practice suggestions from review notes (R23): `practiceSuggestions` reads
+replay notes edited in the last 30 days, takes the note's area from its first
+tag or its markers, and suggests a drill matching a next action or mistake
+marker; Train lists up to three under *From your review notes* and opens one
+only when the player presses Open. A fifth practice guide, *Checking a move
+yourself: a Training Mode observation procedure* (`authored`, R52, unblock
+roadmap phase P2), explains how to fix a setup, frame-step one move, repeat
+three runs and record the patch and anything the screen did not show, with no
+frame numbers, damage values or true-combo claims. The file-type capability
+page [`docs/file-types.md`](file-types.md) is now generated from
+`packages/content/data/file-types.json` by `scripts/write-file-types-doc.mjs`
+(plans archive item 9: capability pages generated, not hand-written), and
+`content.test.ts` fails if the page, the support labels or the registry
+disagree. Plans that need an ADR change — replay decoding, frame extraction,
+a Forge-owned simulator, Bifrost importers, sidecar work — stay on paper until
+an ADR permits them. No state-schema change. Content data changed, so
+`CONTENT_VERSION` moved with the release version.
 
 ## Deliberately out of scope
 

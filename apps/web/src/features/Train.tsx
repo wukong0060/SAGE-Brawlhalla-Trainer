@@ -7,6 +7,7 @@ import {
   filterDrills,
   nextBotTier,
   pickRandomItem,
+  practiceSuggestions,
   scoreDrill,
   type Dimension,
   type Drill,
@@ -288,6 +289,8 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
   const drill = DRILLS.find((d) => d.id === drillId) ?? DRILLS[0]!;
   const results = allResults(state.sessions);
   const filtered = useMemo(() => filterDrills(DRILLS, { query, dimension: filter, tier }), [query, filter, tier]);
+  const now = useMemo(() => new Date(), [state.updatedAt]);
+  const suggestions = useMemo(() => practiceSuggestions(state, DRILLS, now), [state, now]);
   const filtersActive = query.trim() !== '' || filter !== 'all' || tier !== 'all';
   const [runnerKey, setRunnerKey] = useState(0);
   const [rollNote, setRollNote] = useState<string | null>(null);
@@ -382,6 +385,38 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
         <p className="small muted" role="status" style={{ marginTop: 8, marginBottom: 0 }}>
           {filtersActive ? `${filtered.length} of ${DRILLS.length} drills match` : `${DRILLS.length} drills`}
         </p>
+        {suggestions.length > 0 && (
+          <div className="review-suggestions" style={{ marginTop: 12 }}>
+            <div className="label">From your review notes</div>
+            <ul className="list">
+              {suggestions.map((s) => (
+                <li key={s.noteId} className="item">
+                  <div className="item-main">
+                    <div className="item-title" style={{ fontSize: 14 }}>
+                      {s.drill.title}
+                    </div>
+                    <div className="small muted">
+                      {s.source === 'mistake-marker' ? 'Mistake marker' : 'Next action'} in “{s.noteTitle}”: {s.text}
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setDrillId(s.drill.id);
+                      setRunnerKey((k) => k + 1);
+                    }}
+                  >
+                    Open
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <p className="small muted" style={{ marginTop: 6, marginBottom: 0 }}>
+              Suggested by area from your own notes. Nothing is opened or logged until you press Open.
+            </p>
+          </div>
+        )}
         {filtered.length === 0 ? (
           <div className="small muted" style={{ marginTop: 12 }}>
             No drill matches these filters. Clear the search or widen the area and tier.

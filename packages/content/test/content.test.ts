@@ -9,6 +9,7 @@ import {
   FILE_TYPES,
   FILE_TYPE_CATEGORIES,
   FILE_TYPE_POLICY,
+  FILE_SUPPORT_LABELS,
   GUIDES,
   LEGENDS,
   LIBRARY,
@@ -326,6 +327,20 @@ describe('file-type capability registry', () => {
     }
   });
 
+  it('keeps the generated capability page (docs/file-types.md) in step with the registry', async () => {
+    const { renderFileTypesDoc, SUPPORT_ROWS } = await import('../../../scripts/file-types-doc.mjs');
+    for (const row of SUPPORT_ROWS) expect(FILE_SUPPORT_LABELS[row.id], row.id).toBe(row.label);
+    const raw = JSON.parse(readFileSync(new URL('../data/file-types.json', import.meta.url), 'utf8'));
+    const page = readFileSync(new URL('../../../docs/file-types.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(page).toBe(renderFileTypesDoc(raw));
+    for (const t of FILE_TYPES) expect(page, t.ext).toContain(`\`.${t.ext}\``);
+    expect(page).toContain(`${FILE_TYPES.length} extensions in ${FILE_TYPE_CATEGORIES.length} categories`);
+    const counts = fileTypeCounts();
+    for (const row of SUPPORT_ROWS) {
+      expect(page).toContain(`| ${row.label} (\`${row.id}\`) | ${row.meaning} | ${counts[row.id]} |`);
+    }
+  });
+
   it('only marks real video formats as playable in the Replay viewer', () => {
     for (const ext of ['mp4', 'webm', 'mkv', 'mov']) {
       const t = getFileType(ext)!;
@@ -469,7 +484,7 @@ describe('rank banners (real in-game ranked banners)', () => {
 
 describe('help guides', () => {
   it('are well-formed, structured readings with provenance', () => {
-    expect(GUIDES.length).toBeGreaterThanOrEqual(4);
+    expect(GUIDES.length).toBeGreaterThanOrEqual(5);
     expect(new Set(GUIDES.map((g) => g.id)).size).toBe(GUIDES.length);
     for (const guide of GUIDES) {
       checkProvenance(guide.title, guide.provenance, guide.id);
@@ -495,6 +510,7 @@ describe('help guides', () => {
     expect(getGuide('guide-replay-review')).toBeDefined();
     expect(getGuide('guide-setup-and-controls')).toBeDefined();
     expect(getGuide('guide-session-structure')).toBeDefined();
+    expect(getGuide('guide-observation-procedure')).toBeDefined();
     expect(getGuide('missing')).toBeUndefined();
   });
 
@@ -510,6 +526,12 @@ describe('help guides', () => {
     expect(setup.provenance.patchScope.toLowerCase()).toContain('check your current');
     expect(setup.provenance.limitations.toLowerCase()).toContain('no measured data');
     expect(getGuide('guide-session-structure')!.provenance.status).toBe('authored');
+    // The observation procedure is authored method: it tells the reader to measure, and bundles no measured values of its own.
+    const observation = getGuide('guide-observation-procedure')!;
+    expect(observation.provenance.status).toBe('authored');
+    expect(observation.summary).toContain('Training Mode');
+    expect(observation.provenance.limitations.toLowerCase()).toContain('no frame numbers');
+    expect(JSON.stringify(observation)).not.toMatch(/\b\d+\s*frames?\b/i);
     // Content boundary: no weapon-use instructions or legend-specific drill text in guides.
     const text = JSON.stringify(GUIDES);
     expect(text).not.toMatch(/Blasters|dLight|nLight|Mirage|Val\b/);

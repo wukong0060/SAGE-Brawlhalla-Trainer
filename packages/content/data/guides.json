@@ -850,6 +850,188 @@
           ]
         }
       ]
+    },
+    {
+      "id": "guide-observation-procedure",
+      "title": "Checking a move yourself: a Training Mode observation procedure",
+      "summary": "A repeatable way to measure what Training Mode shows you: fix the setup, step through one move at a time, repeat the run, and record the patch, the sample count and anything the screen did not show.",
+      "minutes": 9,
+      "source": "Forge-authored observation method, written for Forge. Method-level ideas from a training manual supplied by the project owner (24 Dec 2026) and the unblock roadmap (phase P2).",
+      "provenance": {
+        "origin": "Forge-authored training design (v3 remake, 24 Dec 2026), written in Forge's own words from method-level ideas in an owner-supplied training manual and the plans archive.",
+        "status": "authored",
+        "patchScope": "Patch-independent method. It explains how to measure a move in the game's own Training Mode and to record the patch you tested on; it bundles no frame data, damage values or true-combo claims.",
+        "evidence": "Authored method for Forge: a protocol that is true by construction as a procedure, not a measured claim about any move, legend or patch.",
+        "confidence": "medium",
+        "limitations": "A method for your own measurements, not game data. Forge bundles no frame numbers or damage values, does not verify your notes and does not replay your tests. Measurements can change with a balance patch, so record the patch and repeat after it changes. No weapon-use, legend-specific or true-combo advice.",
+        "retrievedAt": null
+      },
+      "sections": [
+        {
+          "id": "op-why",
+          "heading": "Why measure it yourself",
+          "lead": "Training Mode is the instrument you already own. A fixed procedure turns what it shows into a note you can trust more than someone else's memory.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Most numbers people quote about moves come from memory, a video or a wiki page that may describe a different patch. With the display options turned on, Training Mode shows what happened in the run in front of you. Writing it down the same way every time is what makes the note worth keeping."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "What you actually counted on the screen, not what you expected to see.",
+                "Which patch and date you tested on, because a balance patch can change a move.",
+                "How many times you repeated the run, and whether the runs agreed."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "One question at a time",
+              "text": "Write down when the box appears, how long it stays, and what the dummy's damage read. Do not add a second question until the first one has come out the same way three times."
+            }
+          ]
+        },
+        {
+          "id": "op-setup",
+          "heading": "Set up a repeatable test",
+          "lead": "Most bad measurements come from a setup that changed between runs. Fix it once, write it down, and keep it for the whole session.",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                "Pick one character and one move. Label the move in your own words — for example “the first grounded attack I use after a dash”. You are naming the test, not building a combo.",
+                "Open Training Mode on a stage you will keep for the whole session. A fixed stage keeps the ground level and the dummy's starting position the same.",
+                "Reset the dummy to a standing position at zero damage before every run.",
+                "Turn on hitbox and hurtbox display, the damage readout and frame step if your current menu has them. If an option is missing, write that down instead of guessing.",
+                "If you are recording, fix the capture resolution and frame rate and keep the window the same size.",
+                "Write the patch or update date at the top of the page before the first run."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Same setup every time",
+              "text": "If a run looks different, first ask what in the setup changed. A different stage, position, damage level or display option is a new test, not a contradiction of the old one."
+            }
+          ]
+        },
+        {
+          "id": "op-measure",
+          "heading": "Step through one run",
+          "lead": "Frame step is what makes the count possible: live playback moves too fast to read, pause, and advance one frame at a time.",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                "Start the move and use frame step to pause on the first frame where the coloured box appears.",
+                "Advance one frame at a time while the box is drawn, and write down the first frame and the last frame you saw it on.",
+                "Read the dummy's damage number before and after the move. Record both numbers; the difference is what you measured in this run.",
+                "Note where the dummy ends up: stays in place, slides, or leaves the ground. Describe the direction in plain words; only write a number if the screen shows one.",
+                "Reset fully and repeat from the same setup. Do not change the move between runs."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "important",
+              "title": "Count only what the screen shows",
+              "text": "If the display does not show a number — for example a launch distance or a recovery time — write “not shown”. An estimate you did not measure is a guess, and it should be labelled one."
+            }
+          ]
+        },
+        {
+          "id": "op-samples",
+          "heading": "Repeat before you believe it",
+          "lead": "Three clean runs under the same setup are the minimum before you treat a number as your result.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A single run can be misread: the pause may land a frame late, a box can overlap the damage change, or the dummy may have drifted. Repeating the run is cheap and tells you whether the number is stable."
+            },
+            {
+              "kind": "table",
+              "columns": [
+                "Run",
+                "What you do",
+                "What to write down"
+              ],
+              "rows": [
+                [
+                  "Run 1",
+                  "The fixed setup, start to finish.",
+                  "Every number you read, exactly as shown."
+                ],
+                [
+                  "Run 2",
+                  "The same setup again, resetting fully first.",
+                  "The same fields. Note anything that differed."
+                ],
+                [
+                  "Run 3",
+                  "The same setup a third time.",
+                  "The same fields, including anything that was “not shown”."
+                ]
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "When runs disagree",
+              "text": "Record all three results and write “inconsistent” next to the field that differs. Later runs can tell you whether it was a misread or a real difference. Never average a guess into a result. A different damage level or position is a new set of samples: run three more and keep them separate."
+            }
+          ]
+        },
+        {
+          "id": "op-record",
+          "heading": "Write the result where you can find it",
+          "lead": "A measurement is only useful if the setup and the doubt stay attached to it.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Keep the fields together in one place — a page in your own notes, or a replay note in Review if the question came from a match. Future you should be able to read it and know exactly what was and was not shown."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Patch or update date, and the date you tested.",
+                "The character and the move, labelled in your own words.",
+                "The setup: stage, dummy position, damage level, display options, and whether you used frame step or a recording.",
+                "Each run's numbers: the first and last frame you saw the box, and what the damage readout showed.",
+                "What you could not see or were unsure about — write “not shown” or “inconsistent” rather than filling the gap.",
+                "Your own confidence: one session on one patch is a starting note, not a settled fact."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Where this lives in Forge",
+              "text": "Review is the place for your own notes: the summary holds what you found, a marker can hold the timestamp, and the next action can say what to test or practise next. Forge keeps your words and does not add numbers of its own."
+            }
+          ]
+        },
+        {
+          "id": "op-limits",
+          "heading": "What this procedure cannot tell you",
+          "lead": "Measuring a move against a dummy is a narrow question about one patch and one character. It is worth doing, as long as you do not stretch it past what the run showed.",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "A standing dummy does not block, dodge or move. A sequence that connects here has not been shown to beat a defender who reacts.",
+                "The display shows what the game draws in that mode; values such as hitlag or invulnerability windows may not be visible at all.",
+                "A recording can drop frames, so count from frame-step playback or from the recording's own frame numbers, not from a stopwatch.",
+                "A balance patch can change any of it. Treat the patch date as part of the result."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "important",
+              "title": "A measurement, not a verdict",
+              "text": "Nothing in this procedure turns a single clip into a true-combo claim. If you want to know whether a sequence holds up, test it against a defender and write down what happened; that is a different question from what the boxes did against a standing dummy."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -21,3 +21,4 @@ export * from './goals';
 export * from './tracker';
 export * from './random';
 export * from './legends';
+export * from './habits';

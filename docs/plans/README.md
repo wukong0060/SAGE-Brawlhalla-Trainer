@@ -24,11 +24,11 @@ the remake. Research material lives in [`docs/research/`](../research/README.md)
 
 | Document | What it holds | Status in the remake |
 | --- | --- | --- |
-| [client-plan.md](client-plan.md) | The hybrid plan: real Brawlhalla for truth, a Forge-owned client for control, a local bridge between them. Options A/B, layers, phases H1–H3, "Safe Bifrost" feature map, the five-step vision pipeline. | Needs an ADR change (new simulator subsystem; frame extraction conflicts with ADR 0004). |
-| [unblock-roadmap.md](unblock-roadmap.md) | Phases P0–P5 from the v17 limitation triage, what was unlockable by legitimate work, what stays permanently closed. | Mostly legacy only. P2 (observation procedure) is compatible in principle as research/content; P3a (timeline annotation by the player) is compatible in principle as notes; P3b and P1 conflict with ADR 0004. |
+| [client-plan.md](client-plan.md) | The hybrid plan: real Brawlhalla for truth, a Forge-owned client for control, a local bridge between them. Options A/B, layers, phases H1–H3, "Safe Bifrost" feature map, the five-step vision pipeline. | Needs an ADR change (new simulator subsystem; frame extraction conflicts with ADR 0004). The pieces that were compatible in principle are built in `3.0.0-remake.12`: habit detection from the player's own logs, mistake-to-drill suggestions and research-as-content; the simulator and vision pipeline stay on paper. |
+| [unblock-roadmap.md](unblock-roadmap.md) | Phases P0–P5 from the v17 limitation triage, what was unlockable by legitimate work, what stays permanently closed. | Mostly legacy only. P2 (observation procedure) is built as the authored *Observation procedure* guide in `3.0.0-remake.12`; P3a (timeline annotation by the player) is compatible in principle as notes; P3b and P1 conflict with ADR 0004. |
 | [file-hub-and-parity.md](file-hub-and-parity.md) | Track A (three-status file-type registry phases 0–5) and Track B (Tekken/SF-style universal training model: `fg-*` schemas, numpad notation, dummy scripts, trials). | Legacy only. The remake's registry is policy-only (ADR 0005, 113 types). The Track B schemas would need a new subsystem ADR. |
 | [bifrost-bridge.md](bifrost-bridge.md) | Reading files a user exported from the Bifrost modified client (stats JSON, notes, AVI, frame-data log) — files in, nothing executed. | Needs an ADR change for any importer (ADR 0004/0005); the hard line (never ship, launch, hook or plugin) does not move. |
-| [ai-and-coaching.md](ai-and-coaching.md) | AI trainer honest "now / later / never" split, habits tiers, watching replays, and the audit of the 3,806-line "AI Mode" transcript. | Analysis. Compatible in principle: habits and coaching from the player's own logs. Closed by rule: input injection, in-game bots, frame facts from replays. |
+| [ai-and-coaching.md](ai-and-coaching.md) | AI trainer honest "now / later / never" split, habits tiers, watching replays, and the audit of the 3,806-line "AI Mode" transcript. | Analysis. Compatible in principle: habits and coaching from the player's own logs — the habit patterns and review-note drill suggestions shipped in `3.0.0-remake.12`. Closed by rule: input injection, in-game bots, frame facts from replays. |
 | [ranked-next-steps.md](ranked-next-steps.md) | The eleven candidate next steps ranked by value ÷ risk at the time, with what each depends on. | Legacy only as written; each row carries a remake note. |
 
 ## How to use these documents
@@ -52,8 +52,11 @@ the remake. Research material lives in [`docs/research/`](../research/README.md)
   were export-only, `.lua` had no interpreter, `.py` was a stub, and `.srt`/`.vtt`
   were missing). The audit led to the registry-first approach. The remake ships
   its own registry (`packages/content/data/file-types.json`, 113 types, ADR 0005)
-  and has no such page; the audit is kept only as a lesson — capability pages
-  must be generated from the registry, not hand-written.
+  and, since `3.0.0-remake.12`, a capability page
+  [`docs/file-types.md`](../file-types.md) generated from that registry by
+  `scripts/write-file-types-doc.mjs` and checked by `content.test.ts`; the
+  lesson from the audit — capability pages must be generated from the registry,
+  not hand-written — is what that page follows.
 - **The 120+ extension wish list.** A pasted list of 120+ file extensions was
   triaged and most of it became inspect-only or refused entries; the remake's
   registry already carries that policy. The list itself is not archived.

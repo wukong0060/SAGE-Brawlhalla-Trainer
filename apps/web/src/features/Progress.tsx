@@ -28,6 +28,7 @@ import { WeaponList } from '../shared/weapon';
 import { dateKeyLabel, formatMinutes, formatPercent, pluralize, qualityLabel, relativeDay, shortDateTime, weekdayShort } from '../shared/format';
 import { WeekCalendarCard } from './WeekCalendarCard';
 import { GoalsCard } from './GoalsCard';
+import { PatternsCard } from './PatternsCard';
 
 const MINUTES = minutesByDrill();
 
@@ -84,6 +85,8 @@ export function Progress({ go }: { go: Go }) {
       <GoalsCard />
 
       <WeekCalendarCard />
+
+      <PatternsCard />
 
       <Card className="span-6" eyebrow="Logged drills · last 14 days" title="Self-rated quality by area">
         <DimensionBars values={averages} />

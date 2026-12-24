@@ -37,7 +37,7 @@ a real desktop run.
 ```
 apps/desktop/
   src-tauri/
-    Cargo.toml            package "sage-forge" 3.0.0-remake.11, lib sage_forge_lib
+    Cargo.toml            package "sage-forge" 3.0.0-remake.12, lib sage_forge_lib
     build.rs              tauri_build::build()
     tauri.conf.json       window, CSP, bundle, frontendDist = ../../web/dist
     capabilities/default.json

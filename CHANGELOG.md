@@ -5,6 +5,91 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.12 — 2026-12-24
+
+First pass built from the compatible-in-principle items in `docs/plans/`; items
+that need an ADR change (replay decoding, frame extraction, a Forge simulator,
+Bifrost importers, sidecar work) stay on paper.
+
+### Added
+
+- **Patterns in your log** (Progress, register items R45 and R46) — a new card
+  from `packages/core/src/habits.ts`:
+  - `timeOfDayPatterns` groups the player's own logged drills and ranked sets
+    by local time of day (Morning 05:00–11:59, Afternoon 12:00–16:59, Evening
+    17:00–21:59, Night 22:00–04:59) with counts and ranked win rate per bucket.
+  - `practiceOutcomeHint` compares ranked sets per week in weeks with logged
+    drills against weeks with ranked sets and no drills, over the last eight
+    Monday–Sunday weeks; it returns nothing until there are at least two of each
+    week type, and the UI words it as a hint from the log, not evidence of cause.
+  - Empty state "Nothing to compare yet"; 11 tests in
+    `packages/core/test/habits.test.ts`.
+- **From your review notes** (Train, register item R23) — `practiceSuggestions`
+  in `packages/core/src/habits.ts` reads replay notes edited in the last 30
+  days, takes the area from the note's first tag or its markers (`recovery`,
+  `neutral`, `decision` → composure), and suggests a matching drill (tier 1,
+  then tier 2, then any in the area) from a next action or the first mistake
+  marker. Up to three, newest note first, one per drill; Train lists them with
+  an *Open* button and nothing opens or is logged until it is pressed.
+- **Fifth practice guide** in Help (register item R52, unblock roadmap phase
+  P2): *Checking a move yourself: a Training Mode observation procedure*
+  (`authored`, `packages/content/data/guides.json`) — why measure it yourself,
+  a repeatable setup, stepping through one run with frame step, repeating three
+  runs, where to record the result, and what the procedure cannot tell you.
+  Patch-independent method; bundles no frame numbers, damage values or
+  true-combo claims.
+- **Generated file-type capability page** (`docs/file-types.md`, plans archive
+  item 9): rendered from `packages/content/data/file-types.json` by
+  `scripts/file-types-doc.mjs` and `scripts/write-file-types-doc.mjs`
+  (`--check` exits 1 when stale). Lists all 113 extensions in 12 categories with
+  support level, counts and meaning.
+
+### Changed
+
+- Content tests: guides test now expects at least five guides, asserts the
+  observation guide's `authored` status and that it carries no numeric frame
+  claims; a new test runs `renderFileTypesDoc` and fails if `docs/file-types.md`,
+  the support labels or the registry disagree.
+- Help copy: guides intro and "Recently added" list the fifth guide, the
+  Patterns card and the Train suggestions; Train and Progress entries in "what
+  each view does" describe them; "Next up" no longer promises guided review
+  templates.
+- `CONTENT_VERSION`, `CONTENT_PATCH_SCOPE`, `docs/content-policy.md` (bundle
+  table, registry page link), `docs/roadmap.md`, `docs/recommendations.md`
+  (R23, R45, R46, R52), `docs/decisions/0007` (dated update note),
+  `docs/plans/README.md` (index statuses), `README.md` and `AGENTS.md` (293
+  tests in 22 files).
+- Workspace manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
+  all read `3.0.0-remake.12`. Schema v3 and state format unchanged.
+
+### Verification (this workspace, 2026-12-24)
+
+- `npm run check` — PASS: typecheck (core + web), 293 Vitest tests in 22 files,
+  production Vite build.
+- `node scripts/write-file-types-doc.mjs --check` — PASS: "docs/file-types.md
+  matches the registry." (113 types in 12 categories).
+- In-app browser against `npm run dev` — PASS with a synthetic log: Progress
+  showed *Patterns in your log* with Morning 2 drills / 1 set / 100%, Afternoon
+  1 / 1 / 100%, Evening 1 / 5 / 80%, Night 0 / 0 / — and the hint "Across 4
+  Monday–Sunday weeks ... averaged 1.0 ranked sets ... 2.5 (2 weeks against 2
+  weeks)"; with an empty log it showed "Nothing to compare yet". Train listed
+  two suggestions under *From your review notes* (next action in "Ranked loss
+  vs aggressive opener", mistake marker in "Neutral reset note") and pressing
+  *Open* opened the *Plan before you drift* drill runner; with an empty log the
+  block was absent. Help rendered "5 guides · 33 sections", five guide articles
+  and the observation guide with its Forge-authored badge and six sections;
+  About showed Version `3.0.0-remake.12`. Screenshot NOT RUN (tab hidden; the
+  screenshot call failed).
+- Relative links — PASS: one-off script, 123 relative links in 33 Markdown
+  files, 0 broken.
+- `git diff --check` — PASS.
+- `npm run typecheck -w @sage-forge/content` — FAIL on pre-existing Node-type
+  errors in `packages/content/test/content.test.ts` (`node:fs`, `node:url`,
+  `URL`, `import.meta.url`; the package tsconfig has no Node types); the added
+  test produced no error. Not part of `npm run check`.
+- Desktop shell runtime — NOT RUN locally (no Rust toolchain); CI runs
+  `cargo check` only.
+
 ## 3.0.0-remake.11 — 2026-12-24
 
 ### Added

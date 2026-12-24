@@ -1,6 +1,6 @@
 [package]
 name = "sage-forge"
-version = "3.0.0-remake.11"
+version = "3.0.0-remake.12"
 description = "SAGE FORGE — local-first Brawlhalla player-development workspace"
 authors = ["SAGE FORGE contributors"]
 edition = "2021"

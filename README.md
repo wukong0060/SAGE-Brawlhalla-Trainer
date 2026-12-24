@@ -33,7 +33,7 @@ window itself has not been launched yet).
 | `apps/desktop` | Tauri 2 shell around the same web build (status in [`apps/desktop/README.md`](apps/desktop/README.md)). |
 | `services/sidecar-python` | Design stub of the optional Python sidecar: prints a JSON capability manifest, no dependencies, never started by the app. |
 | `tests/fixtures` | Synthetic fixtures (sidecar notes, a static-legends reply, a `.bhreplay` name placeholder) used by `packages/core/test/fixtures.test.ts`. |
-| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0007), [content policy](docs/content-policy.md), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
+| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0007), [content policy](docs/content-policy.md), [file-type capability page](docs/file-types.md) (generated from the registry), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
 | `CHANGELOG.md`, `AGENTS.md` | Version history, and the rules contributors and agents follow (privacy, boundaries, checks). |
 | `apps/web/public/samples` | `forge-sample-clip.webm` — a synthetic 8-second test pattern (burned-in frame number and timecode) that the Replay viewer loads with *Try the sample clip*. Not gameplay. |
 | `scripts/gen-app-icon.mjs` | Generates the desktop app icon PNG (no dependencies). |
@@ -44,7 +44,7 @@ window itself has not been launched yet).
 
 | Command | What it runs |
 | --- | --- |
-| `npm run check` | TypeScript checks for core and web, 281 Vitest tests in 21 files, and the production Vite build. |
+| `npm run check` | TypeScript checks for core and web, 293 Vitest tests in 22 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
 | `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
@@ -59,6 +59,7 @@ window itself has not been launched yet).
 | [`docs/roadmap.md`](docs/roadmap.md) | Honest status ledger: shipped and how it is checked, built-but-unverified, open work, deliberately out of scope. |
 | [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0007 — the binding design decisions and what they do not promise. |
 | [`docs/content-policy.md`](docs/content-policy.md) | Evidence vocabulary (`authored` / `community` / `verified`), provenance rules, what content may and may not claim. |
+| [`docs/file-types.md`](docs/file-types.md) | Capability page generated from the file-type registry by `scripts/write-file-types-doc.mjs`; `content.test.ts` fails if it drifts. Do not edit by hand. |
 | [`docs/recommendations.md`](docs/recommendations.md) | 100 candidate additions with size estimates and boundary notes; shipped items are marked. |
 | [`docs/plans/`](docs/plans/README.md) | Archive of earlier plans (client plan, unblock roadmap, file hub, Bifrost bridge, AI and coaching, ranked next steps) with a status per document. Reference only — nothing there is adopted or promised. |
 | [`docs/research/`](docs/research/README.md) | Archive of research notes (guide catalogue, pro settings, Patch 11.02 meta, camera, Wukong manual notes, external repos triage) with evidence labels. Reference only — not bundled content. |
@@ -150,7 +151,9 @@ No network request happens on its own: only when you press **Sync**,
 ## File types: what Forge actually reads, writes and plays
 
 Forge ships a file-type capability registry (`packages/content/data/file-types.json`,
-shown in Library → *File types*) covering 113 distinct extensions. A format is only
+shown in Library → *File types*) covering 113 distinct extensions. The same list is
+published as [`docs/file-types.md`](docs/file-types.md), generated from the registry by
+`node scripts/write-file-types-doc.mjs` and checked by `content.test.ts`. A format is only
 called supported if Forge really reads, writes or plays it:
 
 | Level | Count | What it means |
@@ -226,16 +229,28 @@ overlay hitboxes or analyse audio.
   them from what you already log; it never edits your plan because of a goal,
   and a missed deadline marks the goal rather than deleting it.
 * **Practice guides** live in Help and ship as typed content
-  (`packages/content/data/guides.json`), not as UI copy — four guides, each with
+  (`packages/content/data/guides.json`), not as UI copy — five guides, each with
   its own provenance badge: *Training mode: how to practise with purpose* and
   *Replay review: turn a match into a next action* (generalised from Brawl
   Academy community texts), *Screen and controls: set up your practice space*
   (`community`; menu facts from the Brawlhalla Wiki read 24 Dec 2026 plus
   community posts, with "check your current menu" and no measured pro-pick
-  statistics claimed) and *Session structure: how long to practise and how to
-  progress* (`authored`; Forge's own session-length, deliberate-practice and
-  progression-gate method). Legend-specific examples, weapon combos and frame
+  statistics claimed), *Session structure: how long to practise and how to
+  progress* and *Checking a move yourself: a Training Mode observation
+  procedure* (`authored`; Forge's own session-length, deliberate-practice,
+  progression-gate and observation method — the procedure bundles no frame
+  numbers or damage values). Legend-specific examples, weapon combos and frame
   numbers were deliberately left out.
+* **Patterns in your log** (Progress): your own logged drills and ranked sets
+  grouped by local time of day, with counts and ranked win rate per bucket, and
+  a comparison of ranked sets per week between weeks with logged drills and
+  weeks with ranked sets only — shown only with at least two of each week type
+  in the last eight weeks, and worded as a hint from your log, not evidence of
+  cause.
+* **From your review notes** (Train): when a replay note edited in the last 30
+  days has a next action or a mistake marker, Train suggests a matching drill
+  from that area (up to three, newest note first). Nothing opens or is logged
+  until you press *Open*.
 * **Weekly calendar & reminders** (Progress → *Weekly calendar*, plus today's
   reminders on Home): Monday-first week, planned sessions for today and later,
   logged time, and reminders with a date, a time and optional weekly repeat.
@@ -297,7 +312,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.11`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.12`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

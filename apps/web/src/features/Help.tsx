@@ -19,12 +19,12 @@ const QUICK_START: { title: string; text: string; go?: View }[] = [
 
 const VIEW_HELP: { id: View; name: string; what: string; how: string }[] = [
   { id: 'today', name: 'Home', what: 'Where you are today.', how: 'Shows today’s plan and focus, your synced ranked profile with the Elo trend graph, check-in reminders, and the last seven days.' },
-  { id: 'train', name: 'Train', what: 'Drills, timers and the bot ladder.', how: 'Run a drill block with its timer, log reps or a self-rating, and work up the bot gates. Search the drills by title, summary or step, filter by area and tier, and use “Surprise me” to start a random drill from the matches. Results feed the plan and Progress.' },
+  { id: 'train', name: 'Train', what: 'Drills, timers and the bot ladder.', how: 'Run a drill block with its timer, log reps or a self-rating, and work up the bot gates. Search the drills by title, summary or step, filter by area and tier, and use “Surprise me” to start a random drill from the matches. If a recent review note has a next action or a mistake marker, a matching drill is suggested under “From your review notes” — nothing opens until you press Open. Results feed the plan and Progress.' },
   { id: 'ranked', name: 'Ranked', what: 'Sessions, stopping rules and event debriefs.', how: 'Start a session with an intention and a rule (max sets, max consecutive losses, max minutes). Log each set after it is played. If your newest event debrief wrote a next action, it appears above the intention field with a “Use as intention” button. Below that, write up tournaments and events.' },
   { id: 'tracker', name: 'Tracker', what: 'Brawlhalla player lookup, ladders and power rankings.', how: 'Look a player up in the public Brawlhalla v1 API by their numeric Brawlhalla ID (the API has no search by name), keep a short list of tracked players (up to 12) with a Refresh button and load their stats, fetch the top 100 of the 1v1, 2v2, 3v3 or solo 2v2 ladder for a region, filter the rows, export the table as CSV, and read power rankings built from the cached rows (including the main legends of the players you track). Every lookup runs only when you press its button.' },
   { id: 'review', name: 'Review', what: 'Replay notes by file name.', how: 'A note holds the match title, the replay file name, what happened, markers and one next action. Search your notes by any word in the title, file name, summary, next action or marker, and filter by area or last edited (7 or 30 days). Export a note as a .forge.json sidecar or import one back.' },
   { id: 'replays', name: 'Replays', what: 'The video viewer.', how: 'Open an MP4, WebM, MKV or MOV from your device, or try the built-in sample clip. Set A and B to loop one exchange, add markers at the playhead.' },
-  { id: 'progress', name: 'Progress', what: 'Goals, the weekly calendar and your trend.', how: 'Set goals for yourself, plan the week, tick off your own in-app reminders, see activity by day, the Elo graph, self-rated quality by area and milestones.' },
+  { id: 'progress', name: 'Progress', what: 'Goals, the weekly calendar and your trend.', how: 'Set goals for yourself, plan the week, tick off your own in-app reminders, see activity by day, the Elo graph, self-rated quality by area and milestones. “Patterns in your log” groups your own logged entries by time of day and compares ranked sets in weeks with logged drills against weeks without — reported as a hint from your log, not proof of cause.' },
   { id: 'library', name: 'Library', what: 'What Forge knows, and how sure it is.', how: 'Short Q&A articles with provenance, the legend roster with official portraits, weapon icons and base stats, weapon tags, and the file-type reference. Open any legend for its card: save it as a PNG (portrait, weapons and stat bars), compare it with another legend, or press “Roll a legend” (optionally narrowed to one weapon) to pick one at random for a session.' },
   { id: 'help', name: 'Help', what: 'This page.', how: 'How the trainer works, the practice guides, shortcuts, privacy and answers to common questions.' },
   { id: 'settings', name: 'Settings', what: 'Profile, sync, appearance and data.', how: 'Edit your profile and legends, connect a Brawlhalla id for stats sync, pick one of four themes (Midnight, Noir, Arena or the light Blueprint paper), turn on reduce motion, and export and restore your data. The Data card shows how much space the saved state takes and can clear one part (for example replay notes) after a confirming click, keeping the rest. The “About this build” button opens the About page.' },
@@ -580,7 +580,8 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
           <h3 id="help-guides-h">Learning to practise and review on purpose</h3>
           <p className="muted help-section-lead">
             {counts.guides} guides · {counts.sections} sections. Written for players who want a method, not a list of tricks: how to use the game’s own
-            training mode and replay viewer well, how to set up your screen and controls, and how to shape a practice session. Each guide carries its own
+            training mode and replay viewer well, how to check a move yourself and record what you saw, how to set up your screen and controls, and how to
+            shape a practice session. Each guide carries its own
             badge — community knowledge or Forge-authored method — and none is verified by Forge. There are no weapon combos or legend-specific
             instructions by design.
           </p>
@@ -631,6 +632,9 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
         <div className="help-two-col">
           <Card title="Recently added">
             <ul className="guide-list">
+              <li>A fifth practice guide: <em>Checking a move yourself: a Training Mode observation procedure</em> (Forge-authored method: fix the setup, step through one move at a time with frame step, repeat three runs, and write down the patch and anything the screen did not show).</li>
+              <li><strong>Patterns in your log</strong> on Progress: your own logged drills and ranked sets grouped by time of day, and a comparison of ranked sets in weeks with logged drills against weeks without — labelled as a hint from your log, not evidence of cause.</li>
+              <li><strong>From your review notes</strong> on Train: when a recent replay note has a next action or a mistake marker, a matching drill is suggested by area; nothing opens or is logged until you press Open.</li>
               <li>Two more practice guides: <em>Screen and controls: set up your practice space</em> (camera, visibility, presets, toggles and display options, marked as community knowledge with “check your current menu”) and <em>Session structure: how long to practise and how to progress</em> (Forge-authored method: session lengths, the deliberate-practice cycle and progression gates).</li>
               <li>Legend cards in the Library: open a legend for a game-style card with its official portrait, weapon icons and stat bars, <strong>Save card as PNG</strong> to download it as an image (drawn on your device, no network), compare two legends’ base stats and shared weapons, and <strong>Roll a legend</strong> — optionally limited to one weapon — to pick one at random for today’s session.</li>
               <li>Train drill picker: search drills by title, summary or step, filter by area and tier, and “Surprise me” starts a random drill from the matching set.</li>
@@ -642,7 +646,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
               <li>Goals and targets in Progress: weekly counts, an area check-in score or a ranked rating, measured from what you already log.</li>
               <li>Weekly calendar on Progress, with in-app reminders you tick off (never system notifications).</li>
               <li>Tournament and event debriefs in Ranked, with a running record across events.</li>
-              <li>This Help section: the training loop, a plain-language glossary, more answers, and all four practice guides laid out to read comfortably.</li>
+              <li>This Help section: the training loop, a plain-language glossary, more answers, and all five practice guides laid out to read comfortably.</li>
               <li>A–B loop and a bundled sample clip in the Replay viewer.</li>
             </ul>
           </Card>
@@ -651,7 +655,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
               <li>Compile the desktop shell on a machine with Rust (a GitHub Actions workflow is ready).</li>
               <li>A design-token pass to match your colour and layout brief.</li>
               <li>Patch-tagged variants for drills and library entries.</li>
-              <li>Guided review templates that turn a replay note into a practice task.</li>
+              <li>Further review-note prompts: next actions and mistake markers already suggest a drill on Train.</li>
             </ul>
           </Card>
         </div>

@@ -89,6 +89,14 @@ guides are content with provenance is unchanged; the guide tests now accept
 in the decision and in "What this does not promise" describes the two guides
 adopted at the time and is kept as written.
 
+Update (2026-12-24, `3.0.0-remake.12`): Help carries a fifth practice guide in
+the same typed format — *Checking a move yourself: a Training Mode observation
+procedure* (`authored`, register item R52, unblock roadmap phase P2). It is
+Forge-authored method, patch-independent, and bundles no frame numbers,
+damage values or true-combo claims; the guide tests assert its `authored`
+status and that it contains no numeric frame claims. The decision that guides
+are content with provenance is unchanged.
+
 ## Follow-ups
 
 * See `docs/recommendations.md` items R31–R40 (planning and habits) and
