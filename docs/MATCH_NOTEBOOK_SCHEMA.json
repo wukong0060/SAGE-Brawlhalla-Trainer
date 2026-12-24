@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forge Match Notebook Export",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "createdAt", "reportCount", "reports"],
+  "properties": {
+    "format": { "const": "forge-match-notebook" },
+    "version": { "const": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "reportCount": { "type": "integer", "minimum": 0, "maximum": 300 },
+    "reports": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "required": ["schemaVersion", "id", "createdAt", "title", "source", "summary", "players", "selectedPlayerName", "focus", "studyPlanId", "metrics", "findings", "events", "annotations"],
+        "properties": {
+          "schemaVersion": { "const": 1 },
+          "id": { "type": "string", "maxLength": 100 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "title": { "type": "string", "maxLength": 120 },
+          "source": {
+            "type": "object",
+            "required": ["kind", "fileName", "formatVersion", "checksumState"],
+            "properties": {
+              "kind": { "enum": ["native-binary", "json-export", "unknown"] },
+              "fileName": { "type": "string", "maxLength": 100 },
+              "formatVersion": { "type": ["integer", "null"] },
+              "checksumState": { "enum": ["verified", "unavailable", "not-applicable"] }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": ["durationMs", "playerCount", "inputCount", "koCount", "resultEntryCount"],
+            "properties": {
+              "durationMs": { "type": "number", "minimum": 0, "maximum": 14400000 },
+              "playerCount": { "type": "integer", "minimum": 0, "maximum": 8 },
+              "inputCount": { "type": "integer", "minimum": 0 },
+              "koCount": { "type": "integer", "minimum": 0 },
+              "resultEntryCount": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "players": { "type": "array", "maxItems": 8 },
+          "selectedPlayerName": { "type": "string", "maxLength": 64 },
+          "focus": { "type": "string", "maxLength": 80 },
+          "studyPlanId": { "type": "string", "maxLength": 80 },
+          "note": { "type": "string", "maxLength": 500 },
+          "videoOffsetSeconds": { "type": "number", "minimum": 0, "maximum": 86400 },
+          "metrics": { "type": "object" },
+          "findings": { "type": "array", "maxItems": 8 },
+          "events": { "type": "array", "maxItems": 80 },
+          "annotations": { "type": "array", "maxItems": 200 }
+        }
+      }
+    }
+  }
+}

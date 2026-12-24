@@ -1,0 +1,142 @@
+{
+  "probe": "SAGE FORGE replay intake probe v3.0 (WS18 T-851/T-854/T-855)",
+  "date": "2026-11-27",
+  "policy": "read-only; decoded output quarantined to intake folder; nothing executed (RL-20)",
+  "files": {
+    "SAMPLE-001": {
+      "file": "[11.01] WesternAirTemple (3).replay",
+      "size_bytes": 6575,
+      "sha256": "b484e783e133520a4d89b39d375411b6a221a424962a53d65007a961115cfc10",
+      "head_magic_hex": "78da2d98",
+      "filename_metadata": {
+        "patch": "11.01",
+        "map_hint": "WesternAirTemple"
+      },
+      "decoder_attempts": [
+        {
+          "decoder": "zlib",
+          "ok": true,
+          "decoded_bytes": 6849,
+          "unused_trailing_bytes": 0,
+          "error": null,
+          "census": {
+            "decoded_bytes": 6849,
+            "ascii_string_count": 21,
+            "version_like_tokens": [],
+            "json_candidate_samples": [],
+            "longest_strings": [
+              "W]%6cbQK",
+              "x;SjOt>8",
+              "kon<Dt;V",
+              "i%^<EQ!",
+              "5GU|F9?",
+              "{TwrUI:",
+              "b\\W]g\"s",
+              "&k$^<DQ",
+              "kTw<W]",
+              "k&6|NK"
+            ],
+            "frequent_strings_top25": [
+              "W]%6cbQK",
+              "x;SjOt>8",
+              "kon<Dt;V"
+            ]
+          }
+        }
+      ],
+      "decoded_with": "zlib",
+      "classification": "DECODABLE (zlib) — payload extracted for string census; format spec still v0 pending schema mapping (T-202/T-203)"
+    },
+    "SAMPLE-002": {
+      "file": "[11.00] SmallWasteland (7).replay",
+      "size_bytes": 810,
+      "sha256": "b5e684823ab3d3da2aa2479be83294653e5d38756d77ef34443e648903492846",
+      "head_magic_hex": "78da1d92",
+      "filename_metadata": {
+        "patch": "11.00",
+        "map_hint": "SmallWasteland"
+      },
+      "decoder_attempts": [
+        {
+          "decoder": "zlib",
+          "ok": true,
+          "decoded_bytes": 803,
+          "unused_trailing_bytes": 0,
+          "error": null,
+          "census": {
+            "decoded_bytes": 803,
+            "ascii_string_count": 3,
+            "version_like_tokens": [],
+            "json_candidate_samples": [],
+            "longest_strings": [
+              "kT}|W]n",
+              "kT#~Wm",
+              "l>F#pE"
+            ],
+            "frequent_strings_top25": []
+          }
+        }
+      ],
+      "decoded_with": "zlib",
+      "classification": "DECODABLE (zlib) — payload extracted for string census; format spec still v0 pending schema mapping (T-202/T-203)"
+    }
+  },
+  "layer2_structure_probe": {
+    "SAMPLE-001": {
+      "layer1_decoded_bytes": 6849,
+      "layer1_entropy_bits_per_byte": 7.671,
+      "nested_magic_hits": [
+        {
+          "offset": 3316,
+          "magic": "zlib-low"
+        }
+      ],
+      "nested_magic_scan_bytes": 6849,
+      "layer2_attempts": [
+        {
+          "at": {
+            "offset": 3316,
+            "magic": "zlib-low"
+          },
+          "decoder": "zlib",
+          "ok": false,
+          "error": "Error -3 while decompressing data: invalid code lengths set"
+        },
+        {
+          "at": {
+            "offset": 3316,
+            "magic": "zlib-low"
+          },
+          "decoder": "raw",
+          "ok": false,
+          "error": "Error -3 while decompressing data: invalid stored block leng"
+        }
+      ],
+      "u32_repeats_head4k": [
+        "4218082097 (x3)",
+        "3725618086 (x2)",
+        "3543249601 (x2)",
+        "1792225714 (x2)",
+        "2902158035 (x2)",
+        "1476162132 (x2)",
+        "1566047346 (x2)",
+        "102391127 (x2)"
+      ]
+    },
+    "SAMPLE-002": {
+      "layer1_decoded_bytes": 803,
+      "layer1_entropy_bits_per_byte": 7.288,
+      "nested_magic_hits": [],
+      "nested_magic_scan_bytes": 803,
+      "layer2_attempts": [],
+      "u32_repeats_head4k": [
+        "2902158035 (x3)",
+        "296549226 (x3)",
+        "4218082097 (x2)",
+        "1371697926 (x2)",
+        "215879787 (x2)",
+        "1141693968 (x2)"
+      ]
+    }
+  }
+}

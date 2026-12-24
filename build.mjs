@@ -1,0 +1,11 @@
+import { cp, mkdir, rm } from "node:fs/promises";
+import path from "node:path";
+const root = process.cwd();
+const out = path.join(root, "dist");
+await rm(out, { recursive: true, force: true });
+await mkdir(out, { recursive: true });
+await cp(path.join(root, "index.html"), path.join(out, "index.html"));
+await cp(path.join(root, "src"), path.join(out, "src"), { recursive: true });
+await cp(path.join(root, "assets"), path.join(out, "assets"), { recursive: true });
+await cp(path.join(root, "sandbox"), path.join(out, "sandbox"), { recursive: true });
+console.log("Static app built to dist/. Use the Tauri CLI and native toolchain for desktop bundles.");

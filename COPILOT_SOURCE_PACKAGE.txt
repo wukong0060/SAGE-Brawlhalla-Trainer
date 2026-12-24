@@ -1,0 +1,10 @@
+SAGE FORGE v17.0.0 - Copilot source package
+
+This is a source-focused package for code analysis and editing.
+The generated dist/ build output and bundled runtime/node.exe were
+intentionally omitted to reduce upload size. They are generated or
+replaceable files, not source-of-truth code.
+
+To rebuild locally: install Node.js 20 or newer, run npm install,
+then run npm run build. The project launcher can use a system Node.js
+installation when the bundled runtime is absent.

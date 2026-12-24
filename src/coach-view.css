@@ -1,0 +1,607 @@
+/* ===========================================================================
+   SAGE FORGE v12.5.0 — "Hattori Deck" AI Coach artboard.
+   Scoped to the AI Coach destination + the topbar service pill.
+   Rebuilt against the approved interface artwork: purple-led surfaces,
+   hero banner with quote + player card, tab bar with docked route pills,
+   welcome card, four quick-action cards, one composer with a purple send,
+   and the right rail (Your Stats / Recent Activity / Forge Modules).
+   Target: 1366×768 usable without page scroll to reach the composer.
+   =========================================================================== */
+
+/* ------------------------------------------------ page layout */
+.coach-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.coach-main { display: grid; gap: 14px; min-width: 0; }
+.coach-rail { display: grid; gap: 14px; min-width: 0; }
+
+/* ------------------------------------------------ hero banner (artboard) */
+.coach-hero-band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 132px;
+  padding: 18px 20px;
+  border: 1px solid var(--violet-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+}
+.coach-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  /* v16: the original artwork's warrior + moon sit mid-frame — keep the
+     band's slice on them and let the art read clearly, per the reference. */
+  object-position: center 42%;
+  opacity: 0.82;
+}
+.coach-hero-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(10, 13, 26, 0.94) 6%, rgba(20, 15, 46, 0.72) 44%, rgba(42, 24, 96, 0.22) 100%);
+}
+.coach-hero-copy { display: grid; gap: 6px; min-width: 0; }
+.coach-hero-quote { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.coach-hero-quote span {
+  font-size: clamp(21px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(124, 92, 255, 0.55);
+}
+.coach-hero-quote small { color: var(--orange-2); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
+
+.coach-player-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  flex: 0 0 auto;
+  max-width: 320px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  background: rgba(13, 17, 32, 0.82);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--speed) ease, box-shadow var(--speed) ease;
+}
+.coach-player-card:hover { border-color: rgba(167, 139, 250, 0.75); box-shadow: 0 4px 18px rgba(139, 92, 246, 0.3); }
+.coach-player-avatar {
+  height: 42px;
+  width: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(167, 139, 250, 0.55);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+  flex: 0 0 auto;
+}
+.coach-player-meta { display: grid; gap: 1px; min-width: 0; }
+.coach-player-meta strong { font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach-player-meta small { color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach-player-chev { color: var(--faint); font-size: 12px; flex: 0 0 auto; }
+
+/* ------------------------------------------------ tab bar (artboard) */
+.coach-tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.coach-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line-soft); }
+.coach-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 7.5px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background var(--speed) ease, color var(--speed) ease, border-color var(--speed) ease;
+}
+.coach-tab:hover { color: var(--text); background: var(--panel-3); }
+.coach-tab.active {
+  color: #fff;
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.9), rgba(124, 92, 255, 0.7));
+  border-color: rgba(167, 139, 250, 0.6);
+  box-shadow: 0 2px 12px rgba(139, 92, 246, 0.3);
+}
+.coach-tabbar-modes { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.coach-tabbar-modes .coach-route-bar { gap: 8px; }
+
+/* ------------------------------------------------ conversation panel */
+.coach-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: linear-gradient(180deg, rgba(19, 26, 46, 0.92), rgba(13, 17, 32, 0.94));
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  border-radius: var(--radius);
+  height: clamp(430px, calc(100vh - 330px), 620px);
+  min-height: 430px;
+  min-width: 0;
+  /* a long nowrap label must never stretch the panel over the rail column */
+  overflow: hidden;
+}
+.coach-conversation .ai-dock-result { flex: 0 0 auto; max-height: 40%; overflow-y: auto; }
+
+/* ---------------- v14.0.0 coach sub-pages (Conversation | Analysis |
+   Progress) — real sub-pages inside the AI Coach workspace ---------------- */
+.coach-subtabs {
+  display: inline-flex; gap: 4px; align-self: flex-start;
+  padding: 3px; border-radius: 10px; background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+}
+.coach-subtab {
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  color: var(--faint); font-family: inherit; font-size: 12px; font-weight: 600;
+  padding: 6px 14px; border-radius: 8px; min-height: 30px;
+  transition: background var(--speed) ease, color var(--speed) ease;
+}
+.coach-subtab:hover { color: #fff; background: var(--panel-3); }
+.coach-subtab.is-active {
+  color: #F2F4FE;
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.28), rgba(76, 201, 240, 0.12));
+  border-color: rgba(139, 92, 246, 0.4);
+}
+.coach-subview { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.coach-subview[hidden] { display: none; }
+
+.coach-sub-hero {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 20px; border-radius: var(--radius);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  background: linear-gradient(115deg, rgba(139, 92, 246, 0.16), rgba(16, 23, 42, 0.92) 55%);
+}
+.coach-sub-hero img {
+  position: absolute; inset: 0 0 0 auto; height: 100%; width: 42%;
+  object-fit: cover; object-position: center 25%;
+  opacity: 0.4; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.coach-sub-hero h3 { margin: 4px 0 6px; font-size: 18px; color: #fff; }
+.coach-sub-hero p { margin: 0; max-width: 560px; color: #C9D2E8; font-size: 12.5px; line-height: 1.55; }
+
+.coach-sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.coach-sub-card { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.coach-sub-empty {
+  padding: 14px; border: 1px dashed var(--line-soft); border-radius: var(--radius-xs);
+  color: var(--faint); font-size: 12.5px; line-height: 1.55; background: rgba(7, 9, 16, 0.35);
+}
+.coach-sub-note { margin: 0; color: var(--faint); font-size: 11.5px; line-height: 1.5; }
+.coach-pattern-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.coach-pattern-list li {
+  padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-xs);
+  background: var(--panel-2); display: grid; gap: 3px;
+}
+.coach-pattern-list strong { font-size: 12.5px; line-height: 1.45; }
+.coach-pattern-list small { color: var(--faint); font-size: 11px; }
+.coach-evidence-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.coach-evidence-list li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 12.5px; }
+.coach-journey-strip { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-xs); background: var(--panel-2); }
+.coach-journey-strip strong { display: block; font-size: 13px; }
+.coach-journey-strip small { color: var(--faint); font-size: 11.5px; }
+.coach-sub-ring { width: 64px; }
+.coach-sub-ring svg { width: 64px; transform: rotate(-90deg); }
+.coach-sub-ring .ring-track { fill: none; stroke: var(--panel-3); stroke-width: 6; }
+.coach-sub-ring .ring-bar { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round; }
+.coach-sub-ring .coach-stat-ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.coach-sub-ring .coach-stat-ring-label strong { display: block; font-size: 13px; }
+.coach-sub-ring .coach-stat-ring-label small { font-size: 8px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.coach-focus-ledger { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.coach-focus-ledger li {
+  display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px;
+  padding: 8px 12px; border: 1px solid var(--line-soft); border-radius: var(--radius-xs);
+  font-size: 12.5px; background: var(--panel-2);
+}
+.coach-focus-ledger li span:first-child { color: var(--faint); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding-top: 2px; }
+.coach-activity-sub li { grid-template-columns: 76px minmax(0, 1fr) auto; }
+
+.coach-route-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.coach-modes { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--panel-3); border: 1px solid var(--line-soft); }
+.coach-mode-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12px; font-weight: 650; letter-spacing: 0.02em;
+  padding: 7px 13px; border-radius: 8px; cursor: pointer;
+  transition: background var(--speed) ease, color var(--speed) ease, border-color var(--speed) ease;
+}
+.coach-mode-btn:hover { color: var(--text); background: var(--panel-2); }
+.coach-mode-btn.is-active {
+  color: #fff;
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.92), rgba(124, 92, 255, 0.72));
+  border-color: rgba(167, 139, 250, 0.6);
+  box-shadow: 0 2px 10px rgba(139, 92, 246, 0.32);
+}
+.coach-mode-icon { font-size: 11px; opacity: 0.85; }
+
+.coach-route-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+.coach-route-note.coach-route-warn { color: var(--amber); }
+
+.coach-context-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.coach-context-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  /* a fixed cap (not max-width:100%, which is ignored during intrinsic
+     sizing) so a long focus statement can never stretch the panel */
+  max-width: 250px;
+  font-size: 10.5px; font-weight: 650; letter-spacing: 0.03em;
+  padding: 4px 10px; border-radius: 99px;
+  border: 1px solid var(--line-soft); background: var(--panel-2); color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.coach-context-chip span, .coach-context-chip { min-width: 0; }
+button.coach-context-chip { cursor: pointer; }
+button.coach-context-chip:hover { color: var(--cyan); border-color: var(--cyan-dim); }
+.coach-context-chip.is-live { color: var(--orange-2); border-color: rgba(139, 92, 246, 0.32); background: rgba(139, 92, 246, 0.1); }
+.coach-context-chip.is-empty { color: var(--faint); border-style: dashed; opacity: 0.85; }
+
+/* log reuses .ai-chat-log/.ai-chat-message from coachdeck.css */
+.coach-msg-log { flex: 1 1 auto; min-height: 46px; max-height: none; overflow-y: auto; }
+/* the artwork shows no pre-seeded chat: the at-rest log is one honest line */
+.coach-empty-compact { padding: 7px 4px; margin: 0; max-width: none; text-align: left; gap: 0; }
+.coach-empty-compact span { font-size: 11px; line-height: 1.55; color: var(--faint); }
+.coach-msg-body p { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.coach-msg-body p:last-child { margin-bottom: 0; }
+.coach-msg-note { display: block; margin-top: 6px; color: var(--faint); font-size: 10.5px; letter-spacing: 0.04em; }
+.coach-system { border-style: dashed; opacity: 0.92; }
+
+.coach-evidence { margin-top: 7px; font-size: 11px; color: var(--muted); }
+.coach-evidence summary { cursor: pointer; font-weight: 700; letter-spacing: 0.04em; font-size: 10px; text-transform: uppercase; color: var(--violet); }
+.coach-evidence ul { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 3px; }
+.coach-cite-id { font-weight: 700; color: var(--cyan); font-size: 10px; letter-spacing: 0.05em; }
+
+.coach-empty-state {
+  display: grid; justify-items: center; text-align: center; gap: 8px;
+  margin: auto; max-width: 420px; padding: 22px 16px;
+}
+.coach-empty-state img { width: 84px; height: 84px; opacity: 0.9; }
+.coach-empty-state strong { font-size: 14.5px; line-height: 1.45; color: var(--text); }
+.coach-empty-state span { font-size: 12px; line-height: 1.55; color: var(--faint); }
+.coach-empty-state.coach-empty-compact { display: block; }
+
+/* ------------------------------------------------ welcome card (artboard) */
+.coach-welcome {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--violet-line);
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.12), rgba(19, 26, 46, 0.7) 55%);
+}
+.coach-welcome-avatar {
+  height: 64px;
+  width: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(167, 139, 250, 0.55);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
+  flex: 0 0 auto;
+  animation: coach-hero-breathe 5.5s ease-in-out infinite;
+}
+.coach-welcome-copy { display: grid; gap: 3px; min-width: 0; }
+.coach-welcome-copy h2 { margin: 0; font-size: 16.5px; line-height: 1.3; }
+.coach-welcome-copy h2 em {
+  font-style: normal;
+  background: var(--ember-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.coach-welcome-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.coach-welcome-provenance { color: var(--faint); font-size: 9.5px; letter-spacing: 0.03em; }
+
+/* quick actions — the artboard's four cards */
+.coach-quick-shell {
+  flex: 0 0 auto;
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.10), rgba(76, 201, 240, 0.035) 82%);
+  padding: 10px 12px 12px;
+}
+.coach-quick-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0 2px 8px;
+}
+.coach-quick-head strong { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #C9B8F5; }
+.coach-quick-head small { color: var(--faint); font-size: 9.5px; }
+.coach-quick-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.coach-quick-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 76px;
+  border: 1px solid var(--line-soft); background: var(--panel-2); color: var(--muted);
+  font: inherit; font-size: 11.5px; font-weight: 650; line-height: 1.35;
+  padding: 12px 8px; border-radius: 12px; cursor: pointer; text-align: center;
+  transition: border-color var(--speed) ease, color var(--speed) ease, background var(--speed) ease, transform var(--speed) ease, box-shadow var(--speed) ease;
+}
+.coach-quick-btn:hover {
+  color: var(--text);
+  border-color: rgba(139, 92, 246, 0.5);
+  background: var(--violet-dim);
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.22);
+  transform: translateY(-1px);
+}
+.coach-quick-btn:active { transform: translateY(1px); }
+/* the artboard's first card carries a brighter border */
+.coach-quick-btn.is-featured {
+  border-color: rgba(139, 92, 246, 0.55);
+  background: var(--violet-dim);
+  color: var(--text);
+  box-shadow: 0 3px 14px rgba(139, 92, 246, 0.24);
+}
+.coach-quick-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; width: 26px; border-radius: 8px;
+  color: var(--orange-2); font-size: 13px;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+}
+.coach-quick-label { max-width: 100%; }
+
+.coach-concept-row { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; }
+
+/* composer — artboard: one bordered card; input line on top, three real
+   shortcut tools bottom-left, round purple send bottom-right */
+.coach-composer {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(139, 92, 246, 0.26);
+  background: linear-gradient(180deg, rgba(22, 28, 50, 0.9), rgba(15, 20, 38, 0.92));
+}
+.coach-composer input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.coach-composer input:focus { outline: none; box-shadow: none; }
+.coach-composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.coach-composer-tools { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.coach-tool-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; width: 32px; border-radius: 9px;
+  border: 1px solid var(--line-soft); background: var(--panel-2);
+  color: var(--muted); font-size: 13px; cursor: pointer;
+  transition: color var(--speed) ease, border-color var(--speed) ease, background var(--speed) ease;
+}
+.coach-tool-btn:hover { color: var(--orange-2); border-color: rgba(139, 92, 246, 0.45); background: var(--violet-dim); }
+.coach-send-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; width: 44px; flex: 0 0 auto;
+  border: none; border-radius: 11px;
+  color: #fff; font-size: 15px; cursor: pointer;
+  background: linear-gradient(120deg, #8B5CF6, #7C6CF0);
+  box-shadow: 0 3px 14px rgba(139, 92, 246, 0.4);
+  transition: filter var(--speed) ease, transform var(--speed) ease;
+}
+.coach-send-btn:hover { filter: brightness(1.14); }
+.coach-send-btn:active { transform: translateY(1px); }
+.coach-send-btn:disabled { filter: grayscale(0.6); opacity: 0.6; cursor: not-allowed; }
+.coach-power-line {
+  margin: -2px 0 0; text-align: center;
+  color: var(--faint); font-size: 10.5px; letter-spacing: 0.04em;
+}
+.coach-power-line span { color: var(--orange-2); }
+.coach-composer-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
+.coach-boundary { margin-left: auto; font-size: 10px; color: var(--faint); line-height: 1.4; max-width: 380px; text-align: right; }
+
+/* ------------------------------------------------ right rail (artboard) */
+.coach-rail-card { padding: 13px 14px; }
+.coach-rail-card .panel-heading { margin-bottom: 10px; }
+.coach-rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.coach-rail-list li { display: grid; gap: 2px; grid-template-columns: minmax(0, 1fr); font-size: 12px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.coach-rail-key { font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+.coach-rail-none { color: var(--faint); font-style: italic; }
+.coach-rail-empty { font-size: 12px; line-height: 1.55; color: var(--faint); padding: 6px 2px; }
+.coach-snapshot-details summary { cursor: pointer; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.coach-snapshot-details[open] summary { margin-bottom: 10px; }
+
+/* Your Stats card */
+.coach-stats-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.coach-stat-rank { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.coach-stat-crown { color: var(--gold); font-size: 22px; line-height: 1; text-shadow: 0 2px 12px rgba(255, 184, 0, 0.45); }
+.coach-stat-rank strong { font-size: 19px; font-weight: 800; letter-spacing: 0.01em; color: var(--gold); overflow-wrap: anywhere; }
+.coach-stat-rank small { color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.coach-stat-ring { position: relative; display: grid; place-items: center; height: 84px; width: 84px; }
+.coach-stat-ring svg, .coach-focus-ring svg { height: 100%; width: 100%; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--panel-3); stroke-width: 6; }
+.ring-bar {
+  fill: none; stroke: var(--green); stroke-width: 6; stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.5));
+  transition: stroke-dashoffset 500ms ease;
+}
+.coach-stat-ring-label, .coach-focus-ring .coach-stat-ring-label {
+  position: absolute; display: grid; place-items: center; text-align: center; gap: 0;
+}
+.coach-stat-ring-label strong { font-size: 16px; font-weight: 800; }
+.coach-stat-ring-label small { font-size: 8.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--faint); text-transform: uppercase; line-height: 1.25; }
+.coach-stat-wl { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line-soft); font-size: 11.5px; color: var(--muted); }
+.coach-stat-wl strong { color: var(--text); }
+.coach-stat-delta { font-size: 10.5px; font-weight: 750; }
+.coach-stat-delta.is-up { color: var(--green); }
+.coach-stat-delta.is-down { color: var(--red); }
+
+/* Recent Activity rows (artboard: icon dot, title+detail, time right) */
+.coach-activity-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.coach-activity-list li {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 9px; align-items: start;
+  padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line-soft); background: var(--panel-2);
+}
+.coach-activity-list .activity-kind {
+  height: 10px; width: 10px; margin-top: 4px; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}
+.coach-activity-list strong { display: block; font-size: 12px; line-height: 1.4; }
+.coach-activity-list small { display: block; color: var(--faint); font-size: 10.5px; }
+.coach-activity-list time { font-size: 10px; color: var(--faint); white-space: nowrap; }
+
+/* Forge Modules grid (artboard 2×3 tiles) */
+.coach-modules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.coach-module-tile {
+  display: grid; justify-items: center; gap: 6px;
+  min-height: 66px; padding: 10px 6px;
+  border-radius: 11px; border: 1px solid var(--line-soft); background: var(--panel-2);
+  color: var(--muted); font: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color var(--speed) ease, color var(--speed) ease, background var(--speed) ease, transform var(--speed) ease;
+}
+.coach-module-tile span { font-size: 15px; color: var(--orange-2); }
+.coach-module-tile:hover {
+  color: var(--text); border-color: rgba(139, 92, 246, 0.5); background: var(--violet-dim);
+  transform: translateY(-1px);
+}
+
+.coach-priority-list { list-style: none; margin: 0; padding: 0; counter-reset: coach-priority; display: grid; gap: 10px; }
+.coach-priority-list li { counter-increment: coach-priority; position: relative; padding-left: 30px; display: grid; gap: 3px; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.coach-priority-list li::before {
+  content: counter(coach-priority, decimal-leading-zero);
+  position: absolute; left: 0; top: 1px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--violet);
+}
+.coach-priority-list strong { font-size: 12.5px; line-height: 1.4; }
+.coach-priority-list small { color: var(--faint); font-size: 10.5px; line-height: 1.5; }
+
+/* ------------------------------------------------ training focus (artboard) */
+.coach-focus-section {
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, rgba(24, 18, 52, 0.9), rgba(16, 23, 42, 0.85));
+  overflow: hidden;
+}
+.coach-focus-inner { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 15px 17px; flex-wrap: wrap; }
+.coach-focus-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.coach-focus-art {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; align-items: flex-end;
+  border-radius: 12px; border: 1px solid var(--violet-line); min-height: 190px;
+}
+.coach-focus-art img { position: absolute; inset: 0; z-index: -2; height: 100%; width: 100%; object-fit: cover; object-position: center 30%; opacity: 0.75; }
+.coach-focus-art::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(10, 13, 26, 0.1) 20%, rgba(10, 13, 26, 0.9) 86%);
+}
+.coach-focus-art-copy { display: grid; gap: 7px; padding: 15px 16px; max-width: 460px; }
+.coach-focus-art-copy h3 { margin: 0; font-size: 17px; line-height: 1.3; color: #fff; text-shadow: 0 2px 14px rgba(124, 92, 255, 0.5); }
+.coach-focus-art-copy p { margin: 0; color: #C9D2E8; font-size: 12px; line-height: 1.55; }
+.coach-focus-art-copy .eyebrow { color: var(--orange-2); }
+.coach-focus-art-copy .button { justify-self: start; }
+.coach-focus-art-provenance { display: block; margin-top: 8px; font-size: 9px; color: var(--faint); letter-spacing: 0.02em; }
+.coach-focus-art-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.coach-focus-art-actions .button { justify-self: auto; }
+.coach-focus-art-actions .button-quiet {
+  background: rgba(7, 9, 16, 0.45); border: 1px solid var(--line-soft); color: #C9D2E8;
+}
+.coach-focus-art-actions .button-quiet:hover { border-color: rgba(139, 92, 246, 0.5); color: #fff; }
+.coach-focus-progress { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: center; min-width: 0; }
+.coach-focus-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.coach-focus-progress-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; min-width: 0; }
+.coach-focus-ring { position: relative; display: grid; place-items: center; height: 92px; width: 92px; }
+.coach-focus-ring .ring-bar { stroke: var(--orange); filter: drop-shadow(0 0 5px rgba(139, 92, 246, 0.55)); }
+.coach-focus-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; align-content: center; }
+.coach-focus-checklist li { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.coach-focus-checklist li i { font-style: normal; flex: 0 0 auto; margin-top: 1px; }
+.coach-focus-checklist li.is-done i { color: var(--green); }
+.coach-focus-checklist li.is-done { color: var(--text); }
+.coach-focus-checklist li.is-open i { color: var(--faint); }
+.coach-focus-checklist li strong { color: inherit; }
+.coach-focus-review { grid-column: 1 / -1; margin: 0; color: var(--amber); font-size: 11px; }
+.coach-focus-copy { min-width: 0; flex: 1 1 380px; display: grid; gap: 6px; }
+.coach-focus-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
+
+/* ------------------------------------------------ topbar service pill */
+.service-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line-soft);
+  color: var(--muted); background: var(--panel-2); white-space: nowrap;
+}
+.service-pill .svc-dot { width: 7px; height: 7px; border-radius: 99px; background: currentColor; flex: 0 0 auto; }
+#topbar-service-short { display: none; }
+@media (max-width: 1500px) {
+  #topbar-service-full { display: none; }
+  #topbar-service-short { display: inline; }
+}
+.service-pill.svc-on { color: var(--green); border-color: rgba(16, 185, 129, 0.4); background: var(--green-dim); }
+.service-pill.svc-part { color: var(--amber); border-color: rgba(255, 184, 0, 0.38); background: var(--amber-dim); }
+.service-pill.svc-off { color: var(--red); border-color: rgba(255, 59, 92, 0.4); background: var(--red-dim); }
+
+/* The R4 Hattori Orb is a launcher for the ONE conversation, not a second
+   chat surface (v14.0.0 "One Hattori"): on the AI Coach destination the
+   conversation itself is on the page, so the orb rests there. It keeps its
+   honest status badge and navigation shortcuts everywhere else. */
+body[data-forge-view="ai"] .hattori-orb { display: none; }
+
+/* ------------------------------------------------ responsive (spec §6) */
+@media (max-width: 1180px) {
+  .coach-layout { grid-template-columns: minmax(0, 1fr); }
+  .coach-rail { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .coach-focus-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .coach-quick-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coach-conversation { height: auto; min-height: 0; }
+  .coach-msg-log { min-height: 240px; }
+  .coach-boundary { margin-left: 0; text-align: left; }
+  .coach-modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coach-hero-band { flex-direction: column; align-items: flex-start; }
+  .coach-focus-progress { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+}
+
+/* reduced motion: drop the mode-button glow animation cost */
+@media (prefers-reduced-motion: reduce) {
+  .coach-mode-btn, .coach-quick-btn, .coach-module-tile, .coach-send-btn { transition: none; }
+  .coach-welcome-avatar { animation: none; }
+  .ring-bar { transition: none; }
+}
+
+@keyframes coach-hero-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.02); }
+}
+html[data-pref-motion="reduced"] .coach-welcome-avatar { animation: none; }
+
+/* ---------------- v14.0.0 Chosen Path chapter-context chip (ARC-009) ---------------- */
+.coach-course-context {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 8px; padding: 8px 12px;
+  border: 1px solid rgba(139, 92, 246, 0.4); border-radius: var(--radius-xs);
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.12), rgba(16, 23, 42, 0.4) 60%);
+}
+.coach-course-context-label { font-size: 9px; letter-spacing: .14em; color: var(--faint); text-transform: uppercase; }
+.coach-course-context strong { font-size: 12px; color: var(--text); }
+.coach-course-context > span:not(.coach-course-context-label) { font-size: 11.5px; color: var(--faint); flex: 1 1 auto; min-width: 160px; }
+.coach-course-context-clear {
+  margin-left: auto; border: 1px solid var(--line-soft); background: var(--panel-2); color: var(--faint);
+  border-radius: 999px; width: 22px; height: 22px; cursor: pointer; font-size: 10px; flex: 0 0 auto;
+}
+.coach-course-context-clear:hover { color: var(--text); border-color: rgba(139, 92, 246, 0.5); }
