@@ -1,0 +1,313 @@
+.movement-sim-heading { align-items: flex-start; }
+.movement-sim-caveat, .movement-sim-research-note {
+  border: 1px solid rgba(56,189,248,.3);
+  border-left: 3px solid #00E5FF;
+  border-radius: 12px;
+  background: rgba(56,189,248,.07);
+  color: var(--text-secondary, #bac6d1);
+  padding: 13px 16px;
+  line-height: 1.55;
+  font-size: .9rem;
+  margin: 18px 0 22px;
+}
+.movement-sim-caveat strong, .movement-sim-research-note strong { color: var(--text-primary, #f4f7fa); }
+.movement-sim-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(270px, .8fr); gap: 16px; align-items: start; }
+.movement-sim-stage-panel, .movement-sim-metrics-panel, .movement-sim-scenario-panel, .movement-sim-tuning-panel { min-width: 0; }
+.movement-sim-panel-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.movement-sim-panel-head h2 { margin: 5px 0 6px; font-size: 1.25rem; }
+.movement-sim-panel-head p { color: var(--text-secondary, #bac6d1); margin: 0; font-size: .9rem; line-height: 1.45; }
+#movement-sim-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1120 / 520; border-radius: 12px; background: #172536; border: 1px solid rgba(205,224,238,.2); outline: none; touch-action: none; }
+#movement-sim-canvas:focus-visible { box-shadow: 0 0 0 3px rgba(56,189,248,.42); }
+.movement-sim-controls-row, .movement-sim-transport, .movement-sim-calibration-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.movement-sim-controls-row { justify-content: space-between; margin-top: 12px; }
+.movement-sim-speed { display: flex; align-items: center; gap: 8px; color: var(--text-secondary, #bac6d1); font-size: .85rem; }
+.movement-sim-speed select, .movement-sim-scenario-panel select { min-height: 38px; border: 1px solid var(--border, #364554); border-radius: 8px; padding: 6px 10px; background: var(--surface-2, #171e27); color: var(--text-primary, #f4f7fa); }
+.movement-sim-mobile-controls { display: none; gap: 8px; margin-top: 10px; }
+.movement-sim-mobile-controls button { min-width: 54px; min-height: 44px; border: 1px solid var(--border, #364554); border-radius: 9px; background: var(--surface-2, #171e27); color: var(--text-primary, #f4f7fa); font-weight: 700; touch-action: none; }
+.movement-sim-mobile-controls button[data-move-hold="jump"] { flex: 1; }
+.movement-sim-mobile-controls button.is-held { background: rgba(56,189,248,.22); border-color: #00E5FF; }
+.movement-sim-key-help { display: flex; flex-wrap: wrap; gap: 8px 15px; margin: 12px 0 10px; color: var(--text-secondary, #bac6d1); font-size: .78rem; }
+.movement-sim-key-help kbd { border: 1px solid var(--border, #364554); border-radius: 5px; padding: 2px 5px; color: var(--text-primary, #f4f7fa); background: var(--surface-2, #171e27); }
+.movement-sim-readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,.035); color: var(--text-secondary, #bac6d1); font-size: .78rem; }
+.movement-sim-readout span:nth-child(2) { color: #f6c77f; }
+.movement-sim-status { color: var(--text-secondary, #bac6d1); font-size: .82rem; line-height: 1.45; margin: 10px 0 0; min-height: 1.3em; }
+.movement-sim-side-column { display: grid; gap: 16px; }
+.movement-sim-metrics-panel h3, .movement-sim-scenario-panel h3 { margin: 5px 0 14px; }
+.movement-sim-metric-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.movement-sim-metric-grid > div { padding: 11px; border-radius: 9px; background: rgba(255,255,255,.035); min-width: 0; }
+.movement-sim-metric-grid small { display: block; color: var(--text-secondary, #bac6d1); font-size: .64rem; letter-spacing: .06em; line-height: 1.4; }
+.movement-sim-metric-grid strong { display: block; margin-top: 5px; color: var(--text-primary, #f4f7fa); font-size: 1.1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.movement-sim-check { display: flex; gap: 8px; align-items: center; color: var(--text-secondary, #bac6d1); font-size: .83rem; margin: 13px 0; }
+.movement-sim-metrics-panel > .button { width: 100%; justify-content: center; }
+.movement-sim-help { display: block; color: var(--text-secondary, #bac6d1); font-size: .76rem; line-height: 1.45; margin-top: 10px; }
+.movement-sim-scenario-panel label { display: grid; gap: 6px; color: var(--text-secondary, #bac6d1); font-size: .85rem; }
+.movement-sim-tuning-panel { margin-top: 16px; }
+.movement-sim-tuning-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 18px; }
+.movement-sim-tuning-grid label { display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; color: var(--text-secondary, #bac6d1); font-size: .84rem; }
+.movement-sim-tuning-grid output { color: var(--text-primary, #f4f7fa); font-variant-numeric: tabular-nums; }
+.movement-sim-tuning-grid input { grid-column: 1 / -1; width: 100%; accent-color: #00E5FF; }
+.movement-sim-calibration-actions { justify-content: space-between; margin-top: 18px; }
+.movement-sim-presets { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+.movement-preset { display: grid; gap: 3px; text-align: left; border: 1px solid var(--border, #364554); border-radius: 9px; background: rgba(255,255,255,.025); color: var(--text-primary, #f4f7fa); padding: 9px 11px; min-width: 145px; max-width: 230px; cursor: pointer; }
+.movement-preset:hover { border-color: rgba(56,189,248,.7); }
+.movement-preset strong { font-size: .8rem; }
+.movement-preset small { color: var(--text-secondary, #bac6d1); font-size: .7rem; line-height: 1.35; }
+.movement-sim-tuning-panel .movement-sim-research-note { margin: 14px 0 0; }
+@media (max-width: 1120px) {
+  .movement-sim-layout { grid-template-columns: minmax(0,1fr); }
+  .movement-sim-side-column { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 720px) {
+  .movement-sim-side-column { grid-template-columns: minmax(0,1fr); }
+  .movement-sim-panel-head { flex-direction: column; }
+  .movement-sim-tuning-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .movement-sim-mobile-controls { display: flex; }
+  .movement-sim-key-help { display: none; }
+  .movement-sim-controls-row { align-items: stretch; }
+  .movement-sim-speed { width: 100%; justify-content: space-between; }
+  .movement-sim-speed select { flex: 1; }
+  .movement-sim-calibration-actions { align-items: stretch; }
+  .movement-sim-presets { flex-direction: column; }
+  .movement-preset { max-width: none; }
+}
+@media (max-width: 420px) {
+  .movement-sim-tuning-grid { grid-template-columns: minmax(0,1fr); }
+  .movement-sim-transport .button { flex: 1; }
+  .movement-sim-controls-row > .movement-sim-transport { width: 100%; }
+}
+
+/* v2.7.0 — Legend profiles, stage layouts and repeatable calibration comparisons */
+.movement-sim-profile-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(170px, 1fr)) minmax(220px, 1.2fr);
+  gap: 12px;
+  margin: 0 0 18px;
+  align-items: end;
+}
+.movement-sim-profile-selectors label,
+.movement-sim-comparison-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-secondary, #bac6d1);
+  font-size: .84rem;
+}
+.movement-sim-profile-selectors select,
+.movement-sim-comparison-form select,
+.movement-sim-game-measurement input {
+  min-height: 40px;
+  width: 100%;
+  border: 1px solid var(--border, #364554);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--surface-2, #171e27);
+  color: var(--text-primary, #f4f7fa);
+}
+.movement-sim-reference-stats {
+  display: grid;
+  gap: 4px;
+  min-height: 64px;
+  border: 1px solid var(--border, #364554);
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: rgba(255,255,255,.025);
+}
+.movement-sim-reference-stats small {
+  color: var(--text-secondary, #bac6d1);
+  font-size: .64rem;
+  letter-spacing: .07em;
+}
+.movement-sim-reference-stats strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.movement-sim-reference-stats span { color: var(--text-secondary, #bac6d1); font-size: .72rem; }
+.movement-sim-comparison-panel { margin-top: 16px; }
+.movement-sim-comparison-form {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(210px, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+.movement-sim-game-measurement { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.movement-sim-game-measurement span { color: var(--text-secondary, #bac6d1); font-size: .75rem; white-space: nowrap; }
+.movement-sim-comparison-form .button { min-height: 40px; justify-content: center; }
+.movement-sim-comparison-result {
+  margin-top: 14px;
+  border: 1px solid var(--border, #364554);
+  border-radius: 9px;
+  padding: 12px 14px;
+  color: var(--text-primary, #f4f7fa);
+  background: rgba(255,255,255,.025);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+.movement-sim-comparison-history-wrap { margin-top: 20px; }
+.movement-sim-comparison-history-wrap .movement-sim-panel-head { margin-bottom: 10px; align-items: center; }
+.movement-sim-comparison-history-wrap h3 { margin: 3px 0; font-size: 1rem; }
+.movement-sim-comparison-history { display: grid; gap: 8px; }
+.movement-sim-comparison-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #364554);
+  border-radius: 8px;
+  background: rgba(255,255,255,.02);
+}
+.movement-sim-comparison-entry > div { display: grid; gap: 3px; min-width: 0; }
+.movement-sim-comparison-entry strong { font-size: .78rem; }
+.movement-sim-comparison-entry small,
+.movement-sim-comparison-entry > span { color: var(--text-secondary, #bac6d1); font-size: .72rem; line-height: 1.4; }
+.movement-sim-comparison-entry > span { text-align: right; }
+.movement-sim-empty { color: var(--text-secondary, #bac6d1); border: 1px dashed var(--border, #364554); border-radius: 8px; padding: 14px; font-size: .8rem; }
+@media (max-width: 900px) {
+  .movement-sim-profile-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .movement-sim-reference-stats { grid-column: 1 / -1; }
+  .movement-sim-comparison-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .movement-sim-comparison-form .button { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .movement-sim-profile-selectors,
+  .movement-sim-comparison-form { grid-template-columns: minmax(0, 1fr); }
+  .movement-sim-reference-stats,
+  .movement-sim-comparison-form .button { grid-column: auto; }
+  .movement-sim-comparison-entry { align-items: flex-start; flex-direction: column; }
+  .movement-sim-comparison-entry > span { text-align: left; }
+}
+
+/* v2.8.0 — repeated-trial calibration and movement dash inputs */
+.movement-sim-trials-label { display: grid; gap: 4px; align-content: end; color: var(--text-secondary, #bac6d1); font-size: .82rem; }
+.movement-sim-trials-label strong { color: var(--text-primary, #f4f7fa); font-size: .84rem; }
+.movement-sim-trials-label span { font-size: .74rem; }
+.movement-sim-trial-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.movement-sim-trial-grid label { display: grid; gap: 5px; color: var(--text-secondary, #bac6d1); font-size: .74rem; }
+.movement-sim-trial-grid input { min-height: 38px; width: 100%; min-width: 0; border: 1px solid var(--border, #364554); border-radius: 8px; padding: 6px 8px; background: var(--surface-2, #171e27); color: var(--text-primary, #f4f7fa); font-variant-numeric: tabular-nums; }
+.movement-sim-comparison-form { grid-template-columns: minmax(210px, .8fr) minmax(0, 1.4fr); }
+.movement-sim-comparison-form > .button { grid-column: 1 / -1; justify-self: start; }
+.movement-sim-mobile-controls button[data-move-hold="dash"] { min-width: 62px; }
+@media (max-width: 900px) {
+  .movement-sim-comparison-form { grid-template-columns: minmax(0, 1fr); }
+  .movement-sim-comparison-form > .button { grid-column: auto; }
+  .movement-sim-trial-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .movement-sim-trial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .movement-sim-trials-label { margin-top: 2px; }
+}
+
+
+/* v2.9.0 — guided movement challenge loop */
+.movement-sim-challenge-panel { min-width: 0; }
+.movement-sim-challenge-panel h3 { margin: 5px 0 14px; }
+.movement-sim-challenge-panel label { display: grid; gap: 6px; color: var(--text-secondary, #bac6d1); font-size: .85rem; }
+.movement-sim-challenge-panel select { min-height: 38px; border: 1px solid var(--border, #364554); border-radius: 8px; padding: 6px 10px; background: var(--surface-2, #171e27); color: var(--text-primary, #f4f7fa); width: 100%; }
+.movement-sim-challenge-hint { border-left: 2px solid rgba(56,189,248,.65); padding-left: 10px; color: var(--text-secondary, #bac6d1); font-size: .78rem; line-height: 1.45; margin: 10px 0; }
+.movement-sim-challenge-actions { display: flex; gap: 8px; margin-top: 12px; }
+.movement-sim-challenge-actions .button { flex: 1; justify-content: center; }
+.movement-sim-challenge-progress-wrap { display: grid; gap: 7px; margin-top: 14px; }
+.movement-sim-challenge-progress-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--text-secondary, #bac6d1); font-size: .72rem; }
+.movement-sim-challenge-progress-label span:first-child { color: var(--text-primary, #f4f7fa); font-variant-numeric: tabular-nums; }
+#movement-challenge-progress-bar { width: 100%; height: 9px; accent-color: #00E5FF; }
+.movement-sim-challenge-result { margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,.035); color: var(--text-secondary, #bac6d1); font-size: .75rem; line-height: 1.45; }
+.movement-sim-challenge-history-wrap { display: grid; gap: 8px; margin-top: 14px; }
+.movement-sim-challenge-history-wrap > strong { color: var(--text-primary, #f4f7fa); font-size: .78rem; }
+.movement-sim-challenge-history { display: grid; gap: 7px; }
+.movement-sim-challenge-entry { display: grid; gap: 4px; padding: 9px 10px; border: 1px solid var(--border, #364554); border-radius: 8px; background: rgba(255,255,255,.02); }
+.movement-sim-challenge-entry strong { font-size: .76rem; color: var(--text-primary, #f4f7fa); }
+.movement-sim-challenge-entry small { font-size: .68rem; color: var(--text-secondary, #bac6d1); line-height: 1.35; }
+
+/* ---- v13.0.0 Training Room ---- */
+.movement-sim-training-room-panel .training-room-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+.movement-sim-training-room-panel .training-room-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft, #b9c6d2);
+}
+.movement-sim-training-room-panel .training-room-form-grid select {
+  background: rgba(7, 12, 18, 0.75);
+  color: #eaf3fa;
+  border: 1px solid rgba(120, 150, 170, 0.4);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.training-room-overlay-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.training-room-overlay-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.training-room-action-row {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.training-room-readout {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+.training-room-readout div {
+  background: rgba(7, 12, 18, 0.6);
+  border: 1px solid rgba(120, 150, 170, 0.28);
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.training-room-readout small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft, #93a5b4);
+}
+.training-room-readout strong { font-size: 14px; }
+.training-room-spacing {
+  border: 1px solid rgba(99, 210, 165, 0.28);
+  border-radius: 10px;
+  padding: 10px;
+  background: rgba(10, 20, 16, 0.35);
+}
+.training-room-spacing-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+.training-room-spacing-bar {
+  display: grid;
+  grid-template-columns: 44px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.training-room-spacing-bar progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #10b981;
+}
+.training-room-spacing small {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--ink-soft, #8fa2b1);
+}
+@media (max-width: 900px) {
+  .movement-sim-training-room-panel .training-room-form-grid { grid-template-columns: 1fr; }
+  .training-room-readout { grid-template-columns: repeat(2, 1fr); }
+}

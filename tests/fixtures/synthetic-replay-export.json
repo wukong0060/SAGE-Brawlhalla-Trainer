@@ -1,0 +1,18 @@
+{
+  "length": 12345,
+  "results": {"1": 1, "2": 2},
+  "deaths": [{"entityId": 2, "timestamp": 12000}, {"entityId": 1, "timestamp": 25000}],
+  "inputs": {"1": [{"timestamp": 0, "inputState": 0}, {"timestamp": 16, "inputState": 8}], "2": [{"timestamp": 0, "inputState": 0}]},
+  "randomSeed": 42,
+  "version": 999,
+  "playlistId": 7,
+  "playlistName": "SYNTHETIC_TEST_ONLY",
+  "onlineGame": false,
+  "levelId": 1,
+  "heroCount": 1,
+  "entities": [
+    {"id": 1, "name": "Synthetic Player A", "data": {"team": 1, "bot": false, "heroes": [{"heroId": 10, "costumeId": 100, "stance": 1}]}},
+    {"id": 2, "name": "Synthetic Player B", "data": {"team": 2, "bot": false, "heroes": [{"heroId": 20, "costumeId": 200, "stance": 2}]}}
+  ],
+  "gameSettings": {"duration": 480, "maxPlayers": 2}
+}

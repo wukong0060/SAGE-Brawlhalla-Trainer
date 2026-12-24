@@ -1,0 +1,49 @@
+{
+  "budgets": [
+    {
+      "id": "shell-html",
+      "path": "dist/index.html",
+      "maxBytes": 260000
+    },
+    {
+      "id": "atlas-assets",
+      "path": "dist/assets",
+      "maxBytes": 2560000,
+      "note": "raised for v12.4.0 with recorded justification: two original Forge artworks ship (companion mascot avatar 33.2 KiB + coach hero banner 66.8 KiB WebP, provenance in docs/ASSET_SOURCES.json); prior shipped size was 2182.7 KiB against 2343.8 KiB"
+    },
+    {
+      "id": "app-engine",
+      "path": "dist/src/app.js",
+      "maxBytes": 470000,
+      "note": "raised for v15.0.0: the collapsible bottom taskbar (recent-workspace dock, persisted collapse, labels for 31 views) lands in the shell engine; the shipped file is 455.1 KiB against the v14.0.0 465 KiB ceiling"
+    },
+    {
+      "id": "styles",
+      "path": "dist/src/styles.css",
+      "maxBytes": 126000,
+      "note": "raised for v11.0.0: the Bifrost Rebuild token layer and component remaster add ~1 KiB; the shipped file is 119.8 KiB"
+    },
+    {
+      "id": "shell-css",
+      "path": "dist/src/remaster.css",
+      "maxBytes": 60000
+    },
+    {
+      "id": "ui-layer",
+      "path": "dist/ui",
+      "maxBytes": 1400000
+    },
+    {
+      "id": "sandbox-frame",
+      "path": "dist/sandbox",
+      "maxBytes": 260000,
+      "note": "v12.4.0: the ForgeScript sandbox frame (fengari bundle + runtime + document), served only under the scoped sandbox CSP and loaded only inside the opaque-origin iframe when the user runs a script; costs nothing in normal sessions"
+    },
+    {
+      "id": "dist-total",
+      "path": "dist",
+      "maxBytes": 6900000,
+      "note": "raised for v15.0.0: Dodge Intelligence ships as its own lazy chunk (111 KiB raw / 29 KiB gzip: nine engines-labs panels over the pure dodge/input modules) beside the overhauled Live Companion (region-selection editor + adaptive capture) and the official-art coach surfaces; prior ceiling 6350.0 KiB (v14.0.0)"
+    }
+  ]
+}

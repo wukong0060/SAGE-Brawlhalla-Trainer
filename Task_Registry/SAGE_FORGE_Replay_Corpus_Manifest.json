@@ -1,0 +1,156 @@
+{
+  "corpus": "SAGE FORGE replay corpus (T-242)",
+  "generated": "2026-11-27",
+  "consent": "Owner authorized use of uploaded replays to improve the trainer (chat 2026-11-27). Local processing only; no injection, memory access, or unapproved upload (red lines RL-02/RL-03/RL-20).",
+  "purpose": "Seeds T-242 corpus; feeds T-204 ground-truth builder and T-170..T-173 frame-rate calibration after T-202/T-203 adapters are implemented.",
+  "cross_patch_value": "11.01 + 11.00 pair exercises patch-version detection (T-233/T-241) and patch-scoped data rules (T-234).",
+  "files": [
+    {
+      "file": "[11.01] WesternAirTemple (3).replay",
+      "size_bytes": 6575,
+      "sha256": "b484e783e133520a4d89b39d375411b6a221a424962a53d65007a961115cfc10",
+      "filename_metadata": {
+        "patch": "11.01",
+        "map_hint": "WesternAirTemple",
+        "save_slot": 3
+      },
+      "head_hexdump": "0000  78 da 2d 98 8d 5f 52 e7 ff ff d5 08 cd a8 ce 11  x.-.._R.........\n0010  33 ef ba db cc 39 67 7d a2 1b 4b 33 42 25 34 4f  3....9g}..K3B%4O\n0020  96 20 4a a5 34 b3 56 74 8e 4b 03 66 47 34 6d cd  . J.4.Vt.K.fG4m.\n0030  ac d6 69 69 69 f7 3a b2 46 ae 88 10 9a cb 32 13  ..iii.:.F.....2.\n0040  13 d1 6e 4c 14 b0 1b c5 6a dd 68 5a 9a 99 89 68  ..nL....j.hZ...h\n0050  7d 2f 7e 8f df 1f 70 3d 5e 9c eb 7a bd 5f ef e7  }/~...p=^..z._..",
+      "tail_hexdump": "0000  e2 06 46 23 59 b6 ff 9f 53 ed 55 93 88 cc c0 7e  ..F#Y...S.U....~\n0010  b4 2f 67 2c 2c 43 da 7a 7a fb ff 01 14 ae f0 6c  ./g,,C.zz......l",
+      "head_le_u32": [
+        2553141880,
+        3880935309,
+        148242431,
+        298756301
+      ],
+      "head_le_u64": [
+        16668490232599796344,
+        1283148542417174527
+      ],
+      "head_strings": [
+        "K3B%4O",
+        "fG4m",
+        "h}/~"
+      ],
+      "body_strings_first32k": [
+        "$Y%V?FWn",
+        "bmGwLz;o",
+        "a\"3nlMi3g"
+      ],
+      "classification": "UNVERIFIED-BINARY (header captured for T-223 format identification; no speculative field parsing)",
+      "quarantine": "none — file untouched, read-only access"
+    },
+    {
+      "file": "[11.00] SmallWasteland (7).replay",
+      "size_bytes": 810,
+      "sha256": "b5e684823ab3d3da2aa2479be83294653e5d38756d77ef34443e648903492846",
+      "filename_metadata": {
+        "patch": "11.00",
+        "map_hint": "SmallWasteland",
+        "save_slot": 7
+      },
+      "head_hexdump": "0000  78 da 1d 92 fd 4b 13 71 1c c7 53 d7 a1 79 d8 1d  x....K.q..S..y..\n0010  53 b1 a5 10 ae 4c 23 d0 39 cb 16 3e cc d8 8e ec  S....L#.9..>....\n0020  66 39 95 ad cc a5 88 ca dc ad 91 73 d4 69 1a 62  f9.........s.i.b\n0030  a6 92 47 a5 3d 10 d4 60 59 2c 7f 98 e3 bc 45 0f  ..G.=..`Y,....E.\n0040  56 e6 9c 9b 19 62 ae 3d 54 1a b3 82 64 69 d9 83  V....b.=T...di..\n0050  91 0d 1f ea 6b 7f c0 8b d7 e7 fd fe bc 09 64 9a  ....k.........d.",
+      "tail_hexdump": "0000  1f ee c4 0c 08 72 96 01 fb 3b 05 f6 97 b7 23 f4  .....r...;....#.\n0010  30 e5 d9 0a f6 7b dd 09 5f 7c fb 0f 08 31 7a ba  0....{.._|...1z.",
+      "head_le_u32": [
+        2451430008,
+        1897090045,
+        3612591900,
+        500726177
+      ],
+      "head_le_u64": [
+        8147939703293598328,
+        2150602558078699292
+      ],
+      "head_strings": [],
+      "body_strings_first32k": [],
+      "classification": "UNVERIFIED-BINARY (header captured for T-223 format identification; no speculative field parsing)",
+      "quarantine": "none — file untouched, read-only access"
+    }
+  ],
+  "next_tasks": [
+    "T-202",
+    "T-203",
+    "T-204",
+    "T-223",
+    "T-224",
+    "T-225",
+    "T-226",
+    "T-240",
+    "T-241",
+    "T-242"
+  ],
+  "format_triage_second_pass": {
+    "method": "bounded in-memory zlib decompression (read-only, 50 MB cap)",
+    "date": "2026-11-27",
+    "results": [
+      {
+        "zlib": true,
+        "decompressed_bytes": 6849,
+        "compression_ratio": 1.04,
+        "stream_complete": true,
+        "trailing_bytes_after_stream": 0,
+        "payload_guess": "BINARY-SERIALIZATION",
+        "payload_strings_sample": [
+          "kTw<W]",
+          "k&6|NK",
+          "*/t%x)",
+          "zot0$9",
+          "kt^F6A",
+          "i%^<EQ!",
+          "R[JsQj",
+          "kTUNG_",
+          "5GU|F9?",
+          "{TwrUI:",
+          "b\\W]g\"s",
+          "W]%6cbQK",
+          "x;SjOt>8",
+          "~<D5yF",
+          "$kTMZG",
+          "kon<Dt;V",
+          "{j6>f9",
+          "&k$^<DQ",
+          "^'d;F9",
+          "uT{Tpa",
+          "z%$~B9"
+        ],
+        "file": "[11.01] WesternAirTemple (3).replay"
+      },
+      {
+        "zlib": true,
+        "decompressed_bytes": 803,
+        "compression_ratio": 0.99,
+        "stream_complete": true,
+        "trailing_bytes_after_stream": 0,
+        "payload_guess": "BINARY-SERIALIZATION",
+        "payload_strings_sample": [
+          "kT}|W]n",
+          "kT#~Wm",
+          "l>F#pE"
+        ],
+        "file": "[11.00] SmallWasteland (7).replay"
+      }
+    ]
+  },
+  "format_conclusion": ".replay container = zlib (0x78DA) compressed stream; payload identified below. Full field mapping is implemented by T-223/T-224 with golden fixtures (REPLAY-001); no speculative schema claims are made here.",
+  "probe_v30": {
+    "date": "2026-11-27",
+    "intake_folder": "download/SAGE_FORGE_Replay_Intake_v3.0/",
+    "layer1_zlib": {
+      "SAMPLE-001": 6849,
+      "SAMPLE-002": 803
+    },
+    "layer1_entropy": {
+      "SAMPLE-001": 7.671,
+      "SAMPLE-002": 7.288
+    },
+    "finding": "Layer-1 zlib decodes cleanly for both files, but payloads are high-entropy binary with no ASCII string tables — inner format is layered/serialized (nested-container or binary schema). Registered as the working hypothesis for the format spec (T-852) and offset-scan census (T-855); schema mapping stays with T-202/T-203.",
+    "policy": "read-only; nothing executed (RL-20); originals untouched"
+  },
+  "linked_tasks_v30": [
+    "T-851",
+    "T-852",
+    "T-853",
+    "T-854",
+    "T-855",
+    "T-880"
+  ]
+}

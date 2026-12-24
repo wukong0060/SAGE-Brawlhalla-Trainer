@@ -13,6 +13,7 @@ coverage/
 *.log
 *.replay
 !tests/fixtures/synthetic-format271.replay
+!tests/fixtures/synthetic-format272.replay
 *.zip
 *.7z
 *.rar

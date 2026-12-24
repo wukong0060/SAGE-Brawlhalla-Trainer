@@ -1,0 +1,9 @@
+SAGE FORGE replay intake — decoded string evidence (capped, read-only probe)
+==============================================================================
+
+[SAMPLE-001] [11.01] WesternAirTemple (3).replay  decoder=zlib  decoded_bytes=6849
+  W]%6cbQK
+  x;SjOt>8
+  kon<Dt;V
+
+[SAMPLE-002] [11.00] SmallWasteland (7).replay  decoder=zlib  decoded_bytes=803

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forge.local/schemas/study-workspace-v1.json",
+  "title": "Forge Pro Study Workspace Pack v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "createdAt", "createdBy", "workspace"],
+  "properties": {
+    "format": { "const": "forge-study-workspace" },
+    "formatVersion": { "const": 1 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "createdBy": { "type": "string", "maxLength": 100 },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "collections", "items", "sessions"],
+      "properties": {
+        "version": { "const": 1 },
+        "collections": { "type": "array", "maxItems": 80, "items": { "$ref": "#/$defs/collection" } },
+        "items": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/item" } },
+        "sessions": { "type": "array", "maxItems": 600, "items": { "$ref": "#/$defs/session" } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{2,79}$" },
+    "text300": { "type": "string", "maxLength": 300 },
+    "tags": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 32 } },
+    "httpsUrl": { "type": "string", "maxLength": 1200, "pattern": "^https://[^\\s]+$" },
+    "isoTimestamp": { "type": "string", "format": "date-time", "maxLength": 40 },
+    "dateOrNull": { "oneOf": [{ "type": "string", "format": "date" }, { "type": "null" }] },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "archived", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "$ref": "#/$defs/text300" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "$ref": "#/$defs/isoTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/isoTimestamp" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "url", "sourceName", "sourceKind", "sourceStatus", "sourceCheckedOn", "eventDate", "context", "bookmarkSeconds", "observation", "interpretation", "openQuestion", "nextStep", "tags", "collectionIds", "linkedKnowledgeId", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["reference", "video", "replay", "player-profile", "tournament-event", "match-set"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "url": { "oneOf": [{ "$ref": "#/$defs/httpsUrl" }, { "const": "" }] },
+        "sourceName": { "type": "string", "maxLength": 120 },
+        "sourceKind": { "enum": ["official", "community", "personal", "user-provided", "not-specified"] },
+        "sourceStatus": { "enum": ["unreviewed", "opened", "needs-review"] },
+        "sourceCheckedOn": { "$ref": "#/$defs/dateOrNull" },
+        "eventDate": { "$ref": "#/$defs/dateOrNull" },
+        "context": { "type": "string", "maxLength": 240 },
+        "bookmarkSeconds": { "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 86400 }, { "type": "null" }] },
+        "observation": { "type": "string", "maxLength": 1400 },
+        "interpretation": { "type": "string", "maxLength": 1400 },
+        "openQuestion": { "type": "string", "maxLength": 500 },
+        "nextStep": { "type": "string", "maxLength": 500 },
+        "tags": { "$ref": "#/$defs/tags" },
+        "collectionIds": { "type": "array", "maxItems": 80, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "linkedKnowledgeId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "createdAt": { "$ref": "#/$defs/isoTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/isoTimestamp" }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "studyDate", "minutes", "itemId", "collectionId", "evidence", "interpretation", "openQuestion", "nextStep", "tags", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studyDate": { "type": "string", "format": "date" },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 600 },
+        "itemId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "collectionId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "evidence": { "type": "string", "maxLength": 1400 },
+        "interpretation": { "type": "string", "maxLength": 1400 },
+        "openQuestion": { "type": "string", "maxLength": 500 },
+        "nextStep": { "type": "string", "maxLength": 500 },
+        "tags": { "$ref": "#/$defs/tags" },
+        "createdAt": { "$ref": "#/$defs/isoTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/isoTimestamp" }
+      }
+    }
+  }
+}
