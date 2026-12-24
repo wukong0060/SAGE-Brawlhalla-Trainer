@@ -5,6 +5,42 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.8 — 2026-12-24
+
+### Added
+
+- **Elo graph range selector** (register item R42) — Home's ranked profile card
+  and Progress's Elo block now have *7 days* / *30 days* / *All* buttons for the
+  Elo trend. `eloTrend` in core takes an optional `{ now, range }` window and
+  keeps the latest earlier sync as the starting baseline so the window's first
+  move still reads as a gain or drop; gains, drops and the summary line follow
+  the selected range. Default is All; changing the range is view-only (nothing
+  is re-fetched or saved), and a range with fewer than two rated syncs shows a
+  note pointing back to All. Covered by new core tests; Help FAQ, README and
+  roadmap updated.
+
+### Changed
+
+- Workspace manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
+  all read `3.0.0-remake.8`. Content data and schema v3 are unchanged.
+- `docs/roadmap.md`, `docs/recommendations.md` (R42 shipped), `README.md` and
+  the Help FAQ describe the range selector; test counts updated.
+
+### Verification (this workspace, 2026-12-24)
+
+- `npm run check` — PASS: typecheck (core + web), 273 Vitest tests in 21 files,
+  production Vite build.
+- In-app browser against `npm run dev` with a synthetic 7-sync history for a
+  fixture player (60, 40, 20, 10, 3, 1 days ago and just now; 1500 → 1630) —
+  PASS on Home and Progress: All drew 7 points (+130, 5 gains, 1 drop), 30 days
+  drew 6 (+110, 4 gains, 1 drop, baseline 1520), 7 days drew 4 (+90, 3 gains,
+  0 drops, baseline 1540); `aria-pressed` followed the active button, and the
+  summary and chart aria-label named the range. With only the two 40–60-day-old
+  syncs left, 7 days showed the "Fewer than two rated syncs…" note and no line,
+  while All still drew both points (+20).
+- Desktop shell runtime — NOT RUN locally (no Rust toolchain).
+- Relative links in Markdown — PASS: one-off script, see the roadmap.
+
 ## 3.0.0-remake.7 — 2026-12-24
 
 ### Added

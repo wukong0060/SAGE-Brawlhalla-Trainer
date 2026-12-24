@@ -1,4 +1,5 @@
-import { DIMENSIONS, DIMENSION_LABELS, type DayActivity, type Dimension, type EloPoint } from '@sage-forge/core';
+import { DIMENSIONS, DIMENSION_LABELS, type DayActivity, type Dimension, type EloPoint, type EloTrendRange } from '@sage-forge/core';
+import { Button } from './ui';
 
 const SHORT_LABELS: Record<Dimension, string> = {
   movement: 'Movement',
@@ -217,6 +218,32 @@ function eloTimeLabel(iso: string): string {
 /** Line colour for one move: green for a gain, red for a drop, neutral for no change. */
 export function eloDirectionColor(direction: EloPoint['direction']): string {
   return direction === 'up' ? 'var(--elo-up)' : direction === 'down' ? 'var(--elo-down)' : 'var(--elo-flat)';
+}
+
+const ELO_RANGES: { value: EloTrendRange; label: string; aria: string }[] = [
+  { value: 7, label: '7 days', aria: 'Last 7 days' },
+  { value: 30, label: '30 days', aria: 'Last 30 days' },
+  { value: 'all', label: 'All', aria: 'All saved syncs' },
+];
+
+/** Range buttons for the Elo graph: last 7 days, last 30 days, or every saved sync. */
+export function EloRangePicker({ value, onChange }: { value: EloTrendRange; onChange: (range: EloTrendRange) => void }) {
+  return (
+    <div className="row elo-range" role="group" aria-label="Elo trend range">
+      {ELO_RANGES.map((r) => (
+        <Button
+          key={String(r.value)}
+          size="sm"
+          variant={value === r.value ? 'primary' : 'ghost'}
+          aria-pressed={value === r.value}
+          aria-label={r.aria}
+          onClick={() => onChange(r.value)}
+        >
+          {r.label}
+        </Button>
+      ))}
+    </div>
+  );
 }
 
 export function EloTrendChart({

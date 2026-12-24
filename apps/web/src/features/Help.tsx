@@ -77,7 +77,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Why does the Elo graph show a note instead of a line?',
-    a: 'The graph draws only what was actually synced. With fewer than two rated snapshots for the connected player there is nothing honest to draw yet, so it tells you to sync again after more sets.',
+    a: 'The graph draws only what was actually synced. With fewer than two rated snapshots for the connected player there is nothing honest to draw yet, so it tells you to sync again after more sets. The 7 days / 30 days / All buttons on Home and Progress only change which saved syncs are drawn — 7 and 30 days keep the latest earlier sync as the starting point — and nothing is re-fetched.',
   },
   {
     q: 'Why did the viewer refuse my video file?',

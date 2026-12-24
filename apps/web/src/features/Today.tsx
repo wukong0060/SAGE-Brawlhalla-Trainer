@@ -17,13 +17,14 @@ import {
   rankProgress,
   tierIdFromApiName,
   weeklySummary,
+  type EloTrendRange,
   type RankTier,
 } from '@sage-forge/core';
 import { BOT_TIERS, DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Button, Card, DoneMark, EmptyState, Pill, ProgressMeter, Stat } from '../shared/ui';
-import { EloTrendChart, WeekBars } from '../shared/charts';
+import { EloRangePicker, EloTrendChart, WeekBars } from '../shared/charts';
 import { IconArrowRight, IconPlay, IconSpark } from '../shared/icons';
 import { RANK_BADGE_NOTE, RankBadge, UNRANKED_TIER } from '../shared/rank';
 import { clampText, dateKeyWithWeekday, formatMinutes, formatPercent, lastNDayKeys, pluralize, relativeDay, weekdayShort } from '../shared/format';
@@ -250,9 +251,10 @@ function roleHeight(tier: RankTier | null): number {
  */
 function RankedProfileCard({ go, now }: { go: Go; now: Date }) {
   const { state } = useForge();
+  const [range, setRange] = useState<EloTrendRange>('all');
   const id = state.settings.brawlhallaId;
   const last = id ? latestSync(state.statsSyncs, id, 'ranked_1v1') : null;
-  const trend = id ? eloTrend(state.statsSyncs, id, 'ranked_1v1') : null;
+  const trend = id ? eloTrend(state.statsSyncs, id, 'ranked_1v1', { now, range }) : null;
 
   if (!last) {
     return (
@@ -343,19 +345,26 @@ function RankedProfileCard({ go, now }: { go: Go; now: Date }) {
           <span className="eyebrow" style={{ margin: 0 }}>
             Elo trend
           </span>
-          {trend && (
-            <span className="elo-summary small">
-              <strong className={trend.delta > 0 ? 'elo-up-text' : trend.delta < 0 ? 'elo-down-text' : 'muted'}>
-                {trend.delta < 0 ? '▼' : '▲'} {trend.delta > 0 ? '+' : ''}
-                {trend.delta} Elo
-              </strong>
-              <span className="muted"> since first sync · {pluralize(trend.gains, 'gain')}, {pluralize(trend.drops, 'drop')}</span>
-            </span>
-          )}
+          <EloRangePicker value={range} onChange={setRange} />
         </div>
+        {trend && (
+          <div className="elo-summary small" style={{ marginBottom: 6 }}>
+            <strong className={trend.delta > 0 ? 'elo-up-text' : trend.delta < 0 ? 'elo-down-text' : 'muted'}>
+              {trend.delta < 0 ? '▼' : '▲'} {trend.delta > 0 ? '+' : ''}
+              {trend.delta} Elo
+            </strong>
+            <span className="muted">
+              {' '}
+              {range === 'all' ? 'since first sync' : `in the last ${range} days`} · {pluralize(trend.gains, 'gain')}, {pluralize(trend.drops, 'drop')}
+            </span>
+          </div>
+        )}
         {trend ? (
           <>
-            <EloTrendChart points={trend.points} ariaLabel={`Elo trend across ${trend.points.length} syncs: from ${trend.from} to ${trend.to}, ${trend.gains} gains and ${trend.drops} drops. Green segments are gains, red segments are drops.`} />
+            <EloTrendChart
+              points={trend.points}
+              ariaLabel={`Elo trend for ${range === 'all' ? 'all saved syncs' : `the last ${range} days`} across ${pluralize(trend.points.length, 'sync')}: from ${trend.from} to ${trend.to}, ${pluralize(trend.gains, 'gain')} and ${pluralize(trend.drops, 'drop')}. Green segments are gains, red segments are drops.`}
+            />
             <div className="elo-legend small muted">
               <span>
                 <i style={{ background: 'var(--elo-up)' }} /> Gained
@@ -372,7 +381,9 @@ function RankedProfileCard({ go, now }: { go: Go; now: Date }) {
           <p className="small muted elo-empty">
             {rating === null
               ? 'No rated snapshot yet. Play a ranked 1v1 set, then Sync again.'
-              : 'One sync so far. Sync again after more ranked sets and this line shows every gain in green and every drop in red.'}
+              : range === 'all'
+                ? 'One sync so far. Sync again after more ranked sets and this line shows every gain in green and every drop in red.'
+                : `Fewer than two rated syncs in the last ${range} days. Choose All to see the full line.`}
           </p>
         )}
       </div>

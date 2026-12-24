@@ -1,6 +1,6 @@
 {
   "name": "@sage-forge/web",
-  "version": "3.0.0-remake.7",
+  "version": "3.0.0-remake.8",
   "private": true,
   "description": "SAGE FORGE desktop UI (React + Vite + TypeScript). Runs inside the Tauri shell or any browser.",
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@sage-forge/content": "3.0.0-remake.7",
-    "@sage-forge/core": "3.0.0-remake.7",
+    "@sage-forge/content": "3.0.0-remake.8",
+    "@sage-forge/core": "3.0.0-remake.8",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

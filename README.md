@@ -44,7 +44,7 @@ window itself has not been launched yet).
 
 | Command | What it runs |
 | --- | --- |
-| `npm run check` | TypeScript checks for core and web, 272 Vitest tests in 21 files, and the production Vite build. |
+| `npm run check` | TypeScript checks for core and web, 273 Vitest tests in 21 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
 | `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
@@ -84,7 +84,10 @@ and notched brand tile. The Replay viewer always keeps its dark stage.
 * **Stats sync** (Settings → *Brawlhalla stats sync*): the only way your rating,
   tier and per-legend record enter the app. Explicit, user-triggered, public
   API, no key. Snapshots are stored locally (up to 200) and power the Home
-  ranked profile and the Progress trend.
+  ranked profile and the Progress trend. The Elo trend graph on Home and
+  Progress has **7 days / 30 days / All** range buttons (default All); a 7- or
+  30-day view keeps the latest earlier sync as its starting point, and changing
+  the range never fetches anything.
 * **Legend roster refresh** (Library or Settings → *Refresh legends*): fetches
   `https://api.brawlhalla.com/v1/static/legends` and stores it as
   `rosterCache` in your saved state. Names, weapon pairs and base stats
@@ -272,7 +275,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.7`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.8`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

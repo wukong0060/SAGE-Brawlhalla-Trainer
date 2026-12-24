@@ -86,7 +86,7 @@ notification model is revisited in a new ADR.
 | ID | Recommendation | Why it helps | Size | Boundary / note |
 | --- | --- | --- | --- | --- |
 | R41 | Dimension trend lines over time (small multiples) — **Shipped (in part)**: each area on Progress shows a +/− change chip against the previous 14 days and the prior average, from `dimensionTrend`; no multi-line chart yet | Shows whether "movement" is really improving or just being logged | M | Built from self-ratings, labelled as self-rated |
-| R42 | Elo graph range selector (7 days, 30 days, all) | A busy season needs zooming | S | — |
+| R42 | Elo graph range selector (7 days, 30 days, all) — **Shipped**: `eloTrend` in core takes an optional `{ now, range }` window (the latest earlier sync is kept as the baseline so the window's first move still shows); Home and Progress each have 7 days / 30 days / All buttons, default All, with range-aware summary and empty-state copy | A busy season needs zooming | S | — |
 | R43 | Compare two weeks side by side | Makes the rhythm card actionable | S | — |
 | R44 | Weekly digest card on Home: minutes, sessions, active days, trend arrows | A single honest summary | S | Computed locally, no e-mail or push |
 | R45 | Time-of-day pattern: when your logged sets and drills happen | Some players are better in the morning; let the data say | M | Self-logged times only |

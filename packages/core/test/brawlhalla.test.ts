@@ -206,6 +206,45 @@ describe('snapshot comparison', () => {
     expect(eloTrend(syncs, 9, 'ranked_1v1')).toBeNull();
   });
 
+  it('scopes the Elo trend to the last 7 or 30 days and keeps the latest earlier sync as the baseline', () => {
+    const now = new Date('2026-12-20T10:00:00.000Z');
+    const history: BrawlhallaSync[] = [
+      snap(5, '2026-10-01T10:00:00.000Z', 'ranked_1v1', 1480),
+      snap(5, '2026-11-01T10:00:00.000Z', 'ranked_1v1', 1500),
+      snap(5, '2026-12-01T10:00:00.000Z', 'ranked_1v1', 1550),
+      snap(5, '2026-12-10T10:00:00.000Z', 'ranked_1v1', 1600),
+      snap(5, '2026-12-15T10:00:00.000Z', 'ranked_1v1', 1580),
+      snap(5, '2026-12-18T10:00:00.000Z', 'ranked_1v1', 1620),
+      snap(5, '2026-12-20T10:00:00.000Z', 'ranked_1v1', 1650),
+    ];
+    const all = eloTrend(history, 5, 'ranked_1v1');
+    expect(all?.points).toHaveLength(7);
+    expect(all).toMatchObject({ from: 1480, to: 1650, delta: 170, gains: 5, drops: 1 });
+    expect(eloTrend(history, 5, 'ranked_1v1', { now, range: 'all' })).toEqual(all);
+
+    // 30 days back = 20 Nov: 1 Nov is kept as the baseline, 1 Oct drops off.
+    const month = eloTrend(history, 5, 'ranked_1v1', { now, range: 30 });
+    expect(month?.points.map((p) => p.rating)).toEqual([1500, 1550, 1600, 1580, 1620, 1650]);
+    expect(month).toMatchObject({ from: 1500, to: 1650, delta: 150, gains: 4, drops: 1 });
+
+    // 7 days back = 13 Dec: 10 Dec is the baseline; the 15 Dec, 18 Dec and 20 Dec syncs are in range.
+    const week = eloTrend(history, 5, 'ranked_1v1', { now, range: 7 });
+    expect(week?.points.map((p) => p.rating)).toEqual([1600, 1580, 1620, 1650]);
+    expect(week?.points.map((p) => p.change)).toEqual([null, -20, 40, 30]);
+    expect(week).toMatchObject({ from: 1600, to: 1650, delta: 50, gains: 2, drops: 1 });
+
+    // A sync exactly on the cutoff counts as in range.
+    const edge = eloTrend(history, 5, 'ranked_1v1', { now: new Date('2026-12-22T10:00:00.000Z'), range: 7 });
+    expect(edge?.points.map((p) => p.rating)).toEqual([1600, 1580, 1620, 1650]);
+
+    // No sync inside the window, or a single sync with no earlier baseline, draws nothing.
+    expect(eloTrend(history, 5, 'ranked_1v1', { now: new Date('2027-02-01T10:00:00.000Z'), range: 7 })).toBeNull();
+    const fresh: BrawlhallaSync[] = [snap(6, '2026-12-19T10:00:00.000Z', 'ranked_1v1', 1600)];
+    expect(eloTrend(fresh, 6, 'ranked_1v1', { now, range: 7 })).toBeNull();
+    fresh.push(snap(6, '2026-12-20T10:00:00.000Z', 'ranked_1v1', 1620));
+    expect(eloTrend(fresh, 6, 'ranked_1v1', { now, range: 7 })).toMatchObject({ from: 1600, to: 1620, delta: 20, gains: 1, drops: 0 });
+  });
+
   it('lists played legends by games, dropping unplayed ones', () => {
     const parsed = parsePlayerStats(RAW_RANKED, 'ranked_1v1');
     if (!parsed.ok) throw new Error('fixture should parse');

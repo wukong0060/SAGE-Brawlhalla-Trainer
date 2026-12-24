@@ -176,13 +176,41 @@ export interface EloTrend {
   drops: number;
 }
 
+/** Graph window: the last 7 days, the last 30 days, or every saved sync. */
+export type EloTrendRange = 7 | 30 | 'all';
+
+export interface EloTrendWindow {
+  now: Date;
+  range: EloTrendRange;
+}
+
+const DAY_MS = 86_400_000;
+
 /**
  * Sync-to-sync Elo trend used by the line graph: each point after the first carries
  * the change since the previous one (positive = gain, negative = drop, zero = flat).
  * Returns null until there are at least two snapshots with a rating.
+ *
+ * With a `window` of 7 or 30 days, only syncs inside the window are counted, plus the
+ * latest earlier sync as the starting baseline so the window's first move still reads
+ * as a gain or drop. 'all' (or no window) uses every saved sync.
  */
-export function eloTrend(syncs: readonly BrawlhallaSync[], brawlhallaId: number, mode: BrawlhallaMode): EloTrend | null {
-  const series = ratingSeries(syncs, brawlhallaId, mode);
+export function eloTrend(
+  syncs: readonly BrawlhallaSync[],
+  brawlhallaId: number,
+  mode: BrawlhallaMode,
+  window?: EloTrendWindow,
+): EloTrend | null {
+  let series = ratingSeries(syncs, brawlhallaId, mode);
+  if (window && window.range !== 'all') {
+    const cutoff = window.now.getTime() - window.range * DAY_MS;
+    const firstInRange = series.findIndex((p) => {
+      const t = Date.parse(p.at);
+      return Number.isFinite(t) && t >= cutoff;
+    });
+    if (firstInRange === -1) return null;
+    series = series.slice(Math.max(0, firstInRange - 1));
+  }
   if (series.length < 2) return null;
   let gains = 0;
   let drops = 0;

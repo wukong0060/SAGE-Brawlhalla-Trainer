@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   BRAWLHALLA_MODE_LABELS,
   DIMENSIONS,
@@ -16,12 +16,13 @@ import {
   longestStreak,
   milestones,
   weeklySummary,
+  type EloTrendRange,
 } from '@sage-forge/core';
 import { BOT_TIERS, DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Button, Card, EmptyState, Pill, ProgressMeter, Stat } from '../shared/ui';
-import { ActivityStrip, DimensionBars, EloTrendChart, RadarChart, WeekBars } from '../shared/charts';
+import { ActivityStrip, DimensionBars, EloRangePicker, EloTrendChart, RadarChart, WeekBars } from '../shared/charts';
 import { LegendPortrait } from '../shared/legend';
 import { WeaponList } from '../shared/weapon';
 import { dateKeyLabel, formatMinutes, formatPercent, pluralize, qualityLabel, relativeDay, shortDateTime, weekdayShort } from '../shared/format';
@@ -33,6 +34,7 @@ const MINUTES = minutesByDrill();
 export function Progress({ go }: { go: Go }) {
   const { state, legends: roster } = useForge();
   const now = useMemo(() => new Date(), [state.updatedAt]);
+  const [eloRange, setEloRange] = useState<EloTrendRange>('all');
   const summary = weeklySummary(state, now, MINUTES);
   const activity = useMemo(() => activityByDay(state, MINUTES), [state]);
   const stripKeys = lastDayKeys(now, 35);
@@ -186,7 +188,7 @@ export function Progress({ go }: { go: Go }) {
             );
           }
           const d = ratingDelta(state.statsSyncs, id, 'ranked_1v1');
-          const trend = eloTrend(state.statsSyncs, id, 'ranked_1v1');
+          const trend = eloTrend(state.statsSyncs, id, 'ranked_1v1', { now, range: eloRange });
           const legends = topLegendStats(last.snapshot, 5);
           return (
             <div className="stack">
@@ -199,27 +201,33 @@ export function Progress({ go }: { go: Go }) {
               <div className="elo-block">
                 <div className="row-between" style={{ gap: 10, flexWrap: 'wrap' }}>
                   <span className="label">Elo trend · ranked 1v1</span>
-                  <span className="small muted">
-                    <i className="elo-key" style={{ background: 'var(--elo-up)' }} /> green = gained
-                    <i className="elo-key" style={{ background: 'var(--elo-down)', marginLeft: 10 }} /> red = dropped
-                  </span>
+                  <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+                    <span className="small muted">
+                      <i className="elo-key" style={{ background: 'var(--elo-up)' }} /> green = gained
+                      <i className="elo-key" style={{ background: 'var(--elo-down)', marginLeft: 10 }} /> red = dropped
+                    </span>
+                    <EloRangePicker value={eloRange} onChange={setEloRange} />
+                  </div>
                 </div>
                 {trend ? (
                   <>
                     <EloTrendChart
                       points={trend.points}
-                      ariaLabel={`Elo trend across ${trend.points.length} syncs: from ${trend.from} to ${trend.to}, ${trend.gains} gains and ${trend.drops} drops. Green segments are gains, red segments are drops.`}
+                      ariaLabel={`Elo trend for ${eloRange === 'all' ? 'all saved syncs' : `the last ${eloRange} days`} across ${pluralize(trend.points.length, 'sync')}: from ${trend.from} to ${trend.to}, ${pluralize(trend.gains, 'gain')} and ${pluralize(trend.drops, 'drop')}. Green segments are gains, red segments are drops.`}
                     />
                     <div className="small muted">
                       {trend.delta >= 0 ? '+' : ''}
-                      {trend.delta} Elo since the first sync ({trend.from} → {trend.to}), across {pluralize(trend.points.length, 'sync')}.
+                      {trend.delta} Elo {eloRange === 'all' ? 'since the first sync' : `over the last ${eloRange} days`} ({trend.from} → {trend.to}), across{' '}
+                      {pluralize(trend.points.length, 'sync')}.
                     </div>
                   </>
                 ) : (
                   <p className="small muted elo-empty" style={{ margin: 0 }}>
                     {last.snapshot.rating === null
                       ? 'This snapshot has no ranked 1v1 rating yet. Press Sync after playing a ranked set.'
-                      : 'Elo trend needs at least two syncs with a rating. Sync again after more ranked sets: gains draw in green, drops in red.'}
+                      : eloRange === 'all'
+                        ? 'Elo trend needs at least two syncs with a rating. Sync again after more ranked sets: gains draw in green, drops in red.'
+                        : `Fewer than two rated syncs in the last ${eloRange} days. Choose All to see the full line.`}
                   </p>
                 )}
               </div>

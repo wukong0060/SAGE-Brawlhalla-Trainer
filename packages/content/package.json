@@ -1,6 +1,6 @@
 {
   "name": "@sage-forge/content",
-  "version": "3.0.0-remake.7",
+  "version": "3.0.0-remake.8",
   "private": true,
   "description": "Versioned, provenance-tagged SAGE FORGE content: drills, legends, weapons, bot ladder, library categories.",
   "type": "module",

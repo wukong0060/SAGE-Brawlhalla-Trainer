@@ -1675,6 +1675,10 @@ textarea {
 .elo-summary strong {
   font-variant-numeric: tabular-nums;
 }
+.elo-range {
+  gap: 4px;
+  flex-wrap: wrap;
+}
 .elo-up-text {
   color: var(--elo-up);
 }
