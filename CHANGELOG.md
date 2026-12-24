@@ -5,6 +5,48 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.10 — 2026-12-24
+
+### Added
+
+- **Plans archive** (`docs/plans/`): a README index and six reference documents
+  written from earlier planning — `client-plan.md` (hybrid real-game/Forge
+  client, vision pipeline, safe Bifrost feature map), `unblock-roadmap.md`
+  (v17 limitation triage, phases P0–P5), `file-hub-and-parity.md` (Track A
+  registry, Track B `fg-*` schemas), `bifrost-bridge.md` (user-provided exports
+  as inputs), `ai-and-coaching.md` (what an AI can and cannot do from a
+  recording) and `ranked-next-steps.md` (11 ranked items). Every document
+  carries a status — compatible in principle, needs an ADR change, legacy only
+  or closed by rule — and nothing in it is adopted or promised.
+- **Research archive** (`docs/research/`): a README index with the evidence
+  labels and six notes — `guides-catalogue.md` (Steam guide sweep and what a
+  catalogue would store), `pro-settings-and-controls.md`,
+  `patch-11-02-meta.md` (official changes direction-only, plus the 14–15 Dec
+  hotfix and the tier-list landscape), `camera-research.md`,
+  `wukong-manual-notes.md` (owner-supplied manual, not in the repository) and
+  `external-repos-triage.md` (14-repo first pass and second scan). Numeric
+  balance and design values were deliberately not copied; nothing in the
+  archive is bundled content.
+
+### Changed
+
+- Workspace manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
+  all read `3.0.0-remake.10`. Content data, schema v3 and UI code are unchanged.
+- `README.md`, `AGENTS.md` and `docs/roadmap.md` index the two archives and say
+  they are background reference, not rules or content.
+
+### Verification (this workspace, 2026-12-24)
+
+- `npm run check` — PASS: typecheck (core + web), 281 Vitest tests in 21 files,
+  production Vite build.
+- Relative links — PASS: one-off script, 113 relative links in 32 Markdown
+  files, 0 broken.
+- `git diff --check` — PASS.
+- In-app browser — NOT RUN (documentation-only change; no UI or content data
+  touched).
+- Desktop shell runtime — NOT RUN locally (no Rust toolchain); CI runs
+  `cargo check` only.
+
 ## 3.0.0-remake.9 — 2026-12-24
 
 ### Added

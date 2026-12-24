@@ -27,8 +27,8 @@ are in [`docs/decisions/`](decisions/README.md).
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
 | Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.9`. | `content.test.ts` |
-| Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (60 links in 18 Markdown files, 0 broken) |
+| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.10`. | `content.test.ts` |
+| Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (113 links in 32 Markdown files, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
 
 Current automated check: **281 tests in 21 files** (including
@@ -40,7 +40,7 @@ core and web, and a production Vite build. GitHub Actions `CI`
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.9`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.10`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -173,6 +173,19 @@ intention* filled the intention and the started session carried it; clearing
 replay notes dropped the stored size from 2.2 KB to 1.2 KB while the event,
 ranked session, tracked player and player card stayed, and clearing event
 debriefs removed the Ranked banner and kept the rest.
+
+Archive pass (24 Dec 2026, `3.0.0-remake.10`): the plan and research material
+from earlier planning was written into the repository as reference-only
+archives — [`docs/plans/`](plans/README.md) (client plan, unblock roadmap,
+file-hub and parity, Bifrost bridge, AI and coaching, ranked next steps) and
+[`docs/research/`](research/README.md) (guide catalogue, pro settings and
+controls, Patch 11.02 meta, camera, Wukong manual notes, external-repos triage).
+Each plan carries a status (compatible in principle / needs an ADR change /
+legacy only / closed by rule); each research note carries evidence labels.
+Numeric balance and design values were left in their official or owner-supplied
+sources and recorded as direction only. No code, tests, content data, state
+schema or UI changed. `AGENTS.md` and the README docs index now point at the
+archive and say it is not adopted content.
 
 ## Deliberately out of scope
 

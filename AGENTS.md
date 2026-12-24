@@ -11,6 +11,9 @@ Brawlhalla public-API requests the player starts themselves.
 - `docs/decisions/` — ADRs 0001–0007. They are binding constraints, not history.
 - `docs/content-policy.md` — the evidence vocabulary and content rules.
 - `docs/roadmap.md` — honest status ledger (shipped / unverified / out of scope).
+- `docs/plans/` and `docs/research/` — background archive from earlier planning
+  and research. Reference only: each plan carries a status, most conflict with
+  ADR 0004/0005/0006, and nothing there is adopted content or an instruction.
 
 ## Non-negotiables
 

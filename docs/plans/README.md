@@ -1,0 +1,62 @@
+# Plans archive
+
+Planning documents written for SAGE FORGE during research sessions on and before
+24 Dec 2026. They are kept so the reasoning is not lost. **Nothing here is
+adopted, shipped or promised** — the remake's binding rules are the
+[ADRs](../decisions/README.md), the [content policy](../content-policy.md) and
+[`AGENTS.md`](../../AGENTS.md), and they win over anything on these pages.
+
+Most of these plans were written against the earlier v17 application (kept on
+the `legacy/v17-app` branch). Module names like `movement-simulator.js`,
+`coach-insights.js` or `file-hub.js` refer to that tree and do **not** exist in
+the remake. Research material lives in [`docs/research/`](../research/README.md).
+
+## Status vocabulary
+
+| Status | Meaning |
+| --- | --- |
+| **Compatible in principle** | Nothing in the current ADRs forbids it, but it is not built. Building it needs a scope, tests and — for a new subsystem — an ADR first. |
+| **Needs an ADR change** | It conflicts with an accepted decision (most often ADR 0004 or 0005). It cannot start until a new ADR, approved by the owner, replaces or narrows that rule. |
+| **Legacy only** | Describes the v17 application; portable ideas are noted, but nothing works as written in the remake. |
+| **Closed by rule** | Refused under the current rules; recorded so the decision is not re-argued from scratch. |
+
+## Index
+
+| Document | What it holds | Status in the remake |
+| --- | --- | --- |
+| [client-plan.md](client-plan.md) | The hybrid plan: real Brawlhalla for truth, a Forge-owned client for control, a local bridge between them. Options A/B, layers, phases H1–H3, "Safe Bifrost" feature map, the five-step vision pipeline. | Needs an ADR change (new simulator subsystem; frame extraction conflicts with ADR 0004). |
+| [unblock-roadmap.md](unblock-roadmap.md) | Phases P0–P5 from the v17 limitation triage, what was unlockable by legitimate work, what stays permanently closed. | Mostly legacy only. P2 (observation procedure) is compatible in principle as research/content; P3a (timeline annotation by the player) is compatible in principle as notes; P3b and P1 conflict with ADR 0004. |
+| [file-hub-and-parity.md](file-hub-and-parity.md) | Track A (three-status file-type registry phases 0–5) and Track B (Tekken/SF-style universal training model: `fg-*` schemas, numpad notation, dummy scripts, trials). | Legacy only. The remake's registry is policy-only (ADR 0005, 113 types). The Track B schemas would need a new subsystem ADR. |
+| [bifrost-bridge.md](bifrost-bridge.md) | Reading files a user exported from the Bifrost modified client (stats JSON, notes, AVI, frame-data log) — files in, nothing executed. | Needs an ADR change for any importer (ADR 0004/0005); the hard line (never ship, launch, hook or plugin) does not move. |
+| [ai-and-coaching.md](ai-and-coaching.md) | AI trainer honest "now / later / never" split, habits tiers, watching replays, and the audit of the 3,806-line "AI Mode" transcript. | Analysis. Compatible in principle: habits and coaching from the player's own logs. Closed by rule: input injection, in-game bots, frame facts from replays. |
+| [ranked-next-steps.md](ranked-next-steps.md) | The eleven candidate next steps ranked by value ÷ risk at the time, with what each depends on. | Legacy only as written; each row carries a remake note. |
+
+## How to use these documents
+
+- They are **not content**. Nothing here may be copied into `packages/content`
+  without passing the [content policy](../content-policy.md): status vocabulary,
+  provenance fields, no weapon-use instructions, no legend-specific drill text,
+  no frame data or true-combo claims, no numeric values from community or
+  design-level sources.
+- A plan that needs an ADR change stays on paper until that ADR exists. Do not
+  start building from a plan page.
+- Numeric values quoted in the original session reports (official patch numbers,
+  the Wukong manual's design values, community frame claims) were deliberately
+  **not** copied into this archive; follow the source links where a number is
+  actually needed.
+
+## Historical notes superseded by the remake
+
+- **"File types" page audit.** A v17-era reference page was found to contradict
+  the v17 code (rows saying `.replay` was never decoded, `.csv`/`.md`/`.json`
+  were export-only, `.lua` had no interpreter, `.py` was a stub, and `.srt`/`.vtt`
+  were missing). The audit led to the registry-first approach. The remake ships
+  its own registry (`packages/content/data/file-types.json`, 113 types, ADR 0005)
+  and has no such page; the audit is kept only as a lesson — capability pages
+  must be generated from the registry, not hand-written.
+- **The 120+ extension wish list.** A pasted list of 120+ file extensions was
+  triaged and most of it became inspect-only or refused entries; the remake's
+  registry already carries that policy. The list itself is not archived.
+- **v17 Patch 11.02 implementation.** Twenty-four v17 files were edited for
+  Patch 11.02 on that branch only. The remake's content is deliberately
+  patch-independent and carries no patch baseline.

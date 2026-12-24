@@ -1,6 +1,6 @@
 {
   "name": "@sage-forge/core",
-  "version": "3.0.0-remake.9",
+  "version": "3.0.0-remake.10",
   "private": true,
   "description": "Pure TypeScript domain logic for SAGE FORGE. No UI, DOM, Node or OS dependencies.",
   "type": "module",

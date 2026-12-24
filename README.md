@@ -33,7 +33,7 @@ window itself has not been launched yet).
 | `apps/desktop` | Tauri 2 shell around the same web build (status in [`apps/desktop/README.md`](apps/desktop/README.md)). |
 | `services/sidecar-python` | Design stub of the optional Python sidecar: prints a JSON capability manifest, no dependencies, never started by the app. |
 | `tests/fixtures` | Synthetic fixtures (sidecar notes, a static-legends reply, a `.bhreplay` name placeholder) used by `packages/core/test/fixtures.test.ts`. |
-| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0007), [content policy](docs/content-policy.md), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items). |
+| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0007), [content policy](docs/content-policy.md), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
 | `CHANGELOG.md`, `AGENTS.md` | Version history, and the rules contributors and agents follow (privacy, boundaries, checks). |
 | `apps/web/public/samples` | `forge-sample-clip.webm` — a synthetic 8-second test pattern (burned-in frame number and timecode) that the Replay viewer loads with *Try the sample clip*. Not gameplay. |
 | `scripts/gen-app-icon.mjs` | Generates the desktop app icon PNG (no dependencies). |
@@ -60,6 +60,8 @@ window itself has not been launched yet).
 | [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0007 — the binding design decisions and what they do not promise. |
 | [`docs/content-policy.md`](docs/content-policy.md) | Evidence vocabulary (`authored` / `community` / `verified`), provenance rules, what content may and may not claim. |
 | [`docs/recommendations.md`](docs/recommendations.md) | 100 candidate additions with size estimates and boundary notes; shipped items are marked. |
+| [`docs/plans/`](docs/plans/README.md) | Archive of earlier plans (client plan, unblock roadmap, file hub, Bifrost bridge, AI and coaching, ranked next steps) with a status per document. Reference only — nothing there is adopted or promised. |
+| [`docs/research/`](docs/research/README.md) | Archive of research notes (guide catalogue, pro settings, Patch 11.02 meta, camera, Wukong manual notes, external repos triage) with evidence labels. Reference only — not bundled content. |
 | [`apps/desktop/README.md`](apps/desktop/README.md) | Desktop shell status, how CI checks it, first-run checklist. |
 | [`services/sidecar-python/README.md`](services/sidecar-python/README.md) | The optional Python sidecar stub and the contract a real helper would have to meet. |
 | [`tests/fixtures/README.md`](tests/fixtures/README.md) | Synthetic fixtures and the `.forge.json` sidecar note contract. |
@@ -290,7 +292,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.9`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.10`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).
