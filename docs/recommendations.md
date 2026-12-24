@@ -32,7 +32,7 @@ notification model is revisited in a new ADR.
 | R05 | Bot-gate progress ladder with pass dates | Shows which gates were passed when, not just a tick | S | Gates stay general difficulty statements, no frame data |
 | R06 | "Repeat last session" action on Home | Re-logs a familiar session in one tap, with edit before save | S | — |
 | R07 | Timer chime using the Web Audio API, off by default | A quiet end-of-block cue without bundling audio files | S | Local synthesis only; respects reduced motion/sound setting |
-| R08 | Drill search and tag filter in Train | The 20 drills will grow; find the right one quickly | S | — |
+| R08 | Drill search and tag filter in Train — **Shipped**: search matches every word against title, summary, steps and success criteria (case-insensitive); area and tier filters; *Surprise me* draws from the filtered matches | The 20 drills will grow; find the right one quickly | S | — |
 | R09 | Difficulty-ramp suggestions from the last 14 days | Nudges the next session up or down based on logged ratings | M | Suggestion only, never auto-edits the plan |
 | R10 | Guided "first three sessions" walkthrough overlay | Turns onboarding into the first real week of practice | M | Reuses Help copy; dismissible |
 

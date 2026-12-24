@@ -1,5 +1,29 @@
 import { clamp, round1 } from './ids';
-import type { Dimension, Drill, DrillResult, TrainingSession } from './types';
+import type { Dimension, Drill, DrillResult, DrillTier, TrainingSession } from './types';
+
+export interface DrillFilter {
+  /** Free text; every word must appear in the title, summary, a step or the success criteria (case-insensitive). */
+  query?: string;
+  dimension?: Dimension | 'all';
+  tier?: DrillTier | 'all';
+}
+
+/** Pure search/filter for the drill picker. Empty or blank filters keep every drill. */
+export function filterDrills<T extends Pick<Drill, 'title' | 'dimension' | 'tier' | 'summary' | 'steps' | 'successCriteria'>>(
+  drills: readonly T[],
+  filter: DrillFilter = {},
+): T[] {
+  const terms = (filter.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  const dimension = filter.dimension && filter.dimension !== 'all' ? filter.dimension : null;
+  const tier = filter.tier && filter.tier !== 'all' ? filter.tier : null;
+  return drills.filter((d) => {
+    if (dimension !== null && d.dimension !== dimension) return false;
+    if (tier !== null && d.tier !== tier) return false;
+    if (terms.length === 0) return true;
+    const haystack = [d.title, d.summary, ...d.steps, d.successCriteria].join(' ').toLowerCase();
+    return terms.every((term) => haystack.includes(term));
+  });
+}
 
 export interface DrillOutcome {
   reps?: number | null;

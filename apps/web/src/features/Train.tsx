@@ -4,10 +4,13 @@ import {
   botLadderProgress,
   drillHistory,
   allResults,
+  filterDrills,
   nextBotTier,
   pickRandomItem,
   scoreDrill,
+  type Dimension,
   type Drill,
+  type DrillTier,
 } from '@sage-forge/core';
 import { BOT_TIERS, DRILLS } from '@sage-forge/content';
 import { useForge } from '../state/store';
@@ -275,23 +278,32 @@ function BotLadder() {
 export function Train({ initialDrillId, go }: { initialDrillId: string | null; go: (view: 'today' | 'review' | 'progress') => void }) {
   const { state, legends: roster } = useForge();
   const [drillId, setDrillId] = useState<string | null>(initialDrillId ?? DRILLS[0]?.id ?? null);
-  const [filter, setFilter] = useState<string>('all');
+  const [filter, setFilter] = useState<Dimension | 'all'>('all');
+  const [tier, setTier] = useState<DrillTier | 'all'>('all');
+  const [query, setQuery] = useState('');
   useEffect(() => {
     if (initialDrillId) setDrillId(initialDrillId);
   }, [initialDrillId]);
 
   const drill = DRILLS.find((d) => d.id === drillId) ?? DRILLS[0]!;
   const results = allResults(state.sessions);
-  const filtered = filter === 'all' ? DRILLS : DRILLS.filter((d) => d.dimension === filter);
-  const legends = state.profile?.legendIds.map((id) => roster.find((l) => l.id === id)).filter((l) => l !== undefined) ?? [];
+  const filtered = useMemo(() => filterDrills(DRILLS, { query, dimension: filter, tier }), [query, filter, tier]);
+  const filtersActive = query.trim() !== '' || filter !== 'all' || tier !== 'all';
   const [runnerKey, setRunnerKey] = useState(0);
   const [rollNote, setRollNote] = useState<string | null>(null);
+  const clearFilters = () => {
+    setQuery('');
+    setFilter('all');
+    setTier('all');
+    setRollNote(null);
+  };
+  const legends = state.profile?.legendIds.map((id) => roster.find((l) => l.id === id)).filter((l) => l !== undefined) ?? [];
 
-  /** "Surprise me": start a random drill from the current area filter, never the one already open. */
+  /** "Surprise me": start a random drill from the current search and filters, never the one already open. */
   const rollDrill = () => {
     const pick = pickRandomItem(filtered, drill.id);
     if (!pick) {
-      setRollNote('No drill in this area yet — switch the filter to All areas.');
+      setRollNote('No drill matches the current search and filters — clear them or widen the area and tier.');
       return;
     }
     setDrillId(pick.id);
@@ -302,51 +314,105 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
   return (
     <div className="bento view-enter">
       <Card className="span-4" eyebrow="Train" title="Pick a drill">
-        <Field label="Filter by area" htmlFor="drill-filter">
-          <select id="drill-filter" className="select" value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="all">All areas</option>
-            {(Object.keys(DIMENSION_LABELS) as (keyof typeof DIMENSION_LABELS)[]).map((d) => (
-              <option key={d} value={d}>
-                {DIMENSION_LABELS[d]}
-              </option>
-            ))}
-          </select>
+        <Field label="Search drills" htmlFor="drill-search">
+          <input
+            id="drill-search"
+            className="input"
+            type="search"
+            value={query}
+            placeholder="Title, summary or step (e.g. dash, ledge)"
+            maxLength={80}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setRollNote(null);
+            }}
+          />
         </Field>
+        <div className="field-row" style={{ marginTop: 8 }}>
+          <Field label="Area" htmlFor="drill-filter">
+            <select
+              id="drill-filter"
+              className="select"
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value as Dimension | 'all');
+                setRollNote(null);
+              }}
+            >
+              <option value="all">All areas</option>
+              {(Object.keys(DIMENSION_LABELS) as (keyof typeof DIMENSION_LABELS)[]).map((d) => (
+                <option key={d} value={d}>
+                  {DIMENSION_LABELS[d]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Tier" htmlFor="drill-tier">
+            <select
+              id="drill-tier"
+              className="select"
+              value={tier}
+              onChange={(e) => {
+                setTier(e.target.value === 'all' ? 'all' : (Number(e.target.value) as DrillTier));
+                setRollNote(null);
+              }}
+            >
+              <option value="all">All tiers</option>
+              <option value={1}>Tier 1</option>
+              <option value={2}>Tier 2</option>
+              <option value={3}>Tier 3</option>
+            </select>
+          </Field>
+        </div>
         <div className="row" style={{ marginTop: 8, flexWrap: 'wrap' }}>
           <Button variant="ghost" size="sm" className="drill-random" onClick={rollDrill} disabled={filtered.length === 0}>
             Surprise me
           </Button>
+          {filtersActive && (
+            <Button variant="quiet" size="sm" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          )}
           {rollNote && (
             <span className="small muted" role="status">
               {rollNote}
             </span>
           )}
         </div>
-        <ul className="list" style={{ marginTop: 12 }}>
-          {filtered.map((d) => {
-            const h = drillHistory(results, d.id);
-            return (
-              <li key={d.id} className={`item ${d.id === drill.id ? 'item-done' : ''}`}>
-                <button
-                  type="button"
-                  className="option"
-                  style={{ width: '100%', textAlign: 'left' }}
-                  aria-pressed={d.id === drill.id}
-                  onClick={() => {
-                    setDrillId(d.id);
-                    setRunnerKey((k) => k + 1);
-                  }}
-                >
-                  <span>{d.title}</span>
-                  <small>
-                    {DIMENSION_LABELS[d.dimension]} · {d.minutes} min · tier {d.tier}
-                    {h.attempts > 0 ? ` · done ${h.attempts}×` : ''}
-                  </small>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <p className="small muted" role="status" style={{ marginTop: 8, marginBottom: 0 }}>
+          {filtersActive ? `${filtered.length} of ${DRILLS.length} drills match` : `${DRILLS.length} drills`}
+        </p>
+        {filtered.length === 0 ? (
+          <div className="small muted" style={{ marginTop: 12 }}>
+            No drill matches these filters. Clear the search or widen the area and tier.
+          </div>
+        ) : (
+          <ul className="list" style={{ marginTop: 12 }}>
+            {filtered.map((d) => {
+              const h = drillHistory(results, d.id);
+              return (
+                <li key={d.id} className={`item ${d.id === drill.id ? 'item-done' : ''}`}>
+                  <button
+                    type="button"
+                    className="option"
+                    style={{ width: '100%', textAlign: 'left' }}
+                    aria-pressed={d.id === drill.id}
+                    onClick={() => {
+                      setDrillId(d.id);
+                      setRunnerKey((k) => k + 1);
+                    }}
+                  >
+                    <span>{d.title}</span>
+                    <small>
+                      {DIMENSION_LABELS[d.dimension]} · {d.minutes} min · tier {d.tier}
+                      {h.attempts > 0 ? ` · done ${h.attempts}×` : ''}
+                    </small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </Card>
 
       <Card

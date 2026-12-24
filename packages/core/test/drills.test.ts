@@ -6,6 +6,7 @@ import {
   closeSession,
   drillHistory,
   drillsPassed,
+  filterDrills,
   normalizeQuality,
   recentPassRate,
   scoreDrill,
@@ -75,6 +76,44 @@ describe('scoreDrill', () => {
     expect(normalizeQuality(-2)).toBe(1);
     expect(normalizeQuality(Number.NaN)).toBe(1);
     expect(normalizeQuality(3.6)).toBe(4);
+  });
+});
+
+describe('filterDrills', () => {
+  const drills = [
+    drill({ id: 'd1', title: 'Dash lines', dimension: 'movement', tier: 1, summary: 'Cross the stage with dashes.', steps: ['Start at the edge', 'Stop dead'], successCriteria: 'Twelve clean crossings' }),
+    drill({ id: 'd2', title: 'Edge guard hold', dimension: 'recovery', tier: 2, summary: 'Hold the ledge without chasing.', steps: ['Wait for the jump'], successCriteria: 'Three holds in a row' }),
+    drill({ id: 'd3', title: 'Mode reset', dimension: 'composure', tier: 3, summary: 'Reset between sets.', steps: ['Breathe', 'Write one line'], successCriteria: 'Calm start next set' }),
+  ];
+
+  it('returns every drill for blank or empty filters', () => {
+    expect(filterDrills(drills).map((d) => d.id)).toEqual(['d1', 'd2', 'd3']);
+    expect(filterDrills(drills, { query: '   ', dimension: 'all', tier: 'all' }).map((d) => d.id)).toEqual(['d1', 'd2', 'd3']);
+  });
+
+  it('matches title, summary, steps and success criteria case-insensitively', () => {
+    expect(filterDrills(drills, { query: 'DASH' }).map((d) => d.id)).toEqual(['d1']);
+    expect(filterDrills(drills, { query: 'ledge' }).map((d) => d.id)).toEqual(['d2']);
+    expect(filterDrills(drills, { query: 'breathe' }).map((d) => d.id)).toEqual(['d3']);
+    expect(filterDrills(drills, { query: 'twelve clean' }).map((d) => d.id)).toEqual(['d1']);
+  });
+
+  it('requires every word of a multi-word query', () => {
+    expect(filterDrills(drills, { query: 'dash clean' }).map((d) => d.id)).toEqual(['d1']);
+    expect(filterDrills(drills, { query: 'dash ledge' })).toEqual([]);
+  });
+
+  it('filters by dimension and tier, alone and combined with a query', () => {
+    expect(filterDrills(drills, { dimension: 'recovery' }).map((d) => d.id)).toEqual(['d2']);
+    expect(filterDrills(drills, { tier: 3 }).map((d) => d.id)).toEqual(['d3']);
+    expect(filterDrills(drills, { dimension: 'movement', tier: 2 })).toEqual([]);
+    expect(filterDrills(drills, { query: 'the', dimension: 'movement', tier: 1 }).map((d) => d.id)).toEqual(['d1']);
+  });
+
+  it('returns a new array and leaves the input alone', () => {
+    const out = filterDrills(drills, { query: 'nope' });
+    expect(out).toEqual([]);
+    expect(drills).toHaveLength(3);
   });
 });
 

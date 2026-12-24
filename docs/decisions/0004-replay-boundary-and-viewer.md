@@ -106,3 +106,27 @@ clock reached 0:04.9 of 0:08 during real-time playback. Not exercised in that
 browser run: the A–B loop wrap during live playback and capturing a marker from
 the playhead (the automated preview checker stopped on this page after two
 tooling-level misses, not app errors).
+
+## Verification record (24 Dec 2026, in-app browser on `npm run dev`)
+
+Second check on the bundled sample clip, loaded through *Try the sample clip*
+and again by assigning the same file to the local-file input:
+
+- **A–B loop wrap during live playback.** A at 1.0 s, B at 1.6 s, loop on, Play.
+  Sampling `currentTime` every 100 ms for 3.2 s showed four wraps (for example
+  1.748 s → 1.036 s) with the video never paused. Sampled values stayed between
+  1.011 s and 1.748 s; the small overshoot past B is `timeupdate` granularity
+  before the wrap.
+- **−1 frame after a paused playback.** After 1.4 s of playback and Pause,
+  *−1 frame* moved `currentTime` from 1.6787 s to 1.6621 s (−0.0167 s). This
+  browser tab reported `document.hidden = true`, so `requestVideoFrameCallback`
+  produced no frame samples and the documented 1/60 s fallback applied; the
+  measured 1/30 s path remains covered by the first record above.
+- **Marker from the playhead.** After seeking to 2.0 s, *Use playhead* filled
+  `00:02`; *Add marker* saved `{ atSec: 2, tag: 'mistake', text: … }` into the
+  note in `localStorage`, added the list row and a second tick on the rail.
+  While the A–B loop was on, seeking past B was pulled back to A (2.0 s → 1.0 s);
+  clearing the loop restored free seeking.
+- **Local file input.** The file input opened `forge-sample-clip.webm` with the
+  "opened from this device" notice and decoded it (`readyState` 4, 8.008 s,
+  640×360). The native OS picker dialog itself was not driven.

@@ -5,6 +5,51 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.6 — 2026-12-24
+
+### Added
+
+- **Train drill picker search and filters** (register item R08) — search the 20
+  drills by title, summary, step or success criteria (every word must match,
+  case-insensitive), narrow by area and tier, and *Surprise me* draws a random
+  drill from the matching set. No match shows a plain empty state and disables
+  *Surprise me*; *Clear filters* resets to all drills. `filterDrills` is pure
+  core logic with unit tests; Help copy for Train updated.
+- **Replay viewer browser verification** — second verification record in ADR
+  0004: A–B loop wrap during live playback, −1 frame step after a pause, a
+  marker added from the playhead and saved to the replay note, and a local file
+  opened through the file input, all on the bundled sample clip in the in-app
+  browser against `npm run dev`. The desktop webview CSP path is still NOT RUN
+  (no Rust toolchain here); the earlier preview record is unchanged.
+
+### Changed
+
+- Workspace manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
+  all read `3.0.0-remake.6`. Content data is unchanged (version bumped with the
+  release; schema stays v3).
+- `docs/roadmap.md` reflects the finished replay viewer check and the new Train
+  picker; `docs/recommendations.md` R08 marked shipped; `README.md` and
+  `AGENTS.md` test counts updated.
+
+### Verification (this workspace, 2026-12-24)
+
+- `npm run check` — PASS: typecheck (core + web), 268 Vitest tests in 21 files,
+  production Vite build.
+- In-app browser, Replay viewer on the sample clip — PASS for: A–B loop wraps
+  during playback (A = 1.0 s, B = 1.6 s; e.g. 1.748 → 1.036 s, never paused),
+  −1 frame after pausing (−0.0167 s, the 1/60 s fallback because the automated
+  tab was hidden and `requestVideoFrameCallback` gave no samples), marker at
+  2.0 s saved to the note, local file input opened the sample (8.008 s,
+  640×360). Native OS picker dialog and the measured rvfc interval in the
+  hidden tab NOT RUN.
+- In-app browser, Train — PASS: 20 drills; `dash` → 5 matches; `dash` + Tier 2
+  → 2; `zzz` → 0 with empty state and *Surprise me* disabled; *Clear filters*
+  → 20; *Surprise me* under `dash` picked Whiff watch then Soft landings and
+  opened each.
+- Desktop shell runtime (window, installer, localStorage under
+  `forge.sage.desktop`) — NOT RUN locally (no `cargo`/`rustc` on this machine).
+- Relative links in Markdown — PASS: one-off script, see the roadmap.
+
 ## 3.0.0-remake.5 — 2026-12-24
 
 First recorded entry; the earlier `3.0.0-remake.1`–`.4` iterations were not

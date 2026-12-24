@@ -13,25 +13,25 @@ are in [`docs/decisions/`](decisions/README.md).
 | Local-first core | State schema v3, ordered migrations (v1 → v2 → v3), repair-on-load, blocked screen for newer or unreadable data, checksummed backup/restore. | `storage-backup.test.ts`, `packages/core` `tsc` |
 | First use | Onboarding (profile, goal, weekly target, up to three legends, optional preferred legend). | web `tsc`, preview walkthrough |
 | Home | Ranked mini-profile with synced Elo, tier banner, next-tier gap from labelled community cutoffs, and an **Elo trend line graph** built from saved syncs — segments are green when Elo rose and red when it dropped since the previous sync, grey on no change, with a "since first sync" summary. Week plan and today's tasks. | `brawlhalla.test.ts` (`eloTrend`), preview with a synthetic 8-sync history |
-| Training | 20 authored drills with scoring, timers and a drill log; session logging; **Surprise me** starts a random drill from the area you filtered to. | `drills.test.ts`, `plan.test.ts` |
+| Training | 20 authored drills with scoring, timers and a drill log; session logging; **search** by title, summary, step or success criteria (every word must match) plus area and tier filters; **Surprise me** starts a random drill from the filtered matches. | `drills.test.ts` (`filterDrills`), `plan.test.ts`, live browser check |
 | Guided assessment & planning | Self-assessment, dimension scores and a generated weekly plan. | `assessment.test.ts`, `plan.test.ts` |
 | Ranked | Ranked session and set logging, opponent observations, stopping rule. | `ranked.test.ts` |
 | Events & tournaments | Event debriefs (name, date, event type, format, placement, sets won/lost, what held up, what to fix, one next action) with totals and a history list on Ranked. Pure record keeping — no brackets or fetched results. | `events.test.ts`, preview form + saved debrief |
 | Goals & targets | Goals the player writes for themselves on Progress: five weekly counts (sessions, minutes, drills, ranked sets, replay notes) that reset every Monday, an area check-in score (1–5 in 0.5 steps) and a ranked rating, each with an optional deadline. Measured from logged data only; Forge never edits the plan because of a goal. | `goals.test.ts`, preview add-goal flow |
 | Calendar & reminders | Monday-first weekly calendar on Progress (7 day cells, planned sessions for today and later, logged time, ticks); reminders with date, time and one-off/weekly repeat; today's reminders on Home. **In-app only** — no notification permission, no background run, no system notifications. | `calendar.test.ts`, preview add-reminder flow |
 | Review | Replay notes by file name with markers, summary and next action; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). | `replays.test.ts`, `fixtures.test.ts` |
-| Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, content tests; sample clip loaded and played in the preview: frame 0 decodes, play/pause works, two +1 frame clicks moved the burned-in counter from frame 4 to frame 6 at 0:00.200 (30 fps), clock advanced to 0:04.9 in real time |
+| Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, content tests; in-app browser on 24 Dec 2026 (sample clip and local-file input): decode, play/pause, +1 frame, A–B loop wrap during live playback, −1 frame after pause, marker saved from the playhead — see ADR 0004 |
 | Progress | Elo trend graph (same green/red line as Home), rating stats, dimension progress and summary cards. | `progress.test.ts`, `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts` |
 | Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. | `content.test.ts` |
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore, reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena and the Help anchor checked in preview |
 | Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 15-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.5`. | `content.test.ts` |
+| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.6`. | `content.test.ts` |
 | Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (60 links in 18 Markdown files, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
 
-Current automated check: **263 tests in 21 files** (including
+Current automated check: **268 tests in 21 files** (including
 `packages/core/test/fixtures.test.ts`, `calendar.test.ts`, `events.test.ts`,
 `goals.test.ts`, `tracker.test.ts`, `legends.test.ts`), TypeScript checks for
 core and web, and a production Vite build. GitHub Actions `CI`
@@ -40,7 +40,7 @@ core and web, and a production Vite build. GitHub Actions `CI`
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.5`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.6`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -62,15 +62,17 @@ shows a "sync again after more sets" note instead of a line.
   under `forge.sage.desktop`, CSP behaviour and `tauri dev`/`tauri build` wait
   for a machine with Rust; see `apps/desktop/README.md` for the first-run
   checklist.
-- **Parts of the Replay viewer outside what the sample check reached.** Verified
-  in the preview browser on the bundled sample clip: loading it through the same
-  support-check → object-URL path as a picked file, decoding, play/pause, +1
-  frame stepping (1/30 s measured from frame timings) and real-time clock
-  advance. **Not** browser-verified: the −1 frame step after real playback, the
-  A–B loop wrapping during live playback (logic unit-tested in
-  `player.test.ts`; the preview checker stopped before the loop run), marker
-  capture from the viewer playhead, the OS file-picker path for a real local
-  video, and the desktop webview's `media-src 'self' blob:` CSP rule.
+- **Parts of the Replay viewer outside what the browser checks reached.**
+  Verified in the in-app browser on the bundled sample clip: loading through
+  *Try the sample clip*, opening the same file through the file input
+  (assigned programmatically), decoding, play/pause, +1 frame stepping, −1 frame
+  after a paused playback, A–B loop wrapping during live playback, and adding a
+  marker from the playhead (ADR 0004 carries both verification records).
+  **Not** verified: the measured frame interval from
+  `requestVideoFrameCallback` in the second run (the automated tab was hidden,
+  so the 1/60 s fallback applied; the earlier visible preview run measured
+  1/30 s), the native OS picker dialog itself, and the desktop webview's
+  `media-src 'self' blob:` CSP rule.
 - **Codec coverage.** MOV and MKV play only when the webview's media element can
   decode them. There is no transcoding and no bundled codec.
 - **Downloaded export contents.** Export buttons and their notices are checked
@@ -97,18 +99,13 @@ Ordered roughly by value for a player.
    behaviour). `cargo check` already passes in CI (`.github/workflows/ci.yml`,
    job `desktop`); `npx @tauri-apps/cli dev` in `apps/desktop/` is the remaining
    manual step. Record the outcome in `apps/desktop/README.md`.
-2. **Finish the browser check of the Replay viewer** with the bundled sample
-   clip (already in `apps/web/public/samples/`): A–B loop wrap during playback,
-   −1 frame step after a pause, and adding a marker from the viewer playhead.
-   Loading, play/pause and +1 frame step already have preview evidence (see the
-   table above).
-3. **Patch-versioned knowledge.** The roster and base stats can follow patches
+2. **Patch-versioned knowledge.** The roster and base stats can follow patches
    through the legend roster refresh; drills, bot gates and library entries are
    deliberately patch-independent and have no patch-tagged variants yet.
-4. **Optional local helper (Python sidecar).** Only a stub manifest exists. It is
+3. **Optional local helper (Python sidecar).** Only a stub manifest exists. It is
    not started by the app and has no dependencies. Anything it might do later
    must first pass the rules in ADR 0002 (logic stays in core) and ADR 0006.
-5. **Work through the [recommendations register](recommendations.md).** 100
+4. **Work through the [recommendations register](recommendations.md).** 100
    candidate additions in ten areas, each with a size estimate and its boundary
    note; pick by value, not by order.
 
@@ -136,6 +133,13 @@ bullet), workspace/app/content/Tauri versions unified on `3.0.0-remake.5`,
 `CHANGELOG.md` and `.editorconfig` added, a documentation index and versioning
 section added to the README, and the register rows for R81, R88, R89 and R98
 updated.
+
+Feature and verification pass (24 Dec 2026, `3.0.0-remake.6`): the Train drill
+picker gained search plus area and tier filters with *Surprise me* drawing from
+the matches (register item R08; `filterDrills` in core), and the Replay viewer
+browser check was finished in the in-app browser — A–B loop wrap during live
+playback, −1 frame step after a pause, a marker saved from the playhead, and a
+local file-input open (ADR 0004 second verification record).
 
 ## Deliberately out of scope
 
