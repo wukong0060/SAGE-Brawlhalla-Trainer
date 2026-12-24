@@ -1,0 +1,136 @@
+# SAGE FORGE 3.0 — status and roadmap
+
+This page is the honest ledger: what the remake does today, how it is checked,
+and what is still open. "Checked" means covered by automated tests and the
+production build in this repository; "unverified here" means the code exists
+but could not be run in the authoring environment. Decisions behind the status
+are in [`docs/decisions/`](decisions/README.md).
+
+## Shipped (covered by `npm run check`)
+
+| Area | What is there | Checked by |
+| --- | --- | --- |
+| Local-first core | State schema v3, ordered migrations (v1 → v2 → v3), repair-on-load, blocked screen for newer or unreadable data, checksummed backup/restore. | `storage-backup.test.ts`, `packages/core` `tsc` |
+| First use | Onboarding (profile, goal, weekly target, up to three legends, optional preferred legend). | web `tsc`, preview walkthrough |
+| Home | Ranked mini-profile with synced Elo, tier banner, next-tier gap from labelled community cutoffs, and an **Elo trend line graph** built from saved syncs — segments are green when Elo rose and red when it dropped since the previous sync, grey on no change, with a "since first sync" summary. Week plan and today's tasks. | `brawlhalla.test.ts` (`eloTrend`), preview with a synthetic 8-sync history |
+| Training | 20 authored drills with scoring, timers and a drill log; session logging; **Surprise me** starts a random drill from the area you filtered to. | `drills.test.ts`, `plan.test.ts` |
+| Guided assessment & planning | Self-assessment, dimension scores and a generated weekly plan. | `assessment.test.ts`, `plan.test.ts` |
+| Ranked | Ranked session and set logging, opponent observations, stopping rule. | `ranked.test.ts` |
+| Events & tournaments | Event debriefs (name, date, event type, format, placement, sets won/lost, what held up, what to fix, one next action) with totals and a history list on Ranked. Pure record keeping — no brackets or fetched results. | `events.test.ts`, preview form + saved debrief |
+| Goals & targets | Goals the player writes for themselves on Progress: five weekly counts (sessions, minutes, drills, ranked sets, replay notes) that reset every Monday, an area check-in score (1–5 in 0.5 steps) and a ranked rating, each with an optional deadline. Measured from logged data only; Forge never edits the plan because of a goal. | `goals.test.ts`, preview add-goal flow |
+| Calendar & reminders | Monday-first weekly calendar on Progress (7 day cells, planned sessions for today and later, logged time, ticks); reminders with date, time and one-off/weekly repeat; today's reminders on Home. **In-app only** — no notification permission, no background run, no system notifications. | `calendar.test.ts`, preview add-reminder flow |
+| Review | Replay notes by file name with markers, summary and next action; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). | `replays.test.ts`, `fixtures.test.ts` |
+| Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, content tests; sample clip loaded and played in the preview: frame 0 decodes, play/pause works, two +1 frame clicks moved the burned-in counter from frame 4 to frame 6 at 0:00.200 (30 fps), clock advanced to 0:04.9 in real time |
+| Progress | Elo trend graph (same green/red line as Home), rating stats, dimension progress and summary cards. | `progress.test.ts`, `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts` |
+| Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. | `content.test.ts` |
+| Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
+| About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
+| Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore, reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena and the Help anchor checked in preview |
+| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 15-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
+| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.5`. | `content.test.ts` |
+| Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), this roadmap, README. | review |
+| Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
+
+Current automated check: **263 tests in 21 files** (including
+`packages/core/test/fixtures.test.ts`, `calendar.test.ts`, `events.test.ts`,
+`goals.test.ts`, `tracker.test.ts`, `legends.test.ts`), TypeScript checks for
+core and web, and a production Vite build. Roster data and portraits were
+checked against the live API and CMS with `scripts/verify-roster.mjs` (49/49
+legends matched on name, weapon pair and base stats; 49/49 portraits
+byte-identical).
+
+Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
+corners, uppercase headings, ember accent, edge-lit cards) and Blueprint paper
+(light). Theme choice is stored as `settings.theme` inside the same local state
+(no schema bump, no migration for the new name): data saved before themes
+existed takes the dark Midnight default
+without being marked as repaired, an unknown theme name is repaired to the
+default, and the choice travels with backups. The Elo graph only draws what was
+actually synced — with fewer than two rated syncs for the connected player it
+shows a "sync again after more sets" note instead of a line.
+
+## Built, but not verified in the authoring environment
+
+- **Desktop shell (`apps/desktop`).** Tauri 2 sources, capability file and CSP
+  are written. `cargo check` runs in CI (`.github/workflows/ci.yml`, job
+  `desktop`); the window, installer and runtime behaviour (localStorage
+  persistence under `forge.sage.desktop`, CSP behaviour, `tauri dev`/`tauri
+  build`) have not been exercised yet — see `apps/desktop/README.md` for the
+  first-run checklist.
+- **Parts of the Replay viewer outside what the sample check reached.** Verified
+  in the preview browser on the bundled sample clip: loading it through the same
+  support-check → object-URL path as a picked file, decoding, play/pause, +1
+  frame stepping (1/30 s measured from frame timings) and real-time clock
+  advance. **Not** browser-verified: the −1 frame step after real playback, the
+  A–B loop wrapping during live playback (logic unit-tested in
+  `player.test.ts`; the preview checker stopped before the loop run), marker
+  capture from the viewer playhead, the OS file-picker path for a real local
+  video, and the desktop webview's `media-src 'self' blob:` CSP rule.
+- **Codec coverage.** MOV and MKV play only when the webview's media element can
+  decode them. There is no transcoding and no bundled codec.
+- **Downloaded export contents.** Export buttons and their notices are checked
+  in the preview; the bytes of the downloaded files are checked through the
+  pure builders in `reports.test.ts`, not by opening the downloads in a
+  spreadsheet. The same applies to the Review tab's *Export sidecar* button and
+  its file-picker-based *Import sidecar* field.
+- **Live Brawlhalla API calls.** The preview has no outbound network. Request
+  building, URL construction and response parsing (stats, legend roster, player
+  search, 1v1/2v2 leaderboards) are unit tested against synthetic payload
+  shapes; the live answers have not been observed from this workspace. Tracker
+  buttons therefore report a readable network error in the preview.
+
+## Open work
+
+Ordered roughly by value for a player.
+
+1. **Verify the desktop shell at runtime** on a machine with Rust (build,
+   bundle, window, `localStorage` persistence under `forge.sage.desktop`, CSP
+   behaviour). `cargo check` is covered by CI (`.github/workflows/ci.yml`, job
+   `desktop`); `npx @tauri-apps/cli dev` in `apps/desktop/` is the remaining
+   manual step. Record the outcome in `apps/desktop/README.md`.
+2. **Finish the browser check of the Replay viewer** with the bundled sample
+   clip (already in `apps/web/public/samples/`): A–B loop wrap during playback,
+   −1 frame step after a pause, and adding a marker from the viewer playhead.
+   Loading, play/pause and +1 frame step already have preview evidence (see the
+   table above).
+3. **Patch-versioned knowledge.** The roster and base stats can follow patches
+   through the legend roster refresh; drills, bot gates and library entries are
+   deliberately patch-independent and have no patch-tagged variants yet.
+4. **Optional local helper (Python sidecar).** Only a stub manifest exists. It is
+   not started by the app and has no dependencies. Anything it might do later
+   must first pass the rules in ADR 0002 (logic stays in core) and ADR 0006.
+5. **Work through the [recommendations register](recommendations.md).** 100
+   candidate additions in ten areas, each with a size estimate and its boundary
+   note; pick by value, not by order.
+
+Done since the last revision of this page: the weekly calendar and in-app
+reminders, the tournament/event debriefs, the Help view with two community
+practice guides (ADR 0007), the recommendations register, the goals &
+targets system (register item R47), the Arena theme (game-like skin), anchored
+Help links that open the matching Help section, goals/reminders/event debriefs
+in the exports plus an Events CSV (R20, R48 in part), a pass that moved the
+repeated per-screen "what Forge does not do" notes into Help alone, the Tracker
+view (player ID lookup, tracked players, 1v1/2v2/3v3/solo 2v2 ladder cache, power
+rankings — its endpoints were rewritten to the real public v1 API after a live
+check on 24 Dec 2026, and the 49-legend roster plus the 12 weapon icons were
+confirmed to be everything the API currently exposes; schema v3 adds
+`trackedPlayers` and `leaderboardSnapshots` additively), the
+About page that now carries the build block and the limits list, game-style
+legend cards with PNG export, legend compare and the legend roll in the
+Library, and a "Surprise me" drill picker in Train. The bundled roster was
+re-verified against the live Brawlhalla API (49 legends: name, weapon pair and
+base stats all equal) and the CMS artwork (49 portraits byte-identical).
+
+## Deliberately out of scope
+
+These are not "todo" items; they are boundaries the product states in its UI.
+
+- **Decoding `.bhreplay` / `.replay` game replays**, extracting inputs, or
+  claiming frame/hitbox events from them ([ADR 0004](decisions/0004-replay-boundary-and-viewer.md)).
+- **Frame extraction, hitbox overlays or audio analysis** from video.
+- **Opening, running or converting catalogued or blocked file types**
+  ([ADR 0005](decisions/0005-file-type-registry-and-exports.md)).
+- **Weapon-use instructions, legend-specific drill text, frame data or
+  true-combo claims** ([content policy](content-policy.md)).
+- **Accounts, cloud sync, telemetry or any background network request**
+  ([ADR 0003](decisions/0003-explicit-only-network.md)).

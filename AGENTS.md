@@ -1,52 +1,67 @@
-# FORGE / SAGE Engine — Project Rules
+# SAGE FORGE — agent and contributor rules
 
-## Mission
-FORGE is the flagship SAGE product: an evidence-first Brawlhalla development platform (local-first desktop, Tauri 2 + Node server + React R4 layer over the vanilla shell). The core loop is OBSERVE → ANALYZE → UNDERSTAND → TRAIN → MEASURE → ADAPT. Prefer a complete, tested player workflow over more disconnected pages. The SAGE Engine split and the sibling SAGE Workout product are *planned* ecosystem milestones — no second repository exists yet; do not invent one.
+SAGE FORGE is a local-first Brawlhalla player-development workspace: plan drills,
+log ranked sets, review replays by note, track progress. Everything a player
+records lives on their device; nothing is uploaded. The only network calls are
+Brawlhalla public-API requests the player starts themselves.
 
-## Read before changing code
-1. `FORGE_MASTER_PROJECT_DOSSIER.md` — the shared brief.
-2. `PROJECT_STATE.md` — current release, what just shipped, what is gated (M-B/M-C).
-3. `MASTER_SPEC.md` — authoritative document map (real files, real statuses).
-4. `KNOWN_LIMITATIONS.md` — the honesty envelope you must not violate.
-5. `docs/AI_PROVIDER_CONTRACT.md` — one model default, one key order, both engines.
-6. `CAPABILITY_REGISTER.md` + `docs/concept-register/CONCEPT_REGISTER_431.csv` — what is VERIFIED vs SPECIFIED_ONLY.
-7. Inspect `git status`, branch, HEAD, `package.json`, tests and the newest `docs/RELEASE_NOTES_v*.md` before editing.
-8. Load the applicable installed skill before work (`.agents/skills/*/SKILL.md`, from the FORGE Master Dossier & Agent Kit, 2026-11-24): `forge-project-orientation` always; `forge-replay-pipeline` for parser/replay work; `forge-evidence-knowledge` for knowledge/provenance edits; `forge-coach-engine` for coaching flows; `forge-ui-runtime-debugging` for startup/runtime failures; `forge-test-release-certification` before packaging or claiming completion; `forge-source-recovery` for archive/lineage work; `forge-curriculum-tournament` for training/tournament workflows; `forge-game-research` for external game-fact research; `forge-multi-agent-handoff` when coordinating with other agents. Multi-agent ticketing lives in `docs/MULTI_AGENT_COORDINATION.md`; kit install notes in `docs/INSTALL_AND_MULTI_AGENT_GUIDE.md`.
+## Read first
 
-## Baselines (real, current)
-- Active line: `main`, release 13.x. The v1.3 / 3.1-alpha / 1.4-integration "recovered lineages" named in older briefs are historical archive context only — none of them is this tree. Do not "fix" this tree against those baselines.
-- Gates that must stay green before any handoff: full `npm test` (1011+ tests, only the pinned Windows/Tauri desktop-config case may skip), 67 pytest backend tests, `npm run e2e` (72 journeys), `npm run build`, `node scripts/perf_budget.mjs`, and releases only through `scripts/package_release.mjs`.
-- The one skipped Node test is the long-standing desktop-config case that needs a Windows/Tauri host; it is pinned and documented, not hidden.
+- `README.md` — product, data sources, file-type policy, saved data.
+- `docs/decisions/` — ADRs 0001–0007. They are binding constraints, not history.
+- `docs/content-policy.md` — the evidence vocabulary and content rules.
+- `docs/roadmap.md` — honest status ledger (shipped / unverified / out of scope).
 
-## Engineering discipline
-- Debug the first reproducible failure before feature work. Do not guess the root cause.
-- Make the smallest reversible change that fixes the demonstrated issue.
-- Do not replace a working parser, Match Notebook, training flow, schema, or persistence model without compatibility tests and owner approval.
-- No framework, database, dependency, package-manager, runtime, or architecture migration without a written proposal and approval.
-- Use modular code, strict input validation, bounded file parsing, useful error messages, graceful unsupported-data behavior, and safe failure paths.
-- Preserve local-first privacy. Do not upload replay/video/account data unless the owner explicitly approves a specific provider/workflow.
-- Never invent game facts, replay events, frame values, hitboxes, rank data, telemetry, model names, or test results. Keep `MEASURED`, `OFFICIAL_SOURCE`, `USER_RECORDED`, `INFERRED`, `AI_HYPOTHESIS`, `UNAVAILABLE`, and `PERMISSION_REQUIRED` meanings distinct. Evidence classes from the redesign pack (RECORDED_FACT / VIDEO_OBSERVATION / USER_REPORTED / DERIVED_STATISTIC / OFFICIAL_REFERENCE / INFERENCE / HYPOTHESIS / UNKNOWN) stay separate in every AI answer.
-- A parsed replay is not a video. Text-only metadata review is not vision. Browser animation timing is not game FPS or physical input latency. A status badge may never name a route or a model the send path does not actually use (tests enforce this on `src/ui/bridge.js`).
-- Brawlhalla remains the authoritative game runtime. Do not access/manipulate game process memory, inject inputs, bypass anti-cheat, or create unauthorized ranked automation.
+## Non-negotiables
 
-## Change and validation protocol
-For every task:
-1. State one measurable objective and allowed/forbidden files.
-2. Record baseline branch/commit and current dirty files.
-3. Reproduce the current behavior before modifying it.
-4. Implement the smallest scoped change and add a regression test.
-5. Run focused tests, full checks, build, and relevant smoke/E2E tests.
-6. Report exact commands, versions, counts, failures, skips, and checks not run.
-7. Produce a diff/commit on the assigned branch. Do not push, merge, publish, delete, or overwrite without explicit owner approval.
+- No account, no cloud sync, no telemetry, no analytics. Never add a network
+  request that runs without an explicit user press (ADR 0003).
+- One `localStorage` key, `sage-forge.state` (schema v3). State changes are
+  additive, repaired on load, reported to the player, covered by migration tests,
+  and stay compatible with the checksummed backup envelope. Never silently drop
+  saved data.
+- Domain logic lives in `packages/core` (pure TypeScript: no DOM, no network);
+  provenance-tagged data in `packages/content`; UI in `apps/web`.
+- Never invent game facts, frame data, hitboxes, patch notes, roster values or
+  test results. Keep authored, community and verified content distinct.
+- No weapon-use instructions, weapon-combo lessons, legend-specific drill text
+  or true-combo claims (content policy).
+- Never decode `.bhreplay` / `.replay` game replays, extract video frames,
+  overlay hitboxes or analyse audio (ADR 0004). The Replay viewer plays ordinary
+  local video files through an object URL; nothing is copied into Forge storage.
+- Never open, run, convert or store catalogued or blocked file types (ADR 0005).
+- Brawlhalla stays the authoritative game runtime: no process-memory access,
+  input injection, anti-cheat bypass or ranked automation.
+- The desktop shell keeps `core:default` only — no filesystem, shell or HTTP
+  plugins — and its CSP allows only `https://api.brawlhalla.com` plus the app's
+  own assets (ADR 0006).
+- Game art under `apps/web/public/{legends,ranks,weapons}` is Brawlhalla artwork
+  (© Blue Mammoth Games), bundled for identification only. Record the source URL
+  and retrieval date for any new asset instead of guessing.
+- No secrets, tokens, personal recordings or player identifiers in commits or
+  prompts. `.gitignore` excludes `*.replay` except synthetic fixtures.
+- Changing a shared format (backup envelope, `.forge.json` sidecar, export
+  columns, state schema) needs a version bump and tests on both sides.
 
-Test truth vocabulary: `PASS`, `FAIL`, `SKIPPED`, `NOT RUN`, `BLOCKED`. Static assertions are not browser E2E. Node tests are not Windows tests. A ZIP integrity check is not application runtime verification.
+## Checks
 
-## Multi-agent rules
-- Shared brief: `FORGE_MASTER_PROJECT_DOSSIER.md`; shared rules: this file; current state: `PROJECT_STATE.md`.
-- Each agent gets a separate branch/worktree and a unique ticket. Do not edit the same live working tree simultaneously.
-- Submit a diff and handoff report. The designated integrator alone merges/cherry-picks after reviewing conflicts and rerunning tests.
-- Never put API keys, access tokens, account identifiers, personal recordings, or private user data in commits/prompts/reports. Server-side keys only (`FORGE_AI_API_KEY`, `ZAI_API_KEY` accepted labelled alias) — never in browser JavaScript or the repo.
-- Ask owner approval before destructive commands, broad filesystem changes, external publishing, remote Git push, installs with elevated permissions, or changes to user data.
+- `npm run check` — typecheck (core + web) + Vitest (263 tests in 21 files) +
+  production build. Must stay green.
+- `python3 services/sidecar-python/sidecar.py` — the stub prints its JSON
+  capability manifest (stdlib only, never started by the app).
+- CI (`.github/workflows/ci.yml`) runs the same check on Node 20 plus
+  `cargo check` for `apps/desktop/src-tauri`.
+- Roster or artwork changes: `node scripts/verify-roster.mjs` (needs network).
 
-## Current top priority
-v15.0.0 "Dodge Intelligence & Live Training" shipped 2026-11-26: the Dodge Intelligence workspace (nine panels over ten new pure modules, all tested), the Live Companion coordinate/editor/capture repairs, the Chosen Path v15 layer (Medium foundation placement, difficulty triad, evidence provider, patch record) and the BrawlhallaRuntimeBridge (JS tested; Rust + C# compile/run on the owner's Windows host). The open roadmap: **owner Windows-host gates** (Tauri build with the new bridge commands, the C# probe build, real-footage frame validation using the Python labelling tooling), **M-E knowledge maintenance stays ARMED** (Patch 11.01 still newest, re-checked 2026-11-25; re-validate the Atlas snapshot on the next balance release), **R5 residue (live tournament feeds)**, R6 desktop integrations (PresentMon, OBS capture handoff, installer bundling) and the remaining specified-only backlog tracked in `AUDIT/PROMPT_COMPLIANCE_REVIEW.md`. M-B (SAGE Workout) and M-C (consent bridge) stay **gated**: they start only when the owner explicitly creates the second product. Never claim a milestone is done without the exact test commands and results in `PROJECT_STATE.md`.
+Report what you actually ran. `PASS`, `FAIL`, `SKIPPED` and `NOT RUN` are not
+interchangeable, and a static assertion is not a browser run.
+
+## Style
+
+- Small, reversible changes; keep diffs scoped and add tests next to the code.
+- Update `docs/roadmap.md` when a claim becomes verified or a boundary changes;
+  record new design decisions as an ADR in `docs/decisions/`.
+- Bump the content version in `packages/content` when content data changes; bump
+  the workspace manifests and `apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`
+  for releases.
+- UI copy: plain language, no hype, state limits where the player meets them.

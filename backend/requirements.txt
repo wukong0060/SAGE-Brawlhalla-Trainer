@@ -1,8 +1,0 @@
-# SAGE FORGE — Python AI sidecar requirements (R4 architecture).
-# Python 3.11+ required (3.12 recommended).
-fastapi>=0.110
-uvicorn>=0.27
-pydantic>=2.6
-httpx>=0.27        # test client + health probes
-zai-sdk>=0.0.1     # official GLM-5.3-Flash SDK (optional at runtime: fail-closed without it)
-pytest>=8.0        # test suite only

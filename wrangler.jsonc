@@ -1,11 +1,13 @@
 // Preview serving for the SAGE FORGE web build.
-// The desktop app stays in sage-forge/apps/desktop; this Worker only serves the static
-// bundle produced by `vite build` in sage-forge/apps/web (assets are local-first, no routes).
+// The desktop app stays in apps/desktop; this Worker only serves the static
+// bundle produced by `vite build` in apps/web (assets are local-first, no routes).
+// Use with `npx wrangler dev` (local) or `npx wrangler deploy` (your own
+// Cloudflare account) after `npm run build`.
 {
   "name": "sage-forge-preview",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./sage-forge/apps/web/dist",
+    "directory": "./apps/web/dist",
     "not_found_handling": "single-page-application",
     "html_handling": "auto-trailing-slash"
   }

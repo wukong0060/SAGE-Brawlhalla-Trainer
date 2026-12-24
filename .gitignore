@@ -1,20 +1,24 @@
+node_modules/
+dist/
+dist-preview/
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
 .env
 .env.*
 !.env.example
-node_modules/
-dist/
-.venv/
+
+# Tauri / Rust build output
+target/
+apps/desktop/src-tauri/gen/
+
+# Wrangler local state
+.wrangler/
+
+# Personal data must never be committed
+*.replay
+!tests/fixtures/**/*.replay
+services/sidecar-python/.venv/
 __pycache__/
 .pytest_cache/
-.forge-runtime/
-target/
-coverage/
-.cache/
-*.log
-*.replay
-!tests/fixtures/synthetic-format271.replay
-*.zip
-*.7z
-*.rar
-
-release-assets/
