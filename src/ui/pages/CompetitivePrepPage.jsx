@@ -189,6 +189,9 @@ export default function CompetitivePrepPage() {
             <p className="fui-note">patch {RULESET_REGISTRY.inGameTournaments.patchScope} · checked {RULESET_REGISTRY.inGameTournaments.checkedDate}</p>
             <p className="fui-note">{RULESET_REGISTRY.inGameTournaments.structure}</p>
             <p className="fui-note">Pool rotation (official): {RULESET_REGISTRY.inGameTournaments.poolChanges.join(" ")}</p>
+            {RULESET_REGISTRY.inGameTournaments.openBeta && (
+              <p className="fui-note">Open Beta (patch {RULESET_REGISTRY.inGameTournaments.openBeta.patchScope} · checked {RULESET_REGISTRY.inGameTournaments.openBeta.checkedDate}): {RULESET_REGISTRY.inGameTournaments.openBeta.summary}</p>
+            )}
           </div>
         </div>
         <p className="fui-prov">{RULESET_REGISTRY.provenance}</p>

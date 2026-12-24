@@ -286,10 +286,12 @@ test("the course id and storage key are preserved (no second course)", () => {
 
 test("the patch baseline is source-backed and adapters separate shipped from future", () => {
   const baseline = currentPatchBaseline();
-  assert.equal(baseline.id, "patch-11-01");
-  assert.equal(baseline.releasedAt, "2026-11-18");
-  assert.equal(baseline.balanceBaseline, "11.00");
-  assert.ok(baseline.source.length > 20, "the baseline carries its source");
+  assert.equal(baseline.id, "patch-11-02");
+  assert.equal(baseline.releasedAt, "2026-12-08");
+  assert.equal(baseline.balanceBaseline, "11.02");
+  assert.equal(baseline.checkedAt, "2026-12-24");
+  assert.match(baseline.source, /patch-1102-my-hero-academia/, "the baseline carries its source");
+  assert.match(baseline.note, /M-E trigger re-arms/);
   const record = patchCompatibilityRecord();
   assert.equal(record.adapters.length, TRAINING_MODE_ADAPTERS.length);
   const active = adapterStatus("training-mode-current");
@@ -300,14 +302,16 @@ test("the patch baseline is source-backed and adapters separate shipped from fut
 });
 
 test("attempt patch tags: unknown patches stay unknown, never back-filled", () => {
-  const tagged = attemptPatchTag({ patchVersion: "Patch 11.01" });
+  const tagged = attemptPatchTag({ patchVersion: "Patch 11.02" });
   assert.equal(tagged.matchesBaseline, true);
   assert.match(tagged.comparabilityNote, /reference baseline/);
+  const byId = attemptPatchTag({ patchVersion: "patch-11-02" });
+  assert.equal(byId.matchesBaseline, true);
   const unknown = attemptPatchTag({});
   assert.equal(unknown.patch, null);
   assert.equal(unknown.displayLabel, "unknown patch");
   assert.match(unknown.comparabilityNote, /no patch recorded/);
-  const other = attemptPatchTag({ patchVersion: "11.00" });
+  const other = attemptPatchTag({ patchVersion: "Patch 11.00" });
   assert.equal(other.matchesBaseline, false);
   assert.match(other.comparabilityNote, /with care/);
 });

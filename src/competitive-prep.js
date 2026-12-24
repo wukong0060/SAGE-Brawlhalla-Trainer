@@ -10,7 +10,7 @@
 export const RULESET_REGISTRY_SCHEMA = "forge.rulesets.v1";
 export const SET_PREP_SCHEMA = "forge.set-prep.v1";
 export const SET_PREP_STORAGE_KEY = "forge.set-prep.v1";
-export const RULESETS_VERSION = "1.1.0";
+export const RULESETS_VERSION = "1.2.0";
 
 export const STRIKING_ORDERS = Object.freeze([
   { id: "1-2-1", label: "1-2-1 strike (3-stage pool)", sequence: [1, 2, 1], note: "Common smaller-pool order; verify against your tournament's published rules." },
@@ -21,8 +21,8 @@ export const STRIKING_ORDERS = Object.freeze([
 export const RULESET_REGISTRY = Object.freeze({
   schema: RULESET_REGISTRY_SCHEMA,
   version: RULESETS_VERSION,
-  checkedDate: "2026-11-25",
-  provenance: "Community-documented tournament conventions + the official Maps catalogue; every pool below is patch-tagged and the community pools rotate — treat the official catalogue as final. Patch 11.01 (2026-11-18) rotated the official in-game Tournament/Standard pools — recorded in the inGameTournaments entry from the official notes (checked 2026-11-25); the ranked/Strikeout community set is not listed as changed by that patch.",
+  checkedDate: "2026-12-24",
+  provenance: "Community-documented tournament conventions + the official Maps catalogue; every pool below is patch-tagged and the community pools rotate — treat the official catalogue as final. Patch 11.01 (2026-11-18) rotated the official in-game Tournament/Standard pools — recorded in the inGameTournaments entry from the official notes (checked 2026-11-25); the ranked/Strikeout community set is not listed as changed by that patch. Patch 11.02 (2026-12-08, official notes checked 2026-12-24) lists no pool rotation and moves In-Game Tournaments to Open Beta — recorded in the inGameTournaments.openBeta field.",
   ranked1v1: {
     label: "Ranked 1v1 stage pool (community-documented)",
     patchScope: "11.00",
@@ -66,7 +66,7 @@ export const RULESET_REGISTRY = Object.freeze({
     note: "Verify against the specific event's published ruleset.",
   },
   inGameTournaments: {
-    label: "Official in-game tournaments (Patch 11.01, closed beta phase 1)",
+    label: "Official in-game tournaments (Patch 11.01 closed beta phase 1 → Patch 11.02 Open Beta)",
     patchScope: "11.01",
     checkedDate: "2026-11-25",
     source: "Official patch notes — brawlhalla.com/news/patch-1101-morgwyn",
@@ -78,6 +78,13 @@ export const RULESET_REGISTRY = Object.freeze({
       "Standard 2v2 pool: Thundergard Stadium, Temple Ruins, Starlight Falls, Temple Climb, Siege of Lions and Spirit Realm Showdown removed (the notes list removals only).",
     ]),
     note: "The ranked/Strikeout community set tracked above is NOT listed as changed by 11.01 — the official notes rotate the Tournament and Standard (casual) pools. Pools rotate; the official notes and catalogue are final.",
+    openBeta: {
+      label: "In-Game Tournaments — Open Beta (Patch 11.02)",
+      patchScope: "11.02",
+      checkedDate: "2026-12-24",
+      source: "Official patch notes — brawlhalla.com/news/patch-1102-my-hero-academia",
+      summary: "Open Beta: the next Tournaments open to all accounts 2 months or older. Seeding now uses peak Elo rather than current Elo; the loser of a match strikes maps first for the following match; tournament history and the result screen show the Valhallan rank icon; tournament hubs open to the first page. No pool rotation is listed in the 11.02 notes, so the 11.01 official pools above still stand.",
+    },
   },
 });
 

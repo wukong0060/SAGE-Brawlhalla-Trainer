@@ -16,15 +16,15 @@
 
 export const PATCH_COMPATIBILITY_SCHEMA = "forge.patch-compatibility.v1";
 
-/** The current reference baseline (source-checked 2026-11-25; M-E armed). */
+/** The current reference baseline (source-checked 2026-12-24; M-E re-armed for 11.03+). */
 export const PATCH_BASELINE = Object.freeze({
-  id: "patch-11-01",
-  label: "Patch 11.01",
-  releasedAt: "2026-11-18",
-  balanceBaseline: "11.00",
-  checkedAt: "2026-11-25",
-  source: "official patch notes index (M-E re-check, recorded in PROJECT_STATE.md and the Atlas patch timeline)",
-  note: "Newest named patch at authoring time. The Atlas snapshot body was re-validated against the 11.01 notes: no legend/weapon balance changes and no core-mechanics changes. The M-E trigger re-arms on the next balance-changing release (11.02+)."
+  id: "patch-11-02",
+  label: "Patch 11.02",
+  releasedAt: "2026-12-08",
+  balanceBaseline: "11.02",
+  checkedAt: "2026-12-24",
+  source: "official Patch 11.02 notes — https://www.brawlhalla.com/news/patch-1102-my-hero-academia/ (M-E re-check, recorded in PROJECT_STATE.md, the Atlas patch timeline and the Codex)",
+  note: "Newest named patch and the first balance-adjusting release after 11.00, so it becomes the reference balance baseline. Official notes list qualitative balance changes for Axe, Battle Boots, Blasters, Bow, Cannon, Gauntlets, Hammer, Katars, Rocket Lance, Scythe, Spear and Unarmed (no Sword, Orb, Chakram or Greatsword lines); numeric values stay in the official notes and await Training-Mode validation. The patch also graduates the weapon-spawn update into all queues with a Training Mode/replay spawn viewer and moves In-Game Tournaments to Open Beta; no map-pool rotation is listed. The M-E trigger re-arms on the next balance-changing release (11.03+)."
 });
 
 /**

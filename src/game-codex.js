@@ -9,7 +9,7 @@
 export const CODEX_STORE_FORMAT = "forge-codex";
 export const CODEX_STORE_VERSION = 1;
 export const MAX_CODEX_RECORDS = 1000;
-export const CODEX_REVIEWED_ON = "2026-11-07";
+export const CODEX_REVIEWED_ON = "2026-12-24";
 
 export const CODEX_CATEGORIES = Object.freeze([
   "Patch", "Universal mechanics", "Weapon class", "Game mode",
@@ -157,7 +157,13 @@ export function filterCodex(records, options = {}) {
 export function codexPatchTimeline(records) {
   return records
     .filter((record) => record.category === "Patch")
-    .sort((a, b) => (a.provenance.checkedOn < b.provenance.checkedOn ? 1 : -1));
+    .sort((a, b) => {
+      if (a.provenance.checkedOn !== b.provenance.checkedOn) {
+        return a.provenance.checkedOn < b.provenance.checkedOn ? 1 : -1;
+      }
+      // One shared review date across seeds: order by patch number instead.
+      return String(b.patch.since).localeCompare(String(a.patch.since), undefined, { numeric: true });
+    });
 }
 
 export function getCodexCategories(records) {
@@ -189,8 +195,21 @@ function record(id, category, title, summary, facts, sourceKind, sourceTitle, so
 // deliberately qualitative; damage/frame/combo specifics require the evidence bar in
 // docs/COMBAT_MECHANICS_DATABASE_SPEC.md and are absent here on purpose.
 export const CODEX_SEED = Object.freeze(validateCodexStore([
+  record("patch-11-02", "Patch", "Patch 11.02 — official patch notes",
+    "Current official patch entry (checked 2026-12-24).",
+    [
+      "Released 8 December 2026 per the official patch notes.",
+      "Brawlhalla x My Hero Academia crossover event starts 9 December: three Mythic Crossovers (Midoriya / Tezca, Bakugo / Petra, Todoroki / Caspian) and the U.S.J. Facility event map, which has a ceiling over the main platform.",
+      "Balance adjustments are listed for Axe, Battle Boots, Blasters, Bow, Cannon, Gauntlets, Hammer, Katars, Rocket Lance, Scythe, Spear and Unarmed; no Sword, Orb, Chakram or Greatsword lines appear.",
+      "Weapon Spawn experimental update graduates into all queues: holding a weapon deactivates the closest weapon spawn until none remain; Training Mode and replays gain a weapon-spawn viewer.",
+      "In-Game Tournaments move to Open Beta: seeding now uses peak Elo, the loser of a match strikes maps first for the following match, and tournament history shows the Valhallan rank icon.",
+      "No map-pool rotation is listed in the 11.02 notes; the 11.01 official rotation stands. Numeric balance values stay in the official notes and await Training-Mode validation here."
+    ],
+    "Official patch notes", "Brawlhalla official patch notes — Patch 11.02", "https://www.brawlhalla.com/news/patch-1102-my-hero-academia/",
+    { since: "11.02", verification: "Officially documented", confidence: "High", reviewDays: 30, tags: ["patch", "balance", "crossover", "tournaments"] }),
+
   record("patch-11-01", "Patch", "Patch 11.01 — official patch notes",
-    "Current official patch entry (checked 2026-11-25).",
+    "Prior official patch entry (11.02 is current; checked 2026-11-25).",
     [
       "Released 18 November 2026 per the official patch notes.",
       "Adds the 71st legend, Morgwyn the Dreadknight.",
@@ -203,7 +222,7 @@ export const CODEX_SEED = Object.freeze(validateCodexStore([
     { since: "11.01", verification: "Officially documented", confidence: "High", reviewDays: 30, tags: ["patch", "tournaments", "maps"] }),
 
   record("patch-11-00", "Patch", "Patch 11.00 — official patch notes",
-    "Prior official patch entry (11.01 is current).",
+    "Earlier official patch entry (11.02 is current).",
     [
       "Released 13 October 2026 according to the official patch-notes feed.",
       "Adds a Training Mode weapon-spawn viewer.",

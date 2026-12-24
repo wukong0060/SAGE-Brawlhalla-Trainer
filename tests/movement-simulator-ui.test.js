@@ -91,8 +91,8 @@ test("calibration controls, scenarios and storage styles are present", () => {
 });
 
 test("current release metadata aligns to v9.3.0", () => {
-  assert.equal(packageJson.version, "16.0.0");
-  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 16.0.0/);
+  assert.equal(packageJson.version, "17.0.0");
+  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 17.0.0/);
 });
 
 test("guided movement challenge loop exposes all five objectives, progress and local history", () => {
@@ -114,6 +114,6 @@ test("guided movement challenge loop exposes all five objectives, progress and l
 });
 
 test("current release metadata aligns to v9.3.0", () => {
-  assert.equal(packageJson.version, "16.0.0");
-  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 16.0.0/);
+  assert.equal(packageJson.version, "17.0.0");
+  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 17.0.0/);
 });

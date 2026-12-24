@@ -381,6 +381,22 @@ test("ruleset registry: official 11.01 in-game tournament facts (checked 2026-11
     "the ranked community set does not silently absorb the tournament-pool additions");
 });
 
+test("ruleset registry: 11.02 Open Beta facts are patch-tagged beside the 11.01 record (checked 2026-12-24)", () => {
+  const official = RULESET_REGISTRY.inGameTournaments;
+  assert.ok(official.openBeta, "openBeta entry exists");
+  assert.equal(official.openBeta.patchScope, "11.02");
+  assert.equal(official.openBeta.checkedDate, "2026-12-24");
+  assert.match(official.openBeta.source, /brawlhalla\.com\/news\/patch-1102-my-hero-academia/);
+  assert.match(official.openBeta.summary, /Open Beta/);
+  assert.match(official.openBeta.summary, /peak Elo/);
+  assert.match(official.openBeta.summary, /loser of a match strikes maps first/);
+  assert.match(official.openBeta.summary, /No pool rotation is listed/);
+  assert.match(official.label, /Open Beta/);
+  assert.equal(RULESET_REGISTRY.checkedDate, "2026-12-24");
+  assert.equal(RULESET_REGISTRY.version, "1.2.0");
+  assert.match(RULESET_REGISTRY.provenance, /Patch 11\.02/);
+});
+
 test("striking simulator: 1-2-2-1 order ends with exactly one stage", () => {
   const pool = [...RULESET_REGISTRY.tournament1v1.stages];
   const result = simulateStrikingSequence(pool, STRIKING_ORDERS[1], [pool[0], pool[1], pool[2], pool[3]], [pool[4], pool[2], pool[1], pool[0]]);

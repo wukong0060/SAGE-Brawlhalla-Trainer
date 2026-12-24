@@ -779,11 +779,11 @@ async function main() {
     return `bands + calculation methods render; rule-based focus accepted`;
   });
 
-  await check("legend atlas: 614 provenance-gated records render, filter and open a stance calculator", async () => {
+  await check("legend atlas: 615 provenance-gated records render, filter and open a stance calculator", async () => {
     await gotoView("atlas");
     await page.waitForTimeout(350);
     const meta = await page.locator("#atlas-result-count").innerText();
-    if (!/614 matching records/.test(meta)) throw new Error(`expected 614 records, got "${meta}"`);
+    if (!/615 matching records/.test(meta)) throw new Error(`expected 615 records, got "${meta}"`);
     const cards = await page.locator(".atlas-card").count();
     if (cards < 100) throw new Error(`expected the grid to render many cards, got ${cards}`);
     const portrait = await page.locator('.atlas-portrait img').first().getAttribute("src");
@@ -798,7 +798,7 @@ async function main() {
     const detail = await page.locator(".atlas-detail").innerText();
     if (!/\+1 Strength, −1 Dexterity/.test(detail)) throw new Error("official takeaway missing from stance note");
     if (!/Officially documented/.test(detail)) throw new Error("provenance chip missing");
-    return `614 records (71 legends incl. Morgwyn, patch timeline through 11.01), portrait grid, Mordex stance calculator on official takeaways`;
+    return `615 records (71 legends incl. Morgwyn, patch timeline through 11.02), portrait grid, Mordex stance calculator on official takeaways`;
   });
 
   await check("M-A gameplan focus: pin a legend doctrine gameplan, accept and review it (v12.2.0)", async () => {

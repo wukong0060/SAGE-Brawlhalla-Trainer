@@ -1,6 +1,27 @@
 # PROJECT_STATE — SAGE FORGE
 
-**Updated:** 2026-11-27 · **Version:** 16.0.0 "Visual Remaster" · **Branch:** `main`
+**Updated:** 2026-12-24 · **Version:** 17.0.0 · **Branch:** `main`
+
+## M-E re-check — Patch 11.02 recorded (2026-12-24)
+
+The M-E trigger fired on **Patch 11.02** (official notes published 2026-12-08, https://www.brawlhalla.com/news/patch-1102-my-hero-academia/): the first balance-adjusting release after 11.00, so it replaces 11.00 as the reference balance baseline. Official facts recorded (qualitative only — no numeric frame/damage/force values enter code): crossover event + U.S.J. Facility event map; balance adjustments for Axe, Battle Boots, Blasters, Bow, Cannon, Gauntlets, Hammer, Katars, Rocket Lance, Scythe, Spear and Unarmed (no Sword, Orb, Chakram or Greatsword lines); Weapon Spawn update graduated into all queues with a Training Mode/replay spawn viewer; In-Game Tournaments Open Beta (peak-Elo seeding, loser strikes maps first); no map-pool rotation listed.
+
+- `src/patch-compatibility.js` — `PATCH_BASELINE` now `patch-11-02` / "Patch 11.02" / 2026-12-08 / balanceBaseline "11.02" / checkedAt 2026-12-24; M-E re-armed for 11.03+.
+- `src/atlas-reference-data.js` — `patch-11-02` in the patch timeline (Atlas 614 → **615** records); map-pool comment re-checked (no rotation listed in 11.02).
+- `src/game-codex.js` — `patch-11-02` Codex record (Officially documented, High, since 11.02); 11.01/11.00 marked prior; `CODEX_REVIEWED_ON` 2026-12-24.
+- `src/companion/knowledge.js` — BH-016/BH-026/FP-005/FP-006 refreshed (615 records; 11.02 facts; snapshot 2026-12-24).
+- `src/competitive-prep.js` + `src/ui/pages/CompetitivePrepPage.jsx` — rulesets v1.2.0, checkedDate 2026-12-24, `inGameTournaments.openBeta` (11.02 Open Beta) rendered on the page; pinned 11.01 fields unchanged.
+- `src/research-hub.js` + `backend/research_engine.py` — `T1-patch-1102-record` (tier 1, official URL, checked 2026-12-24); 11.00 record marked superseded as the baseline (seed count 7 → 8).
+- `src/frame-academy.js` (patch context 11.02, glossary checked 2026-12-24), `src/chosen-course-content.js` (patch-baseline source label), `src/tournament-director.js` (`openBeta` on the official preset), `src/forge-core.js` (615 records / through 11.02), `src/app.js` (release-lane baseline line), `scripts/e2e.mjs` (atlas pin 615).
+- Tests updated/added: `tests/{dodge-support,game-codex,legend-atlas,frame-academy,r4-engines,tournament-director,research-hub}.test.js`.
+- Docs: `KNOWN_LIMITATIONS.md` ("Missing inputs" rewritten for 11.02; seed count 8), `AGENTS.md` (top priority), this file.
+
+**Validation (this session, Windows 10 host; toolchain installed this session: Node 26.15.1 / npm 11.21.3, Python 3.14.11):**
+- `npm test` → **1173 tests: 1172 pass / 0 fail / 1 skipped** (skip = real-replay fixture test awaiting `FORGE_REPLAY_SAMPLE`; the desktop-config case runs and passes on this Windows host).
+- `python -m pytest backend/tests -q` → **75 passed / 1 skipped**.
+- `npm run build` → green; `node scripts/perf_budget.mjs` → all eight budgets `[ok]` (app-engine 454.3 / 459.0 KiB, dist-total 6714.0 / 6738.3 KiB).
+- `npm run e2e` → **75/75 journeys, zero uncaught page errors**; the real-replay leg is skipped honestly (no `FORGE_E2E_REPLAY` fixture supplied). Playwright was installed with `--no-save --no-package-lock` for the run — it is still not declared in `package.json`.
+- Fixes required to reach green, all uncommitted on the working tree: Windows test-harness repairs (`tests/vite-bundle-validation.test.js` + `tests/perf-budget.test.js` pathname/bare-`npm` spawn bugs, CRLF normalisation in `tests/coach-view.test.js` + `tests/replay-studio-ui.test.js`); `build.mjs` now LF-normalises copied text so the byte budgets measure content, not Windows checkout line endings (pinned in `tests/perf-budget.test.js`); v17.0.0 bump completed via `scripts/bump_17_0_0.py` (`package.json` was already 17.0.0; tauri.conf.json, Cargo.toml, index.html pins + roadmap, `APP_VERSION`, release banner, test pins); `codexPatchTimeline` now tie-breaks same-review-date records by patch number (`src/game-codex.js`); Python research FTS score is rank-ordered so the best match outranks a tier tie (`backend/research_engine.py`); empty-match probes no longer collide with the 11.02 seed text in `tests/research-hub.test.js` and `backend/tests/test_research_engine.py`; `python-multipart` declared in `backend/requirements.txt` (FastAPI Form endpoints).
 
 ## v16.0.0 — what just shipped (2026-11-27)
 
@@ -69,7 +90,7 @@ The artwork-exact shell and the nine-destination registry, the single-conversati
 
 ## Implementation roadmap (smallest safe next milestones)
 
-1. **M-E cadence:** re-run this validation after the NEXT balance patch (11.02 or later) — the engine scopes quoting 11.00 notes stay truthful until balance actually changes.
+1. **M-E cadence:** re-run this validation after the NEXT balance patch (11.03 or later) — done for 11.02 on 2026-12-24 (see the top section); the engine scopes quoting 11.00 notes (Weapon Throw zones, Edgeguard doctrine, Weapons Catalog) now sit behind the balance baseline and stay visible as 11.00-scoped until re-validated.
 2. **M-D · R6 desktop integrations:** OBS capture handoff, PresentMon telemetry, installer bundling of the Python sidecar, the Windows build/installer — on the owner's Windows host with the Rust toolchain.
 3. **Specified-only backlog** (tracked in `AUDIT/PROMPT_COMPLIANCE_REVIEW.md` §2/§3c): Research Foundry ML stack, AI vision over real frames (R6), Replay-to-Movie Bridge (OBS-dependent), ForgeScript extension SDK, named-pro sourced profiles, SAGE Engine seven-layer split — each lands only with its own engine + tests + honest capability status.
 4. **M-B / M-C:** stay **gated** until the owner explicitly creates the SAGE Workout product — nothing was started for them.
@@ -81,4 +102,4 @@ Standing rule: every milestone lands through its own tests, budget gate and `scr
 - No Windows/Tauri desktop build or installer was produced here (no Rust toolchain in this environment); the launcher's Windows run stays the owner-run gate.
 - No SAGE Workout product, no SAGE Engine package split, no Arise connector (none assumed) — `SPECIFIED_ONLY`/`NOT_VERIFIED` by design; M-B/M-C remain gated on the owner.
 - R6 desktop integrations (OBS/PresentMon), the ML research stack, deep codec decode in the File Hub, and the ForgeScript extension SDK remain specified-only per the standing roadmap.
-- Exact numeric balance values behind the 11.00 notes still await in-game validation; Atlas rows stay provenance-tagged until then.
+- Exact numeric balance values behind the 11.00 and 11.02 notes still await in-game validation; Atlas rows stay provenance-tagged until then.

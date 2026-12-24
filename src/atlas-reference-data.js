@@ -31,7 +31,9 @@ const rec = (id, kind, title, summary, facts, opts = {}) => ({
    the patch scope and a removal note rather than being silently dropped.
    Map POOLS re-checked 2026-11-25 against the official Patch 11.01 notes:
    the Tournament 1v1/2v2 and Standard pools rotated; the community-documented
-   ranked/Strikeout set below is not listed as changed (see patch-11-01). */
+   ranked/Strikeout set below is not listed as changed (see patch-11-01).
+   Re-checked again 2026-12-24 against the official Patch 11.02 notes: no
+   pool rotation is listed there (see patch-11-02), so the ranked set stands. */
 export const RANKED_1V1_MAPS = [
   "Small Brawlhaven", "Twilight Grove", "Small Kings Pass", "Small Thundergard Stadium",
   "Small Blackguard Keep", "Small Enigma", "Small Mammoth Fortress", "Small Great Hall",
@@ -372,6 +374,9 @@ export const ATLAS_ESPORT_RECORDS = [
 
 /* -------------------------------------------------------- patch timeline. */
 const PATCHES = [
+  ["11-02", "Patch 11.02", "2026-12-08",
+    "Brawlhalla x My Hero Academia crossover event (three Mythic Crossovers and the U.S.J. Facility event map, which has a ceiling over the main platform) and Brawlhallidays 2026; balances Axe, Battle Boots, Blasters, Bow, Cannon, Gauntlets, Hammer, Katars, Rocket Lance, Scythe, Spear and Unarmed (qualitative directions only here; no Sword, Orb, Chakram or Greatsword lines); graduates the weapon-spawn update into all queues and adds a weapon-spawn viewer to Training Mode and replays; moves In-Game Tournaments to Open Beta (peak-Elo seeding, match loser strikes maps first); no map-pool rotation listed.",
+    "Official Brawlhalla patch notes (brawlhalla.com/news/patch-1102-my-hero-academia)", "https://www.brawlhalla.com/news/patch-1102-my-hero-academia/"],
   ["11-01", "Patch 11.01", "2026-11-18",
     "Adds the 71st legend Morgwyn the Dreadknight; starts the In-Game Tournaments closed beta (phase 1); rotates the official Tournament 1v1/2v2 pools (Small World's End + Demon Island / Jikoku + Shiganshina District out; Shrek's Swamp + Eternity's End in) and removes stages from the Standard pools; no legend/weapon balance changes.",
     "Official Brawlhalla patch notes (brawlhalla.com/news/patch-1101-morgwyn)", "https://www.brawlhalla.com/news/patch-1101-morgwyn"],

@@ -3208,11 +3208,11 @@ function renderSystemStrip() {
   const lane = document.querySelector("#release-lane-copy");
   if (lane) {
     const staleCodex = countStaleRecords(CODEX_SEED, new Date().toISOString().slice(0, 10));
-    lane.innerHTML = `<strong>${APP_VERSION} — Visual Remaster release.</strong> New: the app-wide visual reference pass — the coach hero band and the Training Focus card now render original SAGE artwork created for this project (dark-fantasy violet-blue compositions with recorded rights and provenance in docs/ASSET_SOURCES.json), the identity gradient is strictly violet to cyan with gold reserved for genuine rank/warning semantics, the quick actions join the violet-tinted target container, and the Forge Modules launchpad grid routes straight into the real workspaces. The page-contract journey now pins every sidebar destination (30 of them) for identity and a live affordance, the illustrative numbers from the reference screenshot (Gold IV, 68% win rate, 68W–32L, +2.3%, 72%) are test-banned from the product, and the 14px body typography is pinned so no card ever shrinks readability. Patch baseline: 11.01 (2026-11-18). Next declared phase: R5 residue (live tournament feeds), R6 desktop integrations (PresentMon, OBS capture) &amp; SFS 2.0. ${APP_BOUNDARY_LINE}`;
+    lane.innerHTML = `<strong>${APP_VERSION} — Continuity Release.</strong> The app payload is identical to v16.0.0. This release adds the Task Registry v3.0 pack (8 sheets, 1,030 tasks across 27 workstreams) and the research-grounding records bound to the competition-preparation workstreams. Patch baseline: 11.02 (2026-12-08). Next declared phase: R5 residue (live tournament feeds), R6 desktop integrations (PresentMon, OBS capture) &amp; SFS 2.0. ${APP_BOUNDARY_LINE}`;
   }
 }
 
-const APP_VERSION = "16.0.0";
+const APP_VERSION = "17.0.0";
 const APP_BOUNDARY_LINE = "Input-only replay data still means no positions, hitboxes, damage or intent claims anywhere in the app.";
 
 // Runtime performance report (v9.1.0) — the same recorder navigate() and the

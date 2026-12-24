@@ -25,7 +25,7 @@ test("the glossary ships the documented gaming terms with sources and dates", ()
     assert.ok(entry.related.length >= 1);
   }
   assert.match(glossary.note, /no per-move frame data/);
-  assert.match(FRAME_ACADEMY_PATCH_CONTEXT, /Patch 11\.01/);
+  assert.match(FRAME_ACADEMY_PATCH_CONTEXT, /Patch 11\.02/);
 });
 
 test("glossary validation rejects invented per-move frame numbers", () => {

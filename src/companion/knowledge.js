@@ -20,8 +20,8 @@
 import { ATLAS_LEGENDS, ATLAS_LEGEND_COUNT } from "../atlas-legends-data.js";
 
 export const COMPANION_KNOWLEDGE_SCHEMA = "forge.companion-knowledge.v1";
-export const COMPANION_KNOWLEDGE_VERSION = "Hattori library snapshot 2026-11-24 · legend gameplans + matchup theory + Morgwyn sync (v12.2.0)";
-export const COMPANION_KNOWLEDGE_CHECKED_ON = "2026-11-24";
+export const COMPANION_KNOWLEDGE_VERSION = "Hattori library snapshot 2026-12-24 · legend gameplans + matchup theory + Morgwyn sync + patch 11.02 sync";
+export const COMPANION_KNOWLEDGE_CHECKED_ON = "2026-12-24";
 
 export const KNOWLEDGE_TIERS = Object.freeze({
   "official-notes": { label: "OFFICIAL NOTES", weight: 1.0 },
@@ -194,9 +194,9 @@ entry("BH-015", "brawlhalla-systems", "Strings are tested, not assumed",
   ["Verify in Training Mode before trusting any string in ranked.", "A balance patch invalidates patch-scoped rows until re-validated.", "Record which of your go-to strings actually held this patch."],
   "community-referenced", "Forge combo-catalog honesty class (awaitingValidation)", ["FP-009"], ["combos", "verification"]);
 entry("BH-016", "brawlhalla-systems", "The ranked map pool rotates",
-  "The community-documented Ranked 1v1 set runs 31 stages with rotation; two stages (Inverted Dracula's Castle, Halo) were removed by patches and are tracked as removedStages in Competitive Prep. Patch 11.01 (2026-11-18, official notes) rotated the Tournament and Standard pools and changed no legend/weapon balance; the ranked set above is not listed as changed — pools re-checked 2026-11-25. The official catalogue is final.",
+  "The community-documented Ranked 1v1 set runs 31 stages with rotation; two stages (Inverted Dracula's Castle, Halo) were removed by patches and are tracked as removedStages in Competitive Prep. Patch 11.01 (2026-11-18, official notes) rotated the Tournament and Standard pools and changed no legend/weapon balance; the ranked set above is not listed as changed — pools re-checked 2026-11-25. Patch 11.02 (2026-12-08, official notes re-checked 2026-12-24) lists no pool rotation, so the ranked set stands. The official catalogue is final.",
   ["Re-check striking preferences each season — the pool moves.", "Platform-heavy vs flat stages need different neutral plans.", "The Striking Simulator runs your local stage notes, never invented win rates."],
-  "community-referenced", "community-documented ranked map set (in-repo Competitive Prep tracking; 11.01 rotation from the official notes)", ["FP-006", "RC-004"], ["maps", "rotation"]);
+  "community-referenced", "community-documented ranked map set (in-repo Competitive Prep tracking; 11.01 rotation and 11.02 re-check from the official notes)", ["FP-006", "RC-004"], ["maps", "rotation"]);
 entry("BH-017", "brawlhalla-systems", "Stances shift the stat spread",
   "Each legend spreads points across Strength, Dexterity, Defense and Speed, and stance cards redistribute that spread. The Legend Atlas holds the official infobox takeaways and its Stance & Stat Calculator computes what a stance changes from those official takeaways.",
   ["Pick stances to fix a felt weakness, not to chase a number.", "Strength affects damage, not movement — the simulator maps Dexterity/Speed/Defense only.", "Atlas rows are provenance-gated; zero frame-data or damage values are stored anywhere."],
@@ -233,10 +233,10 @@ entry("BH-025", "brawlhalla-systems", "Passive and pressure styles both cost som
   "Pure passivity cedes tempo and map control; constant pressure feeds dodge reads to a ready opponent. The winning style alternates by the opponent's habits, not by mood.",
   ["Against trigger-happy foes, slow down and let them whiff.", "Against passive foes, claim space with throws and pokes.", "Match-intelligence reports describe input-state tendencies — they do not grade style quality."],
   "forge-doctrine", "Forge Match Intelligence doctrine", ["FP-002"], ["tempo", "style"]);
-entry("BH-026", "brawlhalla-systems", "Patch 11.00/11.01 facts on record",
-  "The official notes on record in this repo: Patch 11.00 (2026-10-13) shipped the Ascended Teros event, the 71st legend Morgwyn the Dreadknight shipped with Patch 11.01 on 2026-11-18 (Greatsword & Gauntlets, 5/8/3/6 — now synced into the Legend Atlas from her official infobox), the in-game tournament beta phase 1 was dated 2026-11-18, and multiplayer Training-Mode plans were announced for 2027. Balance specifics beyond the notes await in-game validation and are not invented here.",
-  ["Treat unverified balance claims as noise until you test them.", "The Research Hub's official-notes record carries the source and date.", "Forge's weapon catalog rows are patch-scoped and re-validation is printed on them."],
-  "official-notes", "official Patch 11.00/11.01 notes (in-repo research record + brawlhalla.com/news/patch-1101-morgwyn)", ["BH-015", "FP-010"], ["patch", "morgwyn", "tournament-beta"]);
+entry("BH-026", "brawlhalla-systems", "Patch 11.00/11.01/11.02 facts on record",
+  "The official notes on record in this repo: Patch 11.00 (2026-10-13) shipped the Ascended Teros event; Patch 11.01 (2026-11-18) added the 71st legend Morgwyn the Dreadknight (Greatsword & Gauntlets, 5/8/3/6 — synced into the Legend Atlas from her official infobox) and started the In-Game Tournaments closed beta phase 1; Patch 11.02 (2026-12-08) brings the Brawlhalla x My Hero Academia crossover event and lists balance adjustments for Axe, Battle Boots, Blasters, Bow, Cannon, Gauntlets, Hammer, Katars, Rocket Lance, Scythe, Spear and Unarmed (no Sword, Orb, Chakram or Greatsword lines), graduates the weapon-spawn update into all queues with a Training Mode/replay spawn viewer, and moves In-Game Tournaments to Open Beta. Multiplayer Training-Mode plans remain announced for 2027. Balance specifics beyond the notes await in-game validation and are not invented here.",
+  ["Treat unverified balance claims as noise until you test them in Training Mode.", "The Research Hub's official-notes records carry the source and date for each patch.", "Re-validate patch-scoped weapon and combo rows after 11.02 before trusting them."],
+  "official-notes", "official Patch 11.00/11.01/11.02 notes (in-repo research records + brawlhalla.com/news/patch-1101-morgwyn and patch-1102-my-hero-academia)", ["BH-015", "FP-010"], ["patch", "morgwyn", "tournament-beta", "crossover", "open-beta"]);
 
 /* ---------------------------------------------------------------- ranked & competition */
 entry("RC-001", "ranked-and-competition", "Ranked seasons reset the climb",
@@ -536,12 +536,12 @@ entry("FP-004", "forge-platform", "The curriculum: 12 domains, 46 subskills",
   ["Foundation rows still unauthored stay SPECIFIED_ONLY — nothing is faked.", "Bands are honest and single-sample capped.", "Progression links are enforced: no skipping the gate."],
   "forge-doctrine", "Forge curriculum pack v1.1.0", ["TS-015", "FP-001"], ["curriculum"]);
 entry("FP-005", "forge-platform", "Legend Atlas & the Stance Calculator",
-  "614 provenance-gated records grounded in the official wiki snapshot 2026-11-13, re-checked 2026-11-24 to sync the 71st legend (Morgwyn, Patch 11.01) and 2026-11-25 to record the official 11.01 patch facts (tournament beta, pool rotations, no balance changes): legends, weapons, and the Stance & Stat Calculator computed from official infobox takeaways. Zero frame-data, damage or force values are stored anywhere — test-enforced.",
+  "615 provenance-gated records grounded in the official wiki snapshot 2026-11-13, re-checked 2026-11-24 to sync the 71st legend (Morgwyn, Patch 11.01), 2026-11-25 to record the official 11.01 patch facts (tournament beta, pool rotations, no balance changes) and 2026-12-24 to record Patch 11.02 (balance adjustments across twelve weapon/unarmed entries, weapon-spawn viewer, In-Game Tournaments Open Beta): legends, weapons, and the Stance & Stat Calculator computed from official infobox takeaways. Zero frame-data, damage or force values are stored anywhere — test-enforced.",
   ["Use the calculator before picking a stance (BH-017).", "Combo rows are community-referenced, low confidence, awaitingValidation — with the verification procedure on every row.", "Local vector art mode runs the Atlas with zero third-party artwork."],
   "official-notes", "Legend Atlas dataset (official wiki snapshot 2026-11-13)", ["BH-017", "BH-015"], ["atlas", "stances"]);
 entry("FP-006", "forge-platform", "Striking board & Competitive Prep",
-  "The Stage Striking Simulator runs the community-documented 31-stage pool with your own per-stage notes, deterministic 1–2–1 / Bo5 patterns and a labelled sample profile. Competitive Prep holds rulesets, striking and set-prep planners, tracks the two patch-removed stages, and records the official 11.01 in-game tournament pools + beta details (patch-tagged, checked 2026-11-25).",
-  ["Feed it notes; it prints its method with every rating.", "The sample profile is permanently labelled SAMPLE.", "Removed stages are tracked as removedStages (BH-016); the 11.01 official pool rotation sits in the registry's inGameTournaments entry."],
+  "The Stage Striking Simulator runs the community-documented 31-stage pool with your own per-stage notes, deterministic 1–2–1 / Bo5 patterns and a labelled sample profile. Competitive Prep holds rulesets, striking and set-prep planners, tracks the two patch-removed stages, records the official 11.01 in-game tournament pools + closed-beta details (patch-tagged, checked 2026-11-25), and the 11.02 Open Beta facts in inGameTournaments.openBeta (peak-Elo seeding, loser strikes maps first; patch-tagged, checked 2026-12-24).",
+  ["Feed it notes; it prints its method with every rating.", "The sample profile is permanently labelled SAMPLE.", "Removed stages are tracked as removedStages (BH-016); the 11.01 official pool rotation sits in the registry's inGameTournaments entry and the 11.02 Open Beta facts in its openBeta field."],
   "forge-doctrine", "Forge Stage Striking Simulator documentation", ["RC-004", "RC-010"], ["striking", "prep"]);
 entry("FP-007", "forge-platform", "2v2 Synergy Tracker",
   "Aggregates self-reported doubles sessions into conversion rate, friendly-fire rate, stock share and a Sync Rating band — with the method printed on every view. Replays carry no team-damage events, so honesty is the input format.",

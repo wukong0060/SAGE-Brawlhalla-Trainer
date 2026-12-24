@@ -17,8 +17,8 @@
 //    never presented as verified Brawlhalla data.
 
 export const GLOSSARY_SCHEMA = "forge.glossary.v1";
-export const FRAME_ACADEMY_PATCH_CONTEXT = "Patch 11.01 (published 2026-11-18) — concepts are patch-general unless a row states otherwise";
-export const GLOSSARY_CHECKED_DATE = "2026-11-24";
+export const FRAME_ACADEMY_PATCH_CONTEXT = "Patch 11.02 (published 2026-12-08) — concepts are patch-general unless a row states otherwise";
+export const GLOSSARY_CHECKED_DATE = "2026-12-24";
 
 /**
  * ForgeGlossary — each term: simple explanation, advanced explanation,

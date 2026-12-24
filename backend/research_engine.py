@@ -91,7 +91,7 @@ class ResearchRecord(BaseModel):
 
 
 # Seed records: sourced from RESEARCH_SOURCES.md and the repo's official
-# Patch 11.00 record. Nothing invented.
+# Patch 11.00/11.02 records. Nothing invented.
 SEED_RECORDS: List[Dict] = [
     {
         "id": "T3-dash-jump-window", "tier": 3, "title": "Dash-jump input window",
@@ -112,8 +112,17 @@ SEED_RECORDS: List[Dict] = [
         "checkedDate": "2026-11-07", "patchScope": "11.00", "tags": ["weapon-throw", "wiki"],
     },
     {
+        "id": "T1-patch-1102-record", "tier": 1, "title": "Patch 11.02 official balance record",
+        "claim": "Official patch notes for Patch 11.02 (2026-12-08) record qualitative balance adjustments for twelve weapon/unarmed entries, the weapon-spawn update graduating into all queues with a Training Mode and replay spawn viewer, and In-Game Tournaments moving to Open Beta.",
+        "detail": "Official notes list Axe, Battle Boots, Blasters, Bow, Cannon, Gauntlets, Hammer, Katars, Rocket Lance, Scythe, Spear and Unarmed changes (no Sword, Orb, Chakram or Greatsword lines). Numeric values stay in the official notes and await in-game Training Mode validation; no map-pool rotation is listed.",
+        "sourceTitle": "Official Brawlhalla patch notes — Patch 11.02",
+        "sourceUrl": "https://www.brawlhalla.com/news/patch-1102-my-hero-academia/",
+        "checkedDate": "2026-12-24", "patchScope": "11.02",
+        "tags": ["patch", "official", "balance", "weapon-spawn", "tournaments"],
+    },
+    {
         "id": "T1-patch-1100-record", "tier": 1, "title": "Patch 11.00 official balance record",
-        "claim": "Official patch notes for Patch 11.00 (2026-10-13) are recorded as the current balance reference; balance specifics await in-game validation.",
+        "claim": "Official patch notes for Patch 11.00 (2026-10-13) are recorded as the prior balance reference, superseded as the balance baseline by Patch 11.02; balance specifics await in-game validation.",
         "sourceTitle": "Official Brawlhalla patch feed", "sourceUrl": "https://www.brawlhalla.com/news/",
         "checkedDate": "2026-11-07", "patchScope": "11.00", "tags": ["patch", "official", "balance"],
     },
@@ -180,6 +189,7 @@ class ResearchIndex:
     def search(self, query: str, tier: Optional[int] = None, limit: int = 20) -> List[Dict]:
         terms = content_terms(query)
         rows: List[Dict] = []
+        fts_scores: Optional[Dict[str, int]] = None
         if self._fts and self._conn is not None and terms:
             match_expr = " OR ".join(f'"{term}"' for term in terms)
             try:
@@ -188,15 +198,16 @@ class ResearchIndex:
                     (match_expr, limit * 3),
                 )
                 fts_ids = [row[0] for row in cursor.fetchall()]
+                # FTS rank order is the relevance signal — keep it instead of a
+                # boolean hit, so the best textual match outranks a tier tie.
+                fts_scores = {doc_id: len(fts_ids) - position for position, doc_id in enumerate(fts_ids)}
             except sqlite3.Error:
-                fts_ids = []
-        else:
-            fts_ids = None
+                fts_scores = None
         for record in self.records:
             if tier is not None and record.tier != tier:
                 continue
-            if fts_ids is not None:
-                score = 1 if record.id in fts_ids else 0
+            if fts_scores is not None:
+                score = fts_scores.get(record.id, 0)
                 if terms and score == 0:
                     continue
             else:

@@ -65,7 +65,7 @@ test("Home is the artwork landing: coach workspace active by default", () => {
 
 test("the topbar matches the artwork line-up and stays honest", () => {
   assert.match(html, /Brawlhalla <em[^>]*>•<\/em> Pro Coach/);
-  assert.match(html, /<span class="patch-pill"><span class="tiny-dot"><\/span> v16\.0\.0<\/span>/);
+  assert.match(html, /<span class="patch-pill"><span class="tiny-dot"><\/span> v17\.0\.0<\/span>/);
   assert.match(html, /class="notice-bell"/);
   assert.match(html, /class="topbar-icon-btn" data-view="settings"[^>]*aria-label="Settings &amp; privacy"/);
   // breadcrumb data stays in the DOM but is not visible chrome; the visible

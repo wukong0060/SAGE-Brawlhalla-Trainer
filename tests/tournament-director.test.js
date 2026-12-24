@@ -149,6 +149,9 @@ test("the official in-game tournament preset is documented and clearly separated
   assert.equal(OFFICIAL_IN_GAME_TOURNAMENT_PRESET.format, "double-elimination");
   assert.equal(OFFICIAL_IN_GAME_TOURNAMENT_PRESET.bestOf, 3);
   assert.match(OFFICIAL_IN_GAME_TOURNAMENT_PRESET.source, /Patch 11\.01/);
+  assert.match(OFFICIAL_IN_GAME_TOURNAMENT_PRESET.openBeta, /Patch 11\.02/);
+  assert.match(OFFICIAL_IN_GAME_TOURNAMENT_PRESET.openBeta, /Open Beta/);
+  assert.match(OFFICIAL_IN_GAME_TOURNAMENT_PRESET.openBeta, /peak Elo/);
   assert.match(OFFICIAL_IN_GAME_TOURNAMENT_PRESET.note, /cannot control the in-game tournament service/);
   assert.match(SIMULATED_STRUCTURE_NOTE, /never an official Brawlhalla tournament result/);
 });

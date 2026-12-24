@@ -9,7 +9,7 @@ const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("v2.2.0 retains a real Pro Study workspace with collections, bookmarks and study logs", () => {
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
   for (const id of [
     "study-collection-form", "study-item-form", "study-session-form", "study-collections-list",
     "study-items-list", "study-item-detail", "study-sessions-list", "study-search",

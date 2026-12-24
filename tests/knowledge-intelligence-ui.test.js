@@ -16,7 +16,7 @@ test("v0.9 provides import/export, review queue and practice-linked knowledge UI
   assert.match(app, /getKnowledgeReviewQueue/);
   assert.match(app, /getKnowledgeStudyPlanIds/);
   assert.doesNotMatch(app, /checkedStat/);
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
 });
 
 test("knowledge UI has conflict-aware merge semantics and no automatic network sync", () => {

@@ -21,7 +21,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const view = readFileSync(new URL("../src/coach-view.js", import.meta.url), "utf8");
 const client = readFileSync(new URL("../src/ai-ui.js", import.meta.url), "utf8");
 const companion = readFileSync(new URL("../src/companion/ui.js", import.meta.url), "utf8");
-const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(new URL("../src/coach-view.css", import.meta.url), "utf8");
 
 test("the AI Coach page hosts exactly ONE conversation composer", () => {

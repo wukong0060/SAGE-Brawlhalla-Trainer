@@ -40,6 +40,7 @@ export const OFFICIAL_IN_GAME_TOURNAMENT_PRESET = Object.freeze({
   format: "double-elimination",
   bestOf: 3,
   separation: "regional and Elo-separated brackets",
+  openBeta: "Patch 11.02 (2026-12-08, official notes checked 2026-12-24): In-Game Tournaments moved to Open Beta — the next Tournaments open to all accounts 2 months or older; seeding now uses peak Elo; the loser of a match strikes maps first for the following match; tournament history shows the Valhallan rank icon.",
   note: "Documented preset so Forge templates match the published beta structure. The game service runs the real event; Forge records and reviews it and cannot control the in-game tournament service."
 });
 

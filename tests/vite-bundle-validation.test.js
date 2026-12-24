@@ -4,8 +4,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const validator = new URL("../scripts/validate-vite-bundle.mjs", import.meta.url);
+const validator = fileURLToPath(new URL("../scripts/validate-vite-bundle.mjs", import.meta.url));
 async function fixture(run) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "sage-vite-release-test-"));
   const dist = path.join(root, "dist");
@@ -18,7 +19,7 @@ async function fixture(run) {
   await fs.writeFile(path.join(assets, "page-B.js"), 'export const b="' + "y".repeat(12 * 1024) + '";');
   try { await run({dist,ui,assets}); } finally { await fs.rm(root,{recursive:true,force:true}); }
 }
-function run(dist) { return spawnSync(process.execPath,[validator.pathname,dist],{encoding:"utf8"}); }
+function run(dist) { return spawnSync(process.execPath,[validator,dist],{encoding:"utf8"}); }
 
 test("accepts Vite's tiny entrypoint when generated application chunks resolve",async()=>{
  await fixture(async({dist,ui})=>{

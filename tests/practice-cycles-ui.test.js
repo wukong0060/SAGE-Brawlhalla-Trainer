@@ -29,7 +29,7 @@ test("cycle UI distinguishes self-reported clarity from replay evidence", () => 
 });
 
 test("v1.1 source checks include the practice-cycle module", () => {
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
   assert.match(pkg.scripts.check, /practice-cycles\.js/);
 });
 

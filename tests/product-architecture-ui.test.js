@@ -9,7 +9,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const productDoc = readFileSync(new URL("../docs/PRODUCT_ARCHITECTURE.md", import.meta.url), "utf8");
 
  test("v9.3.0 shell exposes the nine product destinations with honest maturity labels", () => {
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
   assert.match(html, /id="product-map-title"/);
   assert.match(html, /id="system-status-grid"/);
   assert.match(app, /const SYSTEM_STATUS_ROWS/);

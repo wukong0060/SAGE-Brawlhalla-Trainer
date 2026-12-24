@@ -8,7 +8,7 @@ const css = readFileSync(new URL("../src/replay-intelligence.css", import.meta.u
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("v1.7 exposes Replay Intelligence in navigation and the command palette", () => {
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
   assert.match(html, /data-view="intelligence"/);
   assert.match(html, /data-command-view="intelligence"/);
   assert.match(html, /id="view-intelligence"/);

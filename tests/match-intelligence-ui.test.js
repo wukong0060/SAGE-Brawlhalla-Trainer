@@ -11,7 +11,7 @@ test("v2.1 Advanced Match Intelligence exposes an evidence-linked opponent noteb
     "mi-observation-form", "mi-opponent-ledger", "mi-source-report", "mi-evidence-form",
     "mi-evidence-observation", "mi-evidence-report", "mi-review-timeline", "mi-export", "mi-import-open", "mi-import-file"
   ]) assert.ok(html.includes(`id="${id}"`), `missing ${id}`);
-  assert.match(html, /v16\.0\.0/);
+  assert.match(html, /v17\.0\.0/);
   assert.match(app, /createTendencyObservation/);
   assert.match(app, /addTendencyEvidence/);
   assert.match(app, /setTendencyStatus/);
@@ -28,6 +28,6 @@ test("opponent notebook makes manual-evidence and privacy boundaries explicit", 
 });
 
 test("release metadata is aligned to v12.5.0", () => {
-  assert.equal(packageJson.version, "16.0.0");
-  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 16.0.0/);
+  assert.equal(packageJson.version, "17.0.0");
+  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 17.0.0/);
 });

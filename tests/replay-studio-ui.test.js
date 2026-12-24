@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("v6.0.0 Replay Studio upgrade is registered in the shell version", () => {
-  assert.equal(pkg.version, "16.0.0");
-  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 16.0.0/);
+  assert.equal(pkg.version, "17.0.0");
+  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 17.0.0/);
 });
 
 test("Replay data player exposes a recorded input lane stage", () => {

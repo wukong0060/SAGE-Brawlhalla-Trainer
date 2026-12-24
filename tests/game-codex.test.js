@@ -35,18 +35,28 @@ test("weapon-class coverage lists all fourteen classes", () => {
 
 test("patch timeline records the audited patches with their official sources", () => {
   const timeline = codexPatchTimeline(CODEX_SEED);
-  assert.equal(timeline.length, 2);
-  const current = timeline.find((patch) => patch.id === "patch-11-01");
-  const prior = timeline.find((patch) => patch.id === "patch-11-00");
-  assert.ok(current && prior, "both 11.01 and 11.00 are recorded");
-  assert.equal(current.patch.since, "11.01");
+  assert.equal(timeline.length, 3);
+  assert.deepEqual(timeline.map((patch) => patch.id), ["patch-11-02", "patch-11-01", "patch-11-00"]);
+  const current = timeline.find((patch) => patch.id === "patch-11-02");
+  const prior = timeline.find((patch) => patch.id === "patch-11-01");
+  const earliest = timeline.find((patch) => patch.id === "patch-11-00");
+  assert.ok(current && prior && earliest, "11.02, 11.01 and 11.00 are recorded");
+  assert.equal(current.patch.since, "11.02");
   assert.equal(current.verification, "Officially documented");
   assert.equal(current.provenance.sourceKind, "Official patch notes");
-  assert.match(current.facts.join(" "), /Morgwyn/);
-  assert.match(current.facts.join(" "), /no legend\/weapon balance changes/i);
-  assert.equal(prior.patch.since, "11.00");
-  assert.ok(prior.facts.some((fact) => /pending in-game validation/.test(fact)));
+  assert.match(current.provenance.sourceUrl, /patch-1102-my-hero-academia/);
+  assert.match(current.facts.join(" "), /My Hero Academia/);
+  assert.match(current.facts.join(" "), /weapon-spawn viewer/i);
+  assert.match(current.facts.join(" "), /Open Beta/);
+  assert.match(current.summary, /Current official patch entry/);
+  assert.equal(prior.patch.since, "11.01");
+  assert.equal(prior.verification, "Officially documented");
   assert.equal(prior.provenance.sourceKind, "Official patch notes");
+  assert.match(prior.facts.join(" "), /Morgwyn/);
+  assert.match(prior.facts.join(" "), /no legend\/weapon balance changes/i);
+  assert.equal(earliest.patch.since, "11.00");
+  assert.ok(earliest.facts.some((fact) => /pending in-game validation/.test(fact)));
+  assert.equal(earliest.provenance.sourceKind, "Official patch notes");
 });
 
 test("validation rejects records without an https source url", () => {

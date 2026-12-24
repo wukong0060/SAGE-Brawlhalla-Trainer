@@ -95,7 +95,7 @@ def test_deterministic_synthesis_cites_tier_tags_and_names_gaps():
 
 def test_empty_matches_answer_without_inventing():
     index = ResearchIndex()
-    result = synthesize(index, "zzzz-not-a-real-question-at-all")
+    result = synthesize(index, "zzzz qqqq xxxx")
     assert result["citations"] == []
     assert "nothing is invented" in result["answer"]["headline"]
     assert result["drillPreset"] is None

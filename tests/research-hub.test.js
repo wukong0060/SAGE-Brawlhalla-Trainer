@@ -96,7 +96,7 @@ test("synthesis with a stale record flags it instead of trusting it", () => {
 
 test("empty matches produce an honest no-invention answer", () => {
   const index = createResearchIndex();
-  const result = synthesizeResearch(index, "zzzz-not-a-real-question-at-all");
+  const result = synthesizeResearch(index, "zzzz qqqq xxxx");
   assert.equal(result.citations.length, 0);
   assert.match(result.answer.headline, /nothing is invented/);
   assert.equal(result.drillPreset, null);
@@ -131,4 +131,23 @@ test("summary + fail-closed validator", () => {
   assert.equal(summary.seedRecords, SEED_RECORDS.length);
   const validated = validateResearchHub();
   assert.equal(validated.tiers, 5);
+});
+
+test("the Patch 11.02 official record supersedes 11.00 as the current balance baseline", () => {
+  const current = SEED_RECORDS.find((record) => record.id === "T1-patch-1102-record");
+  assert.ok(current, "T1-patch-1102-record is seeded");
+  assert.equal(current.tier, 1);
+  assert.equal(current.patchScope, "11.02");
+  assert.equal(current.checkedDate, "2026-12-24");
+  assert.equal(current.sourceUrl, "https://www.brawlhalla.com/news/patch-1102-my-hero-academia/");
+  assert.match(current.claim, /qualitative balance adjustments/);
+  assert.match(current.claim, /weapon-spawn/);
+  const prior = SEED_RECORDS.find((record) => record.id === "T1-patch-1100-record");
+  assert.match(prior.claim, /superseded as the balance baseline by Patch 11\.02/);
+  const index = createResearchIndex();
+  const hits = searchResearch(index, "11.02 balance", { tier: 1, today: "2026-12-24" });
+  assert.equal(hits[0].record.id, "T1-patch-1102-record");
+  assert.equal(hits[0].stale, false);
+  const expired = searchResearch(index, "11.02 balance", { tier: 1, today: "2027-06-01" });
+  assert.equal(expired[0].stale, true, "tier-1 horizon lapses after 30 days");
 });

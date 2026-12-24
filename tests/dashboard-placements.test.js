@@ -42,9 +42,9 @@ function bandNode(id) {
 }
 
 test("v16.0.0 release metadata aligns across npm and the shell", () => {
-  assert.equal(pkg.version, "16.0.0");
-  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 16.0.0/);
-  assert.match(app, /const APP_VERSION = "16\.0\.0";/);
+  assert.equal(pkg.version, "17.0.0");
+  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 17.0.0/);
+  assert.match(app, /const APP_VERSION = "17\.0\.0";/);
 });
 
 test("the band registry covers every dashboard band exactly once", () => {

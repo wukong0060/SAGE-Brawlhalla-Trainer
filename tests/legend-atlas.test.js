@@ -147,6 +147,31 @@ test("patch timeline records the official 11.01 rotation with its official sourc
   assert.equal(ranked.length, 31, "the community-documented ranked set is unchanged by 11.01");
 });
 
+// v9.3.x — M-E re-check 2026-12-24: Patch 11.02 (2026-12-08) is the newest named
+// patch and the first balance-adjusting release after 11.00. Qualitative facts only.
+test("patch timeline records the official 11.02 release with its official source", () => {
+  const patch = getAtlasRecord("patch-11-02");
+  assert.ok(patch, "patch-11-02 exists in the Atlas patch timeline");
+  assert.equal(patch.patchScope.since, "11.02");
+  assert.equal(patch.verification, "officially-documented");
+  assert.equal(patch.confidence, "high");
+  assert.equal(patch.sourceUrl, "https://www.brawlhalla.com/news/patch-1102-my-hero-academia/");
+  const facts = patch.facts.join(" ") + " " + patch.summary;
+  assert.match(facts, /My Hero Academia/);
+  assert.match(facts, /U\.S\.J\. Facility/);
+  assert.match(facts, /Spear and Unarmed/);
+  assert.match(facts, /no Sword, Orb, Chakram or Greatsword/);
+  assert.match(facts, /weapon-spawn viewer/);
+  assert.match(facts, /Open Beta/);
+  assert.match(facts, /no map-pool rotation listed/i);
+  assert.match(facts, /2026-12-08/);
+  const recorded = getAllAtlasRecords();
+  assert.equal(recorded.filter((row) => row.kind === "patch-timeline").length >= 13, true);
+  assert.equal(new Set(recorded.map((row) => row.id)).size, recorded.length, "record ids stay unique with 11.02 added");
+  const ranked = queryAtlas({ kind: "map" }).filter((map) => map.id.startsWith("map-ranked-1v1"));
+  assert.equal(ranked.length, 31, "the community-documented ranked set is unchanged by 11.02 (no rotation listed)");
+});
+
 test("the ranked map set family covers the community-documented 1v1 pool with removal notes", () => {
   const maps = queryAtlas({ kind: "map" });
   assert.ok(maps.length >= 55);

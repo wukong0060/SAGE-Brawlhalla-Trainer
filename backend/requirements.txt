@@ -4,5 +4,6 @@ fastapi>=0.110
 uvicorn>=0.27
 pydantic>=2.6
 httpx>=0.27        # test client + health probes
+python-multipart>=0.0.9  # FastAPI Form/UploadFile endpoints (/api/replays/decode)
 zai-sdk>=0.0.1     # official GLM-5.3-Flash SDK (optional at runtime: fail-closed without it)
 pytest>=8.0        # test suite only

@@ -15,11 +15,11 @@ const css = () => readFileSync(new URL("../src/valhallan.css", import.meta.url),
 const pkg = () => JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("v16.0.0 is the shipped version across the manifest and shell", () => {
-  assert.equal(pkg().version, "16.0.0");
+  assert.equal(pkg().version, "17.0.0");
   const html = shell();
-  assert.match(html, /v16\.0\.0/);
-  assert.match(html, /16\.0\.0/);
-  assert.match(app(), /const APP_VERSION = "16\.0\.0"/);
+  assert.match(html, /v17\.0\.0/);
+  assert.match(html, /17\.0\.0/);
+  assert.match(app(), /const APP_VERSION = "17\.0\.0"/);
 });
 
 test("the Legend Atlas workspace exists in the shell inside Knowledge Codex", () => {
@@ -125,10 +125,11 @@ test("the dashboard carries the Atlas card and the release lane names the curren
   assert.match(html, /14\.0 · SHIPPED/);
   assert.match(html, /Six Pillars &amp; The Chosen Path/);
   assert.match(html, /15\.0 · SHIPPED/);
-  assert.match(html, /16\.0 · CURRENT/);
+  assert.match(html, /16\.0 · SHIPPED/);
+  assert.match(html, /17\.0 · CURRENT/);
   assert.match(html, /Dodge Intelligence &amp; Live Training/);
-  assert.match(app(), /Visual Remaster release/);
-  assert.match(app(), /app-wide visual reference pass/);
+  assert.match(app(), /Continuity Release/);
+  assert.match(app(), /app payload is identical to v16\.0\.0/);
   assert.match(shell(), /Tournament Simulation Centre/);
   assert.match(shell(), /FORGE Practice League/);
   assert.match(shell(), /Ghost Studio/);

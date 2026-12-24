@@ -8,7 +8,7 @@ const css = readFileSync(new URL("../src/competitive.css", import.meta.url), "ut
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("v1.5 Competitive Data workspace is exposed through nav and command palette", () => {
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
   assert.match(html, /data-view="competitive"/);
   assert.match(html, /data-command-view="competitive"/);
   assert.match(html, /id="view-competitive"/);

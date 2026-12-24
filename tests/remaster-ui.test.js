@@ -8,7 +8,7 @@ const css = readFileSync(new URL("../src/remaster.css", import.meta.url), "utf8"
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("v1.3 remaster adds the responsive workspace shell and command palette", () => {
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
   assert.match(html, /id="mobile-menu-toggle"/);
   assert.match(html, /id="sidebar-backdrop"/);
   assert.match(html, /id="command-palette"/);

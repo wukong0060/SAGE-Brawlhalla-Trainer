@@ -27,7 +27,7 @@ export const COURSE_SOURCES = Object.freeze([
   { id: "spec", label: "Chosen Bot Mastery Course Specification v2.0 (customer-provided, 2026-11-25)", kind: "customer_spec" },
   { id: "transcript", label: "Customer coaching transcript (Hard → Extreme → Chosen clean-win challenge) — internal metadata only, not quoted in the UI", kind: "customer_source" },
   { id: "training-environment", label: "src/brawlhalla-training-environment.js — documented native bot labels and training modes", kind: "repo_module" },
-  { id: "patch-baseline", label: "Brawlhalla patch baseline, checked 2026-11-25 — Patch 11.01 (2026-11-18) newest named patch; 11.00 latest balance-adjustment baseline", kind: "official_notes_check" }
+  { id: "patch-baseline", label: "Brawlhalla patch baseline, checked 2026-12-24 — Patch 11.02 (2026-12-08) newest named patch and latest balance-adjustment baseline", kind: "official_notes_check" }
 ]);
 
 /** The five acts (spec §2). */

@@ -7,9 +7,9 @@ const tauri = JSON.parse(readFileSync(new URL("../src-tauri/tauri.conf.json", im
 const cargo = readFileSync(new URL("../src-tauri/Cargo.toml", import.meta.url), "utf8");
 
 test("v12.5.0 desktop metadata aligns across npm, Tauri and Cargo", () => {
-  assert.equal(pkg.version, "16.0.0");
-  assert.equal(tauri.version, "16.0.0");
-  assert.match(cargo, /version = "16.0.0"/);
+  assert.equal(pkg.version, "17.0.0");
+  assert.equal(tauri.version, "17.0.0");
+  assert.match(cargo, /version = "17.0.0"/);
   assert.equal(pkg.scripts["desktop:build"], "tauri build");
   assert.ok(pkg.devDependencies["@tauri-apps/cli"]);
 });

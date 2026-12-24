@@ -88,7 +88,7 @@ test("replay report exports cover Markdown, CSV and HTML", () => {
 
 test("the coach deck stylesheet is linked and the release branding is 12.5.0", () => {
   assert.match(html, /href="\/src\/coachdeck\.css"/);
-  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 16.0.0/);
-  assert.match(html, /v16\.0\.0/);
-  assert.match(app, /const APP_VERSION = "16.0.0";/);
+  assert.match(html, /SAGE FORGE — Brawlhalla Player Development Platform · 17.0.0/);
+  assert.match(html, /v17\.0\.0/);
+  assert.match(app, /const APP_VERSION = "17.0.0";/);
 });

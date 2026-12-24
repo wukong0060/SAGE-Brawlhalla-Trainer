@@ -78,11 +78,11 @@ test("the workspace example degrades fail-closed without its grants", () => {
   const granted = runScript(example.code, {
     fengari,
     capabilities: ["workspace.read", "ui.message"],
-    workspace: { appVersion: "16.0.0", trainingFocus: "hold centre before engaging", generatedAt: "2026-11-25T00:00:00Z" }
+    workspace: { appVersion: "17.0.0", trainingFocus: "hold centre before engaging", generatedAt: "2026-11-25T00:00:00Z" }
   });
   assert.equal(granted.ok, true);
   const joined = (granted.messages ?? []).join(" ") + (granted.logs ?? []).join(" ");
-  assert.match(joined, /16\.0\.0/);
+  assert.match(joined, /17\.0\.0/);
   assert.match(joined, /hold centre before engaging/);
 });
 

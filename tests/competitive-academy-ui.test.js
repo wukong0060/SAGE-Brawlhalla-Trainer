@@ -8,7 +8,7 @@ const css = readFileSync(new URL("../src/competitive-academy.css", import.meta.u
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("v1.6 Competitive Academy is available in navigation and command palette", () => {
-  assert.equal(pkg.version, "16.0.0");
+  assert.equal(pkg.version, "17.0.0");
   assert.match(html, /data-view="academy"/);
   assert.match(html, /data-command-view="academy"/);
   assert.match(html, /id="view-academy"/);
