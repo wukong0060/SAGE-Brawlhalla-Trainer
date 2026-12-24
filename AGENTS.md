@@ -47,8 +47,8 @@ Brawlhalla public-API requests the player starts themselves.
 
 - `npm run check` — typecheck (core + web) + Vitest (263 tests in 21 files) +
   production build. Must stay green.
-- `python3 services/sidecar-python/sidecar.py` — the stub prints its JSON
-  capability manifest (stdlib only, never started by the app).
+- `python3 services/sidecar-python/sidecar.py --manifest` — the stub prints its
+  JSON capability manifest (stdlib only, never started by the app).
 - CI (`.github/workflows/ci.yml`) runs the same check on Node 20 plus
   `cargo check` for `apps/desktop/src-tauri`.
 - Roster or artwork changes: `node scripts/verify-roster.mjs` (needs network).

@@ -52,11 +52,12 @@ shows a "sync again after more sets" note instead of a line.
 ## Built, but not verified in the authoring environment
 
 - **Desktop shell (`apps/desktop`).** Tauri 2 sources, capability file and CSP
-  are written. `cargo check` runs in CI (`.github/workflows/ci.yml`, job
-  `desktop`); the window, installer and runtime behaviour (localStorage
-  persistence under `forge.sage.desktop`, CSP behaviour, `tauri dev`/`tauri
-  build`) have not been exercised yet — see `apps/desktop/README.md` for the
-  first-run checklist.
+  are written, and `cargo check` passes in CI (`.github/workflows/ci.yml`, job
+  `desktop`; first green run 2026-12-24, run 51596359394). Building an installer
+  and running the window have not been exercised yet — localStorage persistence
+  under `forge.sage.desktop`, CSP behaviour and `tauri dev`/`tauri build` wait
+  for a machine with Rust; see `apps/desktop/README.md` for the first-run
+  checklist.
 - **Parts of the Replay viewer outside what the sample check reached.** Verified
   in the preview browser on the bundled sample clip: loading it through the same
   support-check → object-URL path as a picked file, decoding, play/pause, +1
@@ -85,8 +86,8 @@ Ordered roughly by value for a player.
 
 1. **Verify the desktop shell at runtime** on a machine with Rust (build,
    bundle, window, `localStorage` persistence under `forge.sage.desktop`, CSP
-   behaviour). `cargo check` is covered by CI (`.github/workflows/ci.yml`, job
-   `desktop`); `npx @tauri-apps/cli dev` in `apps/desktop/` is the remaining
+   behaviour). `cargo check` already passes in CI (`.github/workflows/ci.yml`,
+   job `desktop`); `npx @tauri-apps/cli dev` in `apps/desktop/` is the remaining
    manual step. Record the outcome in `apps/desktop/README.md`.
 2. **Finish the browser check of the Replay viewer** with the bundled sample
    clip (already in `apps/web/public/samples/`): A–B loop wrap during playback,

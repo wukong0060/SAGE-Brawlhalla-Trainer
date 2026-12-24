@@ -20,7 +20,8 @@ Build output: `apps/web/dist` (static site; open `index.html` or serve the
 folder). `wrangler.jsonc` serves that same folder as a static-asset Worker
 (`npx wrangler dev` locally, `npx wrangler deploy` from your own Cloudflare
 account). Desktop shell: see [`apps/desktop/README.md`](apps/desktop/README.md)
-(Tauri 2 sources; `cargo check` runs in CI — see the checks below).
+(Tauri 2 sources; `cargo check` passes in CI — see the checks below; the desktop
+window itself has not been launched yet).
 
 ## What is in the box
 
@@ -45,8 +46,8 @@ account). Desktop shell: see [`apps/desktop/README.md`](apps/desktop/README.md)
 | `npm run check` | TypeScript checks for core and web, 263 Vitest tests in 21 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
-| `python3 services/sidecar-python/sidecar.py` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
-| GitHub Actions `CI` | `.github/workflows/ci.yml`: the web check on Node 20 (job `web`) and `cargo check` for the Tauri shell on Ubuntu (job `desktop`). |
+| `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
+| GitHub Actions `CI` | `.github/workflows/ci.yml`: the web check on Node 20 (job `web`) and `cargo check` for the Tauri shell on Ubuntu (job `desktop`). First run, 2026-12-24: both jobs passed ([run 51596359394](https://github.com/wukong0060/SAGE-Brawlhalla-Trainer/actions/runs/51596359394)). |
 
 Design: dark by default, with four selectable themes in **Settings → Appearance**
 (and in backups):

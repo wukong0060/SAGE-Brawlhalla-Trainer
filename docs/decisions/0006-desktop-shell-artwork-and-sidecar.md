@@ -1,6 +1,6 @@
 # 0006 — Tauri 2 shell, bundled game art, Python sidecar as a not-started stub
 
-- **Status:** Accepted (desktop shell written; `cargo check` runs in CI, window not launched yet; sidecar not started)
+- **Status:** Accepted (desktop shell sources compile — `cargo check` passes in CI; window not launched yet; sidecar not started)
 - **Date:** 2026-12-24
 - **Code:** `apps/desktop/`, `apps/web/public/{legends,ranks,weapons}`, `packages/content/data/{legends,weapons}.json`, `services/sidecar-python/`
 

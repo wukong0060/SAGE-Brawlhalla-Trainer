@@ -1,11 +1,12 @@
 # SAGE FORGE desktop shell (Tauri 2)
 
-> **Status: `cargo check` runs in CI; the window has not been launched yet.**
-> The Rust/Tauri sources are checked by a real compiler on a GitHub-hosted
-> Ubuntu runner (`.github/workflows/ci.yml`, job `desktop`). Building an
-> installer and running the window still need a machine with Rust and the
-> platform prerequisites; use the checklist at the bottom on first run. The web
-> UI it wraps is built and tested separately (`apps/web`).
+> **Status: `cargo check` passes in CI; the window has not been launched yet.**
+> The Rust/Tauri sources compile under a real compiler on a GitHub-hosted
+> Ubuntu runner (`.github/workflows/ci.yml`, job `desktop`; first green run
+> 2026-12-24, run 51596359394). Building an installer and running the window
+> still need a machine with Rust and the platform prerequisites; use the
+> checklist at the bottom on first run. The web UI it wraps is built and tested
+> separately (`apps/web`).
 
 ## What the shell is
 
@@ -27,9 +28,9 @@ an object URL (`blob:`) — without that rule the desktop webview would block lo
 `.github/workflows/ci.yml` (job `desktop`) runs on a GitHub-hosted Ubuntu
 runner: it installs Node 20 and Rust stable plus the Tauri Linux system
 packages, builds the web UI and runs `cargo check` in `src-tauri/`. It runs on
-pushes and pull requests, and by hand (Actions → *CI* → *Run workflow*). When
-`cargo check` passes, tick the first box in the checklist below; when it fails,
-the log is the fix-up list.
+pushes and pull requests, and by hand (Actions → *CI* → *Run workflow*). The
+first run (2026-12-24, run 51596359394) passed; the remaining boxes below need
+a real desktop run.
 
 ## Layout
 
@@ -81,7 +82,7 @@ Commands:
 
 ## First-run checklist when the toolchain is available
 
-- [ ] `cargo check` inside `src-tauri/` passes.
+- [x] `cargo check` inside `src-tauri/` passes (CI job `desktop`, run 51596359394, 2026-12-24).
 - [ ] `npx tauri dev` opens the window and shows onboarding.
 - [ ] Backups download (the Backup button uses a Blob + `<a download>`; WebKitGTK on
       Linux may need Tauri's dialog/fs plugin for a save dialog — check before release).
