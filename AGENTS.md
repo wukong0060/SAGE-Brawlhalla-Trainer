@@ -62,6 +62,7 @@ interchangeable, and a static assertion is not a browser run.
 - Update `docs/roadmap.md` when a claim becomes verified or a boundary changes;
   record new design decisions as an ADR in `docs/decisions/`.
 - Bump the content version in `packages/content` when content data changes; bump
-  the workspace manifests and `apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`
-  for releases.
+  the workspace manifests, `APP_VERSION` in `packages/core/src/types.ts` and
+  `apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}` together for releases
+  (they share one version string), and add a dated entry to `CHANGELOG.md`.
 - UI copy: plain language, no hype, state limits where the player meets them.

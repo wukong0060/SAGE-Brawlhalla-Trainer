@@ -5,7 +5,7 @@
 import type { LeaderboardSnapshot, TrackedPlayer } from './tracker';
 
 export const APP_NAME = 'SAGE FORGE';
-export const APP_VERSION = '3.0.0-remake.3';
+export const APP_VERSION = '3.0.0-remake.5';
 
 /** Bump when the shape of PersistedState changes; add a migration in storage.ts. */
 export const SCHEMA_VERSION = 3;

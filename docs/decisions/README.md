@@ -12,7 +12,7 @@ where it explains a boundary.
 | [0003](0003-explicit-only-network.md) | Network only on explicit user action | Accepted |
 | [0004](0004-replay-boundary-and-viewer.md) | Replay notes by name; a video viewer, not a replay decoder | Accepted |
 | [0005](0005-file-type-registry-and-exports.md) | File-type capability registry and read-only exports | Accepted |
-| [0006](0006-desktop-shell-artwork-and-sidecar.md) | Tauri 2 shell, bundled game art, Python sidecar as a not-started stub | Accepted (shell uncompiled) |
+| [0006](0006-desktop-shell-artwork-and-sidecar.md) | Tauri 2 shell, bundled game art, Python sidecar as a not-started stub | Accepted (`cargo check` passes in CI; window not launched) |
 | [0007](0007-help-guides-reminders-and-events.md) | Help guides as typed content, in-app-only reminders, event debriefs, additive state without a schema bump | Accepted |
 
 Related documents: [content policy](../content-policy.md) · [roadmap](../roadmap.md) · [recommendations](../recommendations.md) · [`README.md`](../../README.md)

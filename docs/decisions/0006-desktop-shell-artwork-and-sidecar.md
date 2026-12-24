@@ -68,5 +68,16 @@ Python helper fit into a local-first, no-account product.
 ## What this does not claim
 
 - The desktop shell is **not verified** to compile, bundle or run.
+
+## Update (2026-12-24)
+
+`cargo check` for `apps/desktop/src-tauri` now passes in CI
+(`.github/workflows/ci.yml`, job `desktop`; first green run 51596359394), so the
+"not verified to compile" statement above is superseded: the Rust side compiles
+on a GitHub-hosted Ubuntu runner. Bundling an installer and running the window
+(window launch, `localStorage` persistence under `forge.sage.desktop`, CSP
+behaviour, Replay viewer playback in the webview) are still unverified and
+tracked in `apps/desktop/README.md` and `docs/roadmap.md`. Decision item 3 is
+kept as written to record the authoring state; the rest of the ADR is unchanged.
 - The bundled art is not licensed for redistribution by this project.
 - The Python sidecar does no analysis; its manifest is a placeholder contract.

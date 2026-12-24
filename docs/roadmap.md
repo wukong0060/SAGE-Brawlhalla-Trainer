@@ -28,16 +28,20 @@ are in [`docs/decisions/`](decisions/README.md).
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore, reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena and the Help anchor checked in preview |
 | Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 15-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
 | Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.5`. | `content.test.ts` |
-| Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), this roadmap, README. | review |
+| Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (60 links in 18 Markdown files, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
 
 Current automated check: **263 tests in 21 files** (including
 `packages/core/test/fixtures.test.ts`, `calendar.test.ts`, `events.test.ts`,
 `goals.test.ts`, `tracker.test.ts`, `legends.test.ts`), TypeScript checks for
-core and web, and a production Vite build. Roster data and portraits were
-checked against the live API and CMS with `scripts/verify-roster.mjs` (49/49
-legends matched on name, weapon pair and base stats; 49/49 portraits
-byte-identical).
+core and web, and a production Vite build. GitHub Actions `CI`
+(`.github/workflows/ci.yml`) runs the same check on Node 20 (job `web`) and
+`cargo check` for the Tauri shell on Ubuntu (job `desktop`); first green run
+2026-12-24, run 51596359394. Roster data and portraits were checked against the
+live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
+name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
+app, content and Tauri versions all read `3.0.0-remake.5`; changes are listed
+in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
 corners, uppercase headings, ember accent, edge-lit cards) and Blueprint paper
@@ -74,11 +78,15 @@ shows a "sync again after more sets" note instead of a line.
   pure builders in `reports.test.ts`, not by opening the downloads in a
   spreadsheet. The same applies to the Review tab's *Export sidecar* button and
   its file-picker-based *Import sidecar* field.
-- **Live Brawlhalla API calls.** The preview has no outbound network. Request
-  building, URL construction and response parsing (stats, legend roster, player
-  search, 1v1/2v2 leaderboards) are unit tested against synthetic payload
-  shapes; the live answers have not been observed from this workspace. Tracker
-  buttons therefore report a readable network error in the preview.
+- **Tracker UI against the live API from a browser.** The v1 endpoints, request
+  URLs and response parsers were exercised against the live public API from
+  this workspace on 24 Dec 2026 (player ID lookup, bad-ID message and the
+  1v1/2v2/3v3/solo 2v2 ladders, 100 rows each), which is how the endpoints were
+  corrected; the automated tests use synthetic payloads of the same shapes. Not
+  observed: the Tracker buttons completing those calls from a browser session.
+  The preview browser has no outbound network, so there the buttons show the
+  readable network-error notice — the only Tracker network path checked in the
+  UI.
 
 ## Open work
 
@@ -121,6 +129,13 @@ legend cards with PNG export, legend compare and the legend roll in the
 Library, and a "Surprise me" drill picker in Train. The bundled roster was
 re-verified against the live Brawlhalla API (49 legends: name, weapon pair and
 base stats all equal) and the CMS artwork (49 portraits byte-identical).
+
+Documentation pass (24 Dec 2026): stale claims fixed (content version
+`3.0.0-remake.5`, ADR 0006 status and a dated update note, roadmap live-API
+bullet), workspace/app/content/Tauri versions unified on `3.0.0-remake.5`,
+`CHANGELOG.md` and `.editorconfig` added, a documentation index and versioning
+section added to the README, and the register rows for R81, R88, R89 and R98
+updated.
 
 ## Deliberately out of scope
 

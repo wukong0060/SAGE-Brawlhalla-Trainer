@@ -145,15 +145,15 @@ notification model is revisited in a new ADR.
 
 | ID | Recommendation | Why it helps | Size | Boundary / note |
 | --- | --- | --- | --- | --- |
-| R81 | Compile and verify the Tauri shell (currently uncompiled) | The desktop build is the main unverified piece | L | Needs a Rust toolchain machine or the desktop-check workflow |
+| R81 | Compile and verify the Tauri shell — **Shipped (in part)**: `cargo check` passes in CI (`.github/workflows/ci.yml`, run 51596359394); building an installer and running the window remain open | The desktop build is the main unverified piece | L | Needs a Rust toolchain machine for `tauri dev` / `tauri build`; see `apps/desktop/README.md` |
 | R82 | Desktop single-instance focus | Avoids two copies fighting over the same storage | S | Tauri plugin; unverified until R81 |
 | R83 | Native "open video" only in the Replay viewer via Tauri dialog | Better file picking than the webview fallback | M | Still only the four supported video formats |
 | R84 | Desktop auto-update channel with signed bundles | Keeps a local-first app current | L | Explicit check only; no telemetry |
 | R85 | Tray icon with an in-app reminder badge — **while the app is open** | A visible cue that does not require system notifications | M | No background daemon, no OS notification permission |
 | R86 | Open Forge at login (opt-in, off by default) | Routine without a system service | S | Desktop setting only |
 | R87 | PWA manifest + installable web build | Try on a phone/tablet without a store | M | Service worker caches the shell only; no background sync |
-| R88 | Platform builds in CI (Windows, macOS universal, Linux AppImage) | Users get a binary per platform | L | Workflow exists as a draft; needs a git repo and a first green run |
-| R89 | Desktop storage adapter check: persistence under the Tauri origin | Confirms backups and autosave behave the same as web | S | Depends on R81 |
+| R88 | Platform builds in CI (Windows, macOS universal, Linux AppImage) | Users get a binary per platform | L | CI workflow exists and is green (checks only: web check + `cargo check`); bundling installers per platform is still open — **in part** |
+| R89 | Desktop storage adapter check: persistence under the Tauri origin | Confirms backups and autosave behave the same as web | S | Depends on a first `tauri dev` / window run (R81; `cargo check` already passes in CI) |
 | R90 | Optional keyboard shortcut remapping | Players have strong muscle memory | M | Stored locally; reset to defaults |
 
 ## 10. Onboarding, help & community (R91–R100)
@@ -167,7 +167,7 @@ notification model is revisited in a new ADR.
 | R95 | FAQ "ask a question" note that opens a prefilled issue template | Users with problems know where to go | S | No in-app form posting; opens a link only on click |
 | R96 | Guided tour of each view (3–5 callouts, dismissible) on first visit | New users find the review → plan loop faster | M | Local flags per view; no telemetry |
 | R97 | Plain-English privacy page in Help (already partly in "Data & privacy") with a per-feature network table | Builds trust in "local-first" | S | Table generated from the same list of network actions |
-| R98 | Changelog in the repo and a short version line in Help | Users and contributors see what changed | S | Markdown file under `docs/` |
+| R98 | Changelog in the repo and a short version line in Help — **Shipped**: [`CHANGELOG.md`](../CHANGELOG.md) at the root; Help footer shows `Version` and `content`, About shows the build block | Users and contributors see what changed | S | Markdown file at the repo root |
 | R99 | Keyboard-shortcut cheat sheet as a toggleable overlay (`?`) anywhere | Discoverable, interruptible | S | Disabled while typing in inputs |
 | R100 | Optional "share a plan" card with a screenshot-free text summary | Players can compare training weeks in a chat without sharing data | S | Text copy only, user-initiated |
 
