@@ -1,0 +1,118 @@
+# Content policy
+
+Every claim in SAGE FORGE says where it comes from and how sure it is. This page
+defines the vocabulary, the provenance fields, and the rules the bundled content
+must follow. Decisions that shaped it: [ADR 0002](decisions/0002-pure-core-and-content-provenance.md),
+[ADR 0004](decisions/0004-replay-boundary-and-viewer.md),
+[ADR 0005](decisions/0005-file-type-registry-and-exports.md).
+
+## Status vocabulary
+
+`Provenance.status` is one of four values. The UI shows them as badges via
+`statusLabel()`.
+
+| Status | UI label | Use it for | Never use it for |
+| --- | --- | --- | --- |
+| `authored` | Forge-authored | Training design, coaching questions, drill structure, product policy (including the file-type registry and the file-type policy). Written for Forge; true by construction, not by measurement. | Anything presented as a game fact or a measured value. |
+| `community` | Community knowledge | Roster or convention details that are widely used but not confirmed by an official source — e.g. the two authored weapon tags Battle Boots and Chakram, and community-maintained rank cutoffs. | Data that an official API returned. |
+| `verified` | Verified | Values taken from a named source on a stated date and reproducible: legend names, weapon pairs and base stats from the Brawlhalla Developer API static legend list (2026-12-24); weapon rows the API confirms. | Anything inferred, averaged or remembered. "Verified" means verified against that source on that date, not verified by play-testing. |
+| `deprecated` | Deprecated | Content kept only for migration or history; must not be shown as current advice. No bundled entry currently uses it. | Hiding an error — fix or remove the entry instead. |
+
+If a claim does not fit a status honestly, it does not ship.
+
+## Provenance fields
+
+Each content record carries a `provenance` object (`Provenance` in
+`packages/core/src/types.ts`):
+
+| Field | Meaning |
+| --- | --- |
+| `origin` | Who or what the record comes from (e.g. "Forge-authored training design (v3 remake)", "Brawlhalla Developer API"). |
+| `status` | One of the four values above. |
+| `patchScope` | Whether the claim is patch-independent or tied to a patch/menu state. Authored drills are patch-independent; the bot ladder notes that Training Mode menu labels may change between patches. |
+| `evidence` | Why the record is credible: its source, the test conditions, or the design rationale. |
+| `confidence` | `low` \| `medium` \| `high` — how much weight the reader should put on it. |
+| `limitations` | What the record explicitly does **not** establish. Required, not optional. |
+| `retrievedAt` | ISO timestamp for data fetched from a live source; `null` for authored content. |
+| `iconSource` | Present only on rows that ship official artwork: `{ url, page, retrievedAt }`. |
+
+Tests in `packages/content/test/content.test.ts` fail if a record is missing a
+provenance field or uses a status outside the vocabulary.
+
+## What is bundled, and what it rests on
+
+| Bundle | Entries | Status | Source / basis | Retrieved |
+| --- | --- | --- | --- | --- |
+| Drills | 20 | `authored` | Training design, patch-independent. No legend-specific drill text, no weapon-use instructions. | — |
+| Bot gates | 5 tiers | `authored` | Practice tasks; descriptions avoid exact menu labels. | — |
+| Library articles | 8 | `authored` | Questions and method ("how to check"), no frame numbers or true-combo claims. | — |
+| Legends | 49 | `verified` | Brawlhalla Developer API static legend list: names, weapon pairs, base stats (strength / dexterity / defense / speed, 0–10). `RANDOM` is excluded. | 2026-12-24 |
+| Weapons | 14 (12 API-confirmed, 2 `community` tags) | `verified` / `community` | Icon glyphs for the 12 API-confirmed weapons are the official in-game artwork from the Brawlhalla Wiki (Fandom). | 2026-12-24 |
+| File-type registry | 113 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
+
+`CONTENT_VERSION` (currently `3.0.0-remake.4`) is exported from
+`packages/content` and shown in Library together with the patch scope above.
+Bump it whenever content or the meaning of a record changes.
+
+### Rank cutoffs
+
+The Elo cutoffs shown on Home (Bronze 910, Silver 1130, Gold 1390, Platinum
+1680, Diamond 2000) are community-maintained values, labelled as such in the UI.
+Valhallan is a regional leaderboard position and deliberately has **no** Elo
+floor. A stats sync always shows the tier the API reported for the player; the
+cutoffs are only used to describe what comes next.
+
+### Artwork and provenance in the UI
+
+Legend portraits, rank banners and weapon icons are Brawlhalla game art, © Blue
+Mammoth Games, bundled for identification only and not open-licensed. Their
+sources and retrieval date (2026-12-24) are recorded in the content data and
+shown in Library; the README tells anyone redistributing the app to check
+Brawlhalla's terms first.
+
+## File-type registry policy
+
+- A format is only called **supported** at the level it actually gets:
+  `import-export` (Forge backup JSON only), `export` (`.md`, `.csv`, `.jsonl`),
+  `viewer` (`.mp4`, `.webm`, `.mkv`, `.mov`, played by the built-in media
+  player when it supports the codec), `filename-only` (`.bhreplay`, `.replay`,
+  `.rpl` — name in a note, never opened).
+- Everything else is `catalogued` (reference only — never opened, parsed, run,
+  stored or written) or `blocked` (refused by design: executables, scripts,
+  model pickles, key material, encrypted blobs and packet captures).
+- The registry is policy, not a loader: no code path opens a file because it is
+  listed. Current counts: 1 import-export, 3 export, 4 viewer, 3 filename-only,
+  81 catalogued, 21 blocked (113 total).
+- Full list and reasoning: [ADR 0005](decisions/0005-file-type-registry-and-exports.md).
+
+## Hard boundaries
+
+- **No weapon-use instructions.** Weapons appear only as roster tags (icon,
+  name, API-confirmed pair) on legends and in the weapon list.
+- **No legend-specific drill text.** Drills are written for any legend; the
+  player's chosen legends only tag their notes and sessions.
+- **No frame data or true-combo claims.** The Library explains how to test a
+  sequence in Training Mode; it does not say which sequences are true on any
+  patch.
+- **No game replay decoding.** `.bhreplay` and `.replay` files are referenced by
+  name only. The Replay viewer plays ordinary video files and says so.
+- **No invented observations.** Forge never presents inferred coaching as
+  observed events. Markers, summaries and next actions are the player's own
+  words; coach insights are labelled as suggestions drawn from the player's logs.
+- **No personal data in shipped files.** Bundled content, tests and fixtures use
+  synthetic values only. A stats sync stores the player's own Brawlhalla ID on
+  their device only; it is not sent anywhere else.
+- **No live artwork fetching.** Artwork is bundled with a recorded source; the
+  API answers contain no image fields.
+
+## Adding or changing content
+
+1. Pick the status honestly and write every provenance field, including
+   `limitations`.
+2. If the claim depends on a patch, say so in `patchScope` and do not bundle it
+   as patch-independent.
+3. Keep authored content free of personal data and of the hard boundaries above.
+4. Bump `CONTENT_VERSION`, update `CONTENT_PATCH_SCOPE` if the bundle-level
+   statement changed, and run `npm run check`.
+5. If the change touches the registry, update the counts and assertions in
+   `packages/content/test/content.test.ts` and ADR 0005.

@@ -1,0 +1,45 @@
+{
+  "format": "sage-forge-replay-sidecar",
+  "version": 1,
+  "exportedAt": "2026-12-24T18:30:00.000Z",
+  "note": {
+    "id": "note-fixture-0001",
+    "title": "Returned to ledge too early",
+    "createdAt": "2026-12-24T18:02:00.000Z",
+    "updatedAt": "2026-12-24T18:30:00.000Z",
+    "legendId": "bodvar",
+    "mode": "ranked-1v1",
+    "outcome": "loss",
+    "replayFileName": "synthetic-match-0001.bhreplay",
+    "tags": ["recovery", "review"],
+    "summary": "Synthetic fixture note: after the first dodge I drifted under the stage and used my jump from below.",
+    "markers": [
+      {
+        "id": "marker-fixture-0001",
+        "atSec": 12,
+        "tag": "recovery",
+        "text": "Synthetic fixture marker: jumped from under the ledge instead of saving it."
+      },
+      {
+        "id": "marker-fixture-0002",
+        "atSec": 47.5,
+        "tag": "mistake",
+        "text": "Synthetic fixture marker: dodged early on the return."
+      },
+      {
+        "id": "marker-fixture-0003",
+        "atSec": 83,
+        "tag": "win",
+        "text": "Synthetic fixture marker: clean wall jump back to stage."
+      },
+      {
+        "id": "marker-fixture-0004",
+        "atSec": null,
+        "tag": "other",
+        "text": "Synthetic fixture marker with no timestamp."
+      }
+    ],
+    "nextAction": "In the next session, say the recovery route out loud before using a jump.",
+    "linkedSetId": null
+  }
+}

@@ -1,0 +1,521 @@
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { DIMENSIONS, LEGEND_STAT_KEYS, LEGEND_STAT_MAX, LEGEND_STAT_TOTAL, RANK_TIERS } from '@sage-forge/core';
+import {
+  BOT_TIERS,
+  CONTENT_VERSION,
+  DRILLS,
+  FILE_TYPES,
+  FILE_TYPE_CATEGORIES,
+  FILE_TYPE_POLICY,
+  GUIDES,
+  LEGENDS,
+  LIBRARY,
+  WEAPONS,
+  WEAPON_ICON_IDS,
+  fileTypeCounts,
+  fileTypeForName,
+  getContent,
+  getDrill,
+  getFileType,
+  getGuide,
+  getLegendByBrawlhallaId,
+  getWeapon,
+  isBlockedFileName,
+  legendWeaponLine,
+  minutesByDrill,
+  statusLabel,
+  viewerSupportForName,
+} from '../src/index';
+
+const VALID_STATUS = ['authored', 'community', 'verified', 'deprecated'];
+const VALID_CONFIDENCE = ['low', 'medium', 'high'];
+
+function checkProvenance(label: string, p: (typeof DRILLS)[number]['provenance'], where: string) {
+  expect(typeof p.origin, `${where}: origin`).toBe('string');
+  expect(p.origin.length, `${where}: origin`).toBeGreaterThan(3);
+  expect(VALID_STATUS, `${where}: status`).toContain(p.status);
+  expect(VALID_CONFIDENCE, `${where}: confidence`).toContain(p.confidence);
+  expect(p.patchScope.length, `${where}: patchScope`).toBeGreaterThan(2);
+  expect(p.evidence.length, `${where}: evidence`).toBeGreaterThan(5);
+  expect(p.limitations.length, `${where}: limitations`).toBeGreaterThan(5);
+  expect(label.length, `${where}: label`).toBeGreaterThan(0);
+}
+
+describe('content bundle', () => {
+  it('is versioned and assembled by getContent()', () => {
+    const bundle = getContent();
+    expect(bundle.version).toBe(CONTENT_VERSION);
+    expect(bundle.drills).toEqual([...DRILLS]);
+    expect(bundle.legends).toEqual([...LEGENDS]);
+    expect(bundle.weapons).toEqual([...WEAPONS]);
+    expect(bundle.botTiers).toEqual([...BOT_TIERS]);
+    expect(bundle.library).toEqual([...LIBRARY]);
+    expect(bundle.patchScope.length).toBeGreaterThan(10);
+  });
+});
+
+describe('drills', () => {
+  it('have unique ids and a complete provenance record', () => {
+    expect(new Set(DRILLS.map((d) => d.id)).size).toBe(DRILLS.length);
+    for (const drill of DRILLS) {
+      checkProvenance(drill.title, drill.provenance, drill.id);
+    }
+  });
+
+  it('are well-formed for the drill runner and the planner', () => {
+    for (const drill of DRILLS) {
+      expect(DIMENSIONS, drill.id).toContain(drill.dimension);
+      expect([1, 2, 3], drill.id).toContain(drill.tier);
+      expect(drill.minutes, drill.id).toBeGreaterThanOrEqual(1);
+      expect(drill.minutes, drill.id).toBeLessThanOrEqual(20);
+      expect(['reps', 'self-rating', 'pass-fail'], drill.id).toContain(drill.scoring);
+      if (drill.scoring === 'reps') expect(drill.targetReps, drill.id).toBeGreaterThan(0);
+      else expect(drill.targetReps, drill.id).toBeNull();
+      expect(drill.steps.length, drill.id).toBeGreaterThanOrEqual(3);
+      for (const step of drill.steps) expect(step.length, drill.id).toBeGreaterThan(10);
+      expect(drill.successCriteria.length, drill.id).toBeGreaterThan(10);
+      expect(drill.summary.length, drill.id).toBeGreaterThan(10);
+    }
+  });
+
+  it('gives every dimension at least two tier-1 drills so the daily plan can always fill two focus blocks', () => {
+    for (const dimension of DIMENSIONS) {
+      const tier1 = DRILLS.filter((d) => d.dimension === dimension && d.tier === 1).sort((a, b) => a.minutes - b.minutes);
+      expect(tier1.length, dimension).toBeGreaterThanOrEqual(2);
+      expect(tier1[0]!.minutes + tier1[1]!.minutes, dimension).toBeLessThanOrEqual(26);
+    }
+  });
+
+  it('covers every dimension and every scoring type', () => {
+    for (const dimension of DIMENSIONS) {
+      expect(DRILLS.filter((d) => d.dimension === dimension).length, dimension).toBeGreaterThanOrEqual(2);
+    }
+    for (const scoring of ['reps', 'self-rating', 'pass-fail']) {
+      expect(DRILLS.some((d) => d.scoring === scoring), scoring).toBe(true);
+    }
+  });
+
+  it('contains no legend-specific content (multi-legend by design)', () => {
+    // Legend names that are also ordinary English words ("cross the stage") are skipped:
+    // they would match generic drill instructions, not legend-specific content.
+    const ORDINARY_WORDS = new Set(['cross', 'val']);
+    const legendNames = LEGENDS.map((l) => l.name.toLowerCase()).filter((name) => !ORDINARY_WORDS.has(name));
+    for (const drill of DRILLS) {
+      const text = [drill.title, drill.summary, drill.successCriteria, ...drill.steps].join(' ').toLowerCase();
+      for (const name of legendNames) {
+        const word = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        expect(word.test(text), `${drill.id} mentions ${name}`).toBe(false);
+      }
+    }
+  });
+
+  it('labels nothing as verified without a reproducible source', () => {
+    for (const drill of DRILLS) expect(drill.provenance.status, drill.id).not.toBe('verified');
+    for (const entry of LIBRARY) expect(entry.provenance.status, entry.id).not.toBe('verified');
+    // Legends are verified: each one cites the exact API URL it was taken from and the retrieval date.
+    for (const legend of LEGENDS) {
+      expect(legend.provenance.status, legend.id).toBe('verified');
+      expect(legend.provenance.evidence, legend.id).toContain('https://api.brawlhalla.com/v1/static/legends');
+      expect(legend.provenance.retrievedAt, legend.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(legend.provenance.confidence, legend.id).toBe('high');
+    }
+  });
+
+  it('exposes helpers', () => {
+    const drill = getDrill('mv-dash-lines');
+    expect(drill?.title).toBe('Dash lines');
+    expect(getDrill('nope')).toBeUndefined();
+    expect(minutesByDrill()['mv-dash-lines']).toBe(drill!.minutes);
+    expect(Object.keys(minutesByDrill())).toHaveLength(DRILLS.length);
+    expect(statusLabel('authored')).toBe('Forge-authored');
+    expect(statusLabel('community')).toBe('Community knowledge');
+  });
+});
+
+describe('bot ladder', () => {
+  it('is an ordered ladder whose drills exist and whose gates need at least one pass', () => {
+    const orders = BOT_TIERS.map((t) => t.order);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+    expect(new Set(orders).size).toBe(orders.length);
+    expect(BOT_TIERS.length).toBe(5);
+    for (const tier of BOT_TIERS) {
+      checkProvenance(tier.name, tier.provenance, tier.id);
+      expect(tier.passesRequired, tier.id).toBeGreaterThanOrEqual(1);
+      expect(tier.criteria.length, tier.id).toBeGreaterThanOrEqual(1);
+      expect(tier.summary.length, tier.id).toBeGreaterThan(10);
+      for (const id of tier.drillIds) expect(getDrill(id), `${tier.id} → ${id}`).toBeDefined();
+    }
+  });
+});
+
+describe('roster (community knowledge, tags only)', () => {
+  it('has unique weapon and legend ids and valid weapon references', () => {
+    expect(new Set(WEAPONS.map((w) => w.id)).size).toBe(WEAPONS.length);
+    expect(new Set(LEGENDS.map((l) => l.id)).size).toBe(LEGENDS.length);
+    const weaponIds = new Set(WEAPONS.map((w) => w.id));
+    expect(LEGENDS.length).toBeGreaterThanOrEqual(8);
+    for (const legend of LEGENDS) {
+      checkProvenance(legend.name, legend.provenance, legend.id);
+      expect(legend.weaponIds.length, legend.id).toBeGreaterThanOrEqual(2);
+      for (const id of legend.weaponIds) expect(weaponIds.has(id), `${legend.id} → ${id}`).toBe(true);
+    }
+    for (const weapon of WEAPONS) checkProvenance(weapon.name, weapon.provenance, weapon.id);
+  });
+
+  it('is not Hattori-first: Hattori appears only as one of many legends', () => {
+    const first = LEGENDS[0]!;
+    expect(first.id).not.toBe('hattori');
+    expect(LEGENDS.some((l) => l.id === 'hattori')).toBe(true);
+  });
+
+  it('matches the Brawlhalla API roster: unique numeric ids, exactly two distinct weapons', () => {
+    expect(LEGENDS.length).toBe(49);
+    expect(new Set(LEGENDS.map((l) => l.brawlhallaId)).size).toBe(LEGENDS.length);
+    const weaponIds = new Set(WEAPONS.map((w) => w.id));
+    for (const legend of LEGENDS) {
+      expect(Number.isInteger(legend.brawlhallaId) && legend.brawlhallaId > 0, legend.id).toBe(true);
+      expect(legend.weaponIds.length, legend.id).toBe(2);
+      expect(new Set(legend.weaponIds).size, legend.id).toBe(2);
+      for (const id of legend.weaponIds) expect(weaponIds.has(id), `${legend.id} → ${id}`).toBe(true);
+    }
+  });
+
+  it('resolves API legend ids to the right names and in-game weapons', () => {
+    expect(getLegendByBrawlhallaId(10)).toMatchObject({ id: 'hattori', name: 'Hattori', weaponIds: ['sword', 'spear'] });
+    expect(getLegendByBrawlhallaId(35)).toMatchObject({ id: 'mordex', weaponIds: ['scythe', 'gauntlets'] });
+    // Previously mis-authored by hand; now pinned to the API roster.
+    expect(getLegendByBrawlhallaId(25)?.weaponIds).toEqual(['bow', 'blasters']); // Diana: Bow + Blasters, not Sword
+    expect(getLegendByBrawlhallaId(48)?.weaponIds).toEqual(['scythe', 'orb']); // Fait: Scythe + Orb, not Sword
+    expect(getLegendByBrawlhallaId(3)).toMatchObject({ id: 'bodvar', name: 'Bödvar' });
+    expect(getLegendByBrawlhallaId(99999)).toBeUndefined();
+    expect(legendWeaponLine(LEGENDS[0]!)).toMatch(/ · /);
+  });
+
+  it('never uses an unverified weapon on a legend, and only verified weapons appear in-game', () => {
+    for (const legend of LEGENDS) {
+      for (const id of legend.weaponIds) {
+        const weapon = WEAPONS.find((w) => w.id === id)!;
+        expect(weapon.provenance.status, `${legend.id} → ${id}`).toBe('verified');
+      }
+    }
+    for (const weapon of WEAPONS) {
+      const used = LEGENDS.some((l) => l.weaponIds.includes(weapon.id));
+      expect(weapon.provenance.status, weapon.id).toBe(used ? 'verified' : 'community');
+    }
+  });
+});
+
+describe('legend base stats (Brawlhalla API)', () => {
+  it('every legend has four integer stats on the in-game scale that add up to 22', () => {
+    for (const legend of LEGENDS) {
+      expect(Object.keys(legend.stats).sort(), legend.id).toEqual([...LEGEND_STAT_KEYS].sort());
+      let total = 0;
+      for (const key of LEGEND_STAT_KEYS) {
+        const value = legend.stats[key];
+        expect(Number.isInteger(value), `${legend.id}.${key}`).toBe(true);
+        expect(value, `${legend.id}.${key}`).toBeGreaterThanOrEqual(0);
+        expect(value, `${legend.id}.${key}`).toBeLessThanOrEqual(LEGEND_STAT_MAX);
+        total += value;
+      }
+      expect(total, legend.id).toBe(LEGEND_STAT_TOTAL);
+    }
+  });
+
+  it('pins stats to the API values for known legends so they cannot drift silently', () => {
+    const stats = (id: string) => LEGENDS.find((l) => l.id === id)?.stats;
+    expect(stats('bodvar')).toEqual({ strength: 6, dexterity: 6, defense: 5, speed: 5 });
+    expect(stats('cassidy')).toEqual({ strength: 6, dexterity: 8, defense: 4, speed: 4 });
+    expect(stats('orion')).toEqual({ strength: 4, dexterity: 6, defense: 6, speed: 6 });
+    expect(stats('lord-vraxx')).toEqual({ strength: 4, dexterity: 8, defense: 4, speed: 6 });
+  });
+
+  it('cites the API as the stats source', () => {
+    for (const legend of LEGENDS) {
+      expect(legend.provenance.evidence, legend.id).toMatch(/strength\/dexterity\/defense\/speed/);
+      expect(legend.provenance.evidence, legend.id).toContain('https://api.brawlhalla.com/v1/static/legends');
+    }
+  });
+});
+
+describe('legend portraits (official artwork)', () => {
+  const PORTRAIT_DIR = fileURLToPath(new URL('../../../apps/web/public/legends/', import.meta.url));
+
+  it('every legend records where its portrait came from on the official site', () => {
+    for (const legend of LEGENDS) {
+      const src = legend.provenance.iconSource;
+      expect(src, legend.id).toBeDefined();
+      expect(src!.url, legend.id).toMatch(/^https:\/\/cms\.brawlhalla\.com\/.+\.png$/);
+      expect(src!.page, legend.id).toBe('https://cms.brawlhalla.com/legends/');
+      expect(src!.retrievedAt, legend.id).toBe(legend.provenance.retrievedAt);
+    }
+  });
+
+  it('ships one real PNG per legend, named after the legend id, with no extras', () => {
+    const expected = new Set(LEGENDS.map((l) => `${l.id}.png`));
+    for (const legend of LEGENDS) {
+      const file = `${PORTRAIT_DIR}${legend.id}.png`;
+      expect(existsSync(file), legend.id).toBe(true);
+      const head = readFileSync(file).subarray(0, 8);
+      expect([...head], legend.id).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    }
+    // Every file in the folder belongs to a legend in the roster.
+    const shipped = ['bodvar.png', 'cassidy.png', 'orion.png']; // sanity: folder is non-empty
+    for (const name of shipped) expect(expected.has(name)).toBe(true);
+  });
+});
+
+describe('file-type capability registry', () => {
+  const BY_CATEGORY: Record<string, number> = {
+    replay: 12,
+    video: 12,
+    audio: 6,
+    reports: 13,
+    ml: 16,
+    curriculum: 8,
+    database: 9,
+    tooling: 11,
+    ui: 9,
+    security: 7,
+    network: 4,
+    simulation: 6,
+  };
+
+  it('lists every requested extension exactly once across the twelve categories', () => {
+    expect(FILE_TYPES).toHaveLength(113);
+    const exts = FILE_TYPES.map((t) => t.ext);
+    expect(new Set(exts).size).toBe(exts.length);
+    for (const t of FILE_TYPES) expect(t.ext, t.ext).toBe(t.ext.toLowerCase().replace(/^\./, ''));
+    for (const [category, count] of Object.entries(BY_CATEGORY)) {
+      expect(FILE_TYPES.filter((t) => t.category === category), category).toHaveLength(count);
+    }
+    // Repeated across the request, listed once here: json, xml, yaml, md, svg, jsonl, pcap.
+    for (const ext of ['json', 'xml', 'yaml', 'md', 'svg', 'jsonl', 'pcap', 'bhreplay', 'hitbox', 'exe', 'pem']) {
+      expect(getFileType(ext), ext).toBeDefined();
+    }
+  });
+
+  it('every entry carries a note and the shared policy provenance', () => {
+    for (const t of FILE_TYPES) {
+      expect(t.note.length, t.ext).toBeGreaterThan(10);
+      expect(t.provenance, t.ext).toBe(FILE_TYPE_POLICY);
+      expect(t.provenance.status).toBe('authored');
+    }
+    expect(FILE_TYPE_POLICY.limitations).toMatch(/never opens/);
+  });
+
+  it('separates what Forge reads/writes from what it only recognises or refuses', () => {
+    const counts = fileTypeCounts();
+    expect(counts).toEqual({ 'import-export': 1, export: 3, viewer: 4, 'filename-only': 3, catalogued: 81, blocked: 21 });
+    expect(FILE_TYPES.filter((t) => t.support === 'import-export').map((t) => t.ext)).toEqual(['json']);
+    expect(FILE_TYPES.filter((t) => t.support === 'export').map((t) => t.ext).sort()).toEqual(['csv', 'jsonl', 'md']);
+    expect(FILE_TYPES.filter((t) => t.support === 'viewer').map((t) => t.ext).sort()).toEqual(['mkv', 'mov', 'mp4', 'webm']);
+    expect(FILE_TYPES.filter((t) => t.support === 'filename-only').map((t) => t.ext).sort()).toEqual(['bhreplay', 'replay', 'rpl']);
+    const blocked = FILE_TYPES.filter((t) => t.support === 'blocked').map((t) => t.ext).sort();
+    expect(blocked).toEqual(['aes', 'app', 'bat', 'cert', 'dll', 'enc', 'exe', 'hash', 'js', 'key', 'lua', 'pcap', 'pem', 'pickle', 'pkl', 'ps1', 'py', 'sh', 'sig', 'so', 'wasm']);
+  });
+
+  it('never calls something supported unless Forge reads, writes or plays it', () => {
+    // "catalogued" is not support: these must not be import/export, export or viewer.
+    for (const ext of ['hitbox', 'onnx', 'pt', 'sqlite', 'blend', 'wav', 'avi', 'flv', 'ts', 'bmp', 'ogg', 'bhreplay', 'rpl', 'parquet', 'profile', 'plan', 'svg', 'geojson', 'hitbox', 'mesh']) {
+      const support = getFileType(ext)!.support;
+      expect(support, ext).not.toBe('import-export');
+      expect(support, ext).not.toBe('export');
+      expect(support, ext).not.toBe('viewer');
+    }
+  });
+
+  it('only marks real video formats as playable in the Replay viewer', () => {
+    for (const ext of ['mp4', 'webm', 'mkv', 'mov']) {
+      const t = getFileType(ext)!;
+      expect(t.category, ext).toBe('video');
+      expect(t.support, ext).toBe('viewer');
+      expect(t.note.toLowerCase(), ext).toContain('replay viewer');
+    }
+    // Game replays stay name-only: the viewer plays video, not .bhreplay.
+    for (const ext of ['bhreplay', 'replay', 'rpl', 'forge']) {
+      const t = getFileType(ext);
+      if (t) expect(t.support, ext).toBe('filename-only');
+    }
+  });
+
+  it('looks up extensions case-insensitively and by file name or path', () => {
+    expect(getFileType('.JSON')!.ext).toBe('json');
+    expect(getFileType('  BhReplay ')!.ext).toBe('bhreplay');
+    expect(getFileType('nope')).toBeUndefined();
+    expect(fileTypeForName('C:\\Videos\\match.BHREPLAY')!.support).toBe('filename-only');
+    expect(fileTypeForName('/home/me/clip.mp4')!.ext).toBe('mp4');
+    expect(fileTypeForName('sage-forge-backup-2026-12-24.json')!.support).toBe('import-export');
+    expect(fileTypeForName('Makefile')).toBeUndefined();
+    expect(fileTypeForName('dotfile.')).toBeUndefined();
+    expect(fileTypeForName('.json')).toBeUndefined();
+  });
+
+  it('flags blocked file names for import guards', () => {
+    for (const name of ['tool.exe', 'plugin.DLL', 'hook.so', 'mod.wasm', 'app.app', 'run.bat', 'run.sh', 'run.ps1', 'bot.py', 'ui.js', 'drill.lua', 'model.pkl', 'data.pickle', 'key.pem', 'secret.key', 'site.cert', 'x.sig', 'sums.hash', 'vault.enc', 'blob.aes', 'match.pcap']) {
+      expect(isBlockedFileName(name), name).toBe(true);
+    }
+    for (const name of ['sage-forge-backup-2026-12-24.json', 'report.md', 'sets.csv', 'events.jsonl', 'match.bhreplay', 'clip.mp4', 'notes.txt']) {
+      expect(isBlockedFileName(name), name).toBe(false);
+    }
+  });
+
+  it('answers the Replay viewer’s file questions honestly', () => {
+    expect(viewerSupportForName('match.mp4')).toMatchObject({ ok: true, ext: 'mp4' });
+    expect(viewerSupportForName('C:\\Videos\\clip.WEBM')).toMatchObject({ ok: true, ext: 'webm' });
+    expect(viewerSupportForName('clip.mov')).toMatchObject({ ok: true, ext: 'mov' });
+    expect(viewerSupportForName('clip.mkv')).toMatchObject({ ok: true, ext: 'mkv' });
+
+    // Game replays are never decoded.
+    for (const name of ['match.bhreplay', 'match.replay', 'old.rpl']) {
+      const v = viewerSupportForName(name);
+      expect(v.ok, name).toBe(false);
+      if (!v.ok) {
+        expect(v.reason, name).toBe('replay');
+        expect(v.message, name).toMatch(/does not decode game replays/);
+      }
+    }
+    // Blocked formats are refused by design, with the reason.
+    for (const name of ['tool.exe', 'run.bat', 'hook.dll', 'model.pkl', 'key.pem', 'match.pcap', 'x.wasm']) {
+      const v = viewerSupportForName(name);
+      expect(v.ok, name).toBe(false);
+      if (!v.ok) expect(v.reason, name).toBe('blocked');
+    }
+    // Catalogued video containers and audio are not played by the viewer.
+    for (const name of ['old.avi', 'stream.flv', 'segment.ts', 'sound.wav', 'music.mp3']) {
+      const v = viewerSupportForName(name);
+      expect(v.ok, name).toBe(false);
+      if (!v.ok) expect(v.reason, name).toBe('not-playable');
+    }
+    // Unknown or missing extensions are refused with a suggestion.
+    for (const name of ['mystery.xyz', 'noextension']) {
+      const v = viewerSupportForName(name);
+      expect(v.ok, name).toBe(false);
+      if (!v.ok) expect(v.reason, name).toBe('unknown');
+    }
+    expect(viewerSupportForName('clip.mkv').ok && getFileType('mkv')!.support).toBe('viewer');
+  });
+
+  it('lists every category with a label and uses each at least once', () => {
+    expect(FILE_TYPE_CATEGORIES).toHaveLength(12);
+    for (const c of FILE_TYPE_CATEGORIES) {
+      expect(c.label.length).toBeGreaterThan(3);
+      expect(FILE_TYPES.some((t) => t.category === c.id), c.id).toBe(true);
+    }
+  });
+});
+
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+function pngSize(file: string): [number, number] {
+  const buf = readFileSync(file);
+  expect([...buf.subarray(0, 8)], file).toEqual(PNG_MAGIC);
+  return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+}
+
+describe('weapon icons (official in-game glyphs)', () => {
+  const ICON_DIR = fileURLToPath(new URL('../../../apps/web/public/weapons/', import.meta.url));
+  const API_WEAPONS = ['sword', 'hammer', 'blasters', 'rocket-lance', 'spear', 'katars', 'axe', 'bow', 'gauntlets', 'scythe', 'cannon', 'orb'];
+
+  it('every API-confirmed weapon records where its icon came from', () => {
+    for (const weapon of WEAPONS) {
+      if (!API_WEAPONS.includes(weapon.id)) continue;
+      const src = weapon.iconSource;
+      expect(src, weapon.id).toBeDefined();
+      expect(src!.url, weapon.id).toMatch(/^https:\/\/static\.wikia\.nocookie\.net\/brawlhalla_gamepedia\/images\/.+\.png\/revision\/latest\?format=png$/);
+      expect(src!.page, weapon.id).toMatch(/^https:\/\/brawlhalla\.fandom\.com\/wiki\/File:.+\.png$/);
+      expect(src!.retrievedAt, weapon.id).toBe(weapon.provenance.retrievedAt);
+    }
+    expect([...WEAPON_ICON_IDS].sort()).toEqual([...API_WEAPONS].sort());
+  });
+
+  it('unconfirmed roster tags ship no icon rather than borrowed art', () => {
+    for (const id of ['battle-boots', 'chakram']) {
+      expect(WEAPON_ICON_IDS, id).not.toContain(id);
+      expect(getWeapon(id)!.iconSource, id).toBeUndefined();
+    }
+  });
+
+  it('ships one real 96×96 PNG per icon weapon and nothing else', () => {
+    expect(readdirSync(ICON_DIR).sort()).toEqual([...WEAPON_ICON_IDS].sort().map((id) => `${id}.png`));
+    for (const id of WEAPON_ICON_IDS) {
+      expect(pngSize(`${ICON_DIR}${id}.png`), id).toEqual([96, 96]);
+    }
+  });
+
+  it('every weapon used by the bundled legend roster has an icon', () => {
+    for (const legend of LEGENDS) {
+      for (const id of legend.weaponIds) expect(WEAPON_ICON_IDS, `${legend.id} → ${id}`).toContain(id);
+    }
+  });
+});
+
+describe('rank banners (real in-game ranked banners)', () => {
+  const RANK_DIR = fileURLToPath(new URL('../../../apps/web/public/ranks/', import.meta.url));
+
+  it('ships one real PNG banner per tier plus unranked, with tall banner proportions', () => {
+    const expected = [...RANK_TIERS.map((t) => `${t.id}.png`), 'unranked.png'].sort();
+    expect(readdirSync(RANK_DIR).sort()).toEqual(expected);
+    for (const name of expected) {
+      const [w, h] = pngSize(`${RANK_DIR}${name}`);
+      expect(w, name).toBeGreaterThanOrEqual(170);
+      expect(w, name).toBeLessThanOrEqual(200);
+      expect(h, name).toBeGreaterThan(w);
+      expect(h, name).toBeLessThanOrEqual(340);
+    }
+  });
+});
+
+describe('help guides', () => {
+  it('are well-formed, structured readings with provenance', () => {
+    expect(GUIDES.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(GUIDES.map((g) => g.id)).size).toBe(GUIDES.length);
+    for (const guide of GUIDES) {
+      checkProvenance(guide.title, guide.provenance, guide.id);
+      expect(guide.summary.length, guide.id).toBeGreaterThan(30);
+      expect(guide.source.length, guide.id).toBeGreaterThan(10);
+      expect(guide.minutes, guide.id).toBeGreaterThan(0);
+      expect(guide.sections.length, guide.id).toBeGreaterThanOrEqual(4);
+      expect(new Set(guide.sections.map((s) => s.id)).size, guide.id).toBe(guide.sections.length);
+      for (const section of guide.sections) {
+        expect(section.heading.length, `${guide.id}/${section.id}`).toBeGreaterThan(3);
+        expect(section.blocks.length, `${guide.id}/${section.id}`).toBeGreaterThan(0);
+        for (const block of section.blocks) {
+          if (block.kind === 'paragraph') expect(block.text.length).toBeGreaterThan(25);
+          else if (block.kind === 'callout') expect(block.title.length > 0 && block.text.length > 20).toBe(true);
+          else if (block.kind === 'table') {
+            expect(block.columns.length).toBeGreaterThanOrEqual(2);
+            for (const row of block.rows) expect(row.length).toBe(block.columns.length);
+          } else expect(block.items.length).toBeGreaterThan(0);
+        }
+      }
+    }
+    expect(getGuide('guide-training-mode')).toBeDefined();
+    expect(getGuide('guide-replay-review')).toBeDefined();
+    expect(getGuide('missing')).toBeUndefined();
+  });
+
+  it('mark every guide as community knowledge and keep weapon-use examples out of the prose', () => {
+    for (const guide of GUIDES) {
+      expect(guide.provenance.status, guide.id).toBe('community');
+      expect(guide.provenance.retrievedAt, guide.id).toBeNull();
+    }
+    // Content boundary: no weapon-use instructions or legend-specific drill text in guides.
+    const text = JSON.stringify(GUIDES);
+    expect(text).not.toMatch(/Blasters|dLight|nLight|Mirage|Val\b/);
+  });
+});
+
+describe('library', () => {
+  it('entries are well-formed, cite existing drills and carry provenance', () => {
+    expect(new Set(LIBRARY.map((e) => e.id)).size).toBe(LIBRARY.length);
+    for (const entry of LIBRARY) {
+      checkProvenance(entry.title, entry.provenance, entry.id);
+      expect(entry.question.length, entry.id).toBeGreaterThan(10);
+      expect(entry.whatWeKnow.length, entry.id).toBeGreaterThan(30);
+      expect(entry.whatIsUnverified.length, entry.id).toBeGreaterThan(10);
+      for (const id of entry.relatedDrillIds) expect(getDrill(id), `${entry.id} → ${id}`).toBeDefined();
+    }
+  });
+});

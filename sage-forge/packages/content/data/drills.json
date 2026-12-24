@@ -1,0 +1,522 @@
+[
+  {
+    "id": "mv-dash-lines",
+    "title": "Dash lines",
+    "dimension": "movement",
+    "tier": 1,
+    "minutes": 6,
+    "summary": "Clean crossings of the stage using only dashes and fast-falls, finishing with a dead stop.",
+    "steps": [
+      "Open Training Mode on the stage you play most.",
+      "Pick a start point at one edge and a stop point at the other.",
+      "Cross using dashes and fast-falls only: no attacks, no jumps.",
+      "End each crossing standing still at the stop point, then reset and go back."
+    ],
+    "successCriteria": "12 clean crossings: no attacks, no jumps, and you come to a stop where you intended.",
+    "scoring": "reps",
+    "targetReps": 12,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task. Measures your own clean stops, not frame-perfect inputs.",
+      "confidence": "medium",
+      "limitations": "Self-reported reps. Dash and fast-fall timings can change between patches; the drill checks control, not exact timing.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "mv-soft-landings",
+    "title": "Soft landings",
+    "dimension": "movement",
+    "tier": 1,
+    "minutes": 5,
+    "summary": "Move continuously and rate how often you land where you meant to.",
+    "steps": [
+      "Open Training Mode and set a three-minute timer.",
+      "Move constantly using dashes, jumps and fast-falls — no attacks.",
+      "Every time you land, notice whether it was on the spot you were aiming for.",
+      "When the timer ends, rate how often your landings were deliberate."
+    ],
+    "successCriteria": "Rate yourself honestly on a 1–5 scale; a 3 or better means most landings went where you intended.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task focused on deliberate landings.",
+      "confidence": "medium",
+      "limitations": "Self-rated quality; not measured from gameplay.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "mv-platform-ladder",
+    "title": "Platform ladder",
+    "dimension": "movement",
+    "tier": 2,
+    "minutes": 8,
+    "summary": "Visit every soft platform once per lap using jumps and fast-falls only.",
+    "steps": [
+      "Open Training Mode on a stage with two or three soft platforms.",
+      "A lap is: touch every soft platform once and return to the spot you started from.",
+      "Use jumps and fast-falls only — no attacks, no dashes between platforms unless you are falling short.",
+      "Reset whenever you drop to the main floor mid-lap."
+    ],
+    "successCriteria": "6 clean laps. If your stage has only one soft platform, pick a larger stage for this drill.",
+    "scoring": "reps",
+    "targetReps": 6,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Stage layouts differ; the drill adapts to whichever stage you choose.",
+      "confidence": "medium",
+      "limitations": "Platform counts differ by stage and can change with new stages.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rc-plan-before",
+    "title": "Plan before you drift",
+    "dimension": "recovery",
+    "tier": 1,
+    "minutes": 5,
+    "summary": "Say your recovery route out loud before pressing a button.",
+    "steps": [
+      "Play one casual match or spend time in Training Mode being knocked offstage on purpose.",
+      "Every time you leave the stage, say your route out loud before touching a button: for example, jump, then dodge toward the stage, then recovery.",
+      "After the return or the fall, note whether the plan came first or the panic did.",
+      "Rate how often a plan came first."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means a plan came first more often than not.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about pre-committing to a route; no frame data is claimed.",
+      "confidence": "medium",
+      "limitations": "Self-reported. Specific recovery routes are not prescribed here because they depend on your legend and the patch.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rc-wall-return",
+    "title": "Wall return reps",
+    "dimension": "recovery",
+    "tier": 1,
+    "minutes": 8,
+    "summary": "Walk off the ledge, fall below it, and return to the stage. Ten reps, both sides.",
+    "steps": [
+      "Open Training Mode on your usual stage.",
+      "Walk off the edge of the stage and fall until you are below the ledge line.",
+      "Return to the stage using your jump, a dodge toward the stage and your recovery.",
+      "Count each return that lands you back on stage as one rep; alternate sides every five reps."
+    ],
+    "successCriteria": "10 clean returns: 5 from the left side and 5 from the right side.",
+    "scoring": "reps",
+    "targetReps": 10,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task. Exact inputs depend on your legend's recovery move.",
+      "confidence": "medium",
+      "limitations": "Self-reported reps. Dodge and recovery behaviour can change between patches.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rc-low-return",
+    "title": "Deep return attempts",
+    "dimension": "recovery",
+    "tier": 3,
+    "minutes": 8,
+    "summary": "In real matches, attempt the return from deep offstage instead of giving up on the stock.",
+    "steps": [
+      "Play three casual or ranked sets with one rule: every time you are sent deep offstage, make a real attempt to return.",
+      "Do not dodge toward the blast zone to end the stock early.",
+      "After each set, note how many deep launches you converted.",
+      "Mark the block as met if you returned from at least half of your deep launches in the session."
+    ],
+    "successCriteria": "You attempted every deep return across three sets and converted at least half of them.",
+    "scoring": "pass-fail",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task applied in real matches; no survival claims are made.",
+      "confidence": "low",
+      "limitations": "Self-reported. Some positions are genuinely unrecoverable; the target is attempts and conversions, not survival.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "nt-mirror-gap",
+    "title": "Gap mirror",
+    "dimension": "neutral",
+    "tier": 1,
+    "minutes": 6,
+    "summary": "Hold a fixed gap to a standing bot, step out, and re-establish it.",
+    "steps": [
+      "Open Training Mode and set the bot to stand still.",
+      "Walk to the edge of the range where you would feel comfortable starting an exchange.",
+      "Hold that gap for five seconds without attacking.",
+      "Step away, then re-establish the same gap. Each re-established gap is one rep."
+    ],
+    "successCriteria": "10 re-established gaps held for five seconds each, without attacking.",
+    "scoring": "reps",
+    "targetReps": 10,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about spacing awareness; no weapon ranges are stated.",
+      "confidence": "medium",
+      "limitations": "Self-reported. The 'comfortable range' is yours to judge; weapon instructions are out of scope for this build.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "nt-name-next-move",
+    "title": "Name the next move",
+    "dimension": "neutral",
+    "tier": 1,
+    "minutes": 4,
+    "summary": "Before each approach, predict what your opponent will do and check whether you were right.",
+    "steps": [
+      "Play one casual match.",
+      "Before each approach, say out loud what you expect your opponent to do next.",
+      "After the exchange, note whether the prediction was right.",
+      "At the end of the match, rate how often you were right."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means your predictions were right more often than not.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about observing the opponent.",
+      "confidence": "medium",
+      "limitations": "Self-reported. One match is a small sample; repeat it on different days to see a trend.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "nt-whiff-watch",
+    "title": "Whiff watch",
+    "dimension": "neutral",
+    "tier": 2,
+    "minutes": 6,
+    "summary": "Count your opponent's missed attacks and how many you answered.",
+    "steps": [
+      "Play two casual matches.",
+      "Every time your opponent's attack misses, count it.",
+      "Also count the misses you answered with a dash-in and a punish.",
+      "Write both numbers in the block note."
+    ],
+    "successCriteria": "Criteria met when you have both counts for both matches and answered at least one miss in each match.",
+    "scoring": "pass-fail",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about noticing whiffs. Forge cannot count whiffs for you: replay event parsing is not implemented.",
+      "confidence": "medium",
+      "limitations": "Self-reported counts. No claim is made about how many frames a whiff window lasts.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "nt-centre-check",
+    "title": "Centre check",
+    "dimension": "neutral",
+    "tier": 2,
+    "minutes": 5,
+    "summary": "After each stock in two matches, note whether you were closer to centre stage.",
+    "steps": [
+      "Play two casual matches.",
+      "Each time a stock ends, note whether you were closer to the centre of the stage than your opponent at that moment.",
+      "At the end of each match, tally how many stocks ended with you closer to the centre.",
+      "Rate how consistent your positioning was."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means you were closer to centre stage for most stocks.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about stage position.",
+      "confidence": "medium",
+      "limitations": "Self-reported and approximate; stage centre matters differently on different stages.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "cp-intention-set",
+    "title": "One-line intention",
+    "dimension": "composure",
+    "tier": 1,
+    "minutes": 2,
+    "summary": "Write one sentence for the session before you queue, and read it before every set.",
+    "steps": [
+      "Open Ranked and start a session.",
+      "Write one sentence describing what you will do well today — not a rank you want.",
+      "Read it before each set.",
+      "Rate how consistently you remembered it during the session."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means you read and used the intention before most sets.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about pre-session intentions.",
+      "confidence": "medium",
+      "limitations": "Self-reported; the intention is stored only in your local ranked session.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "cp-two-loss-pause",
+    "title": "Two-loss pause",
+    "dimension": "composure",
+    "tier": 1,
+    "minutes": 6,
+    "summary": "When you lose two sets in a row, pause before deciding to continue.",
+    "steps": [
+      "Agree to this rule before queueing: after two losses in a row, leave the queue.",
+      "Stand up and step away from the screen for one minute.",
+      "Write one line about what happened in the losses.",
+      "Decide deliberately whether to continue or stop, and end the session in Forge if you stop."
+    ],
+    "successCriteria": "Criteria met when you followed the pause after your next two-loss run.",
+    "scoring": "pass-fail",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task. Forge's ranked screen tracks loss streaks against your stopping rule.",
+      "confidence": "medium",
+      "limitations": "Self-reported. This is a habit rule, not a claim about win rates.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "cp-reset-breath",
+    "title": "Between-set reset",
+    "dimension": "composure",
+    "tier": 2,
+    "minutes": 3,
+    "summary": "Four slow breaths between sets: in for four, hold for four, out for four, hold for four.",
+    "steps": [
+      "Before the next set, put the controller down.",
+      "Breathe in for a count of four, hold for four, out for four, hold for four.",
+      "Repeat four times.",
+      "Pick the set up again only when you are ready."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means you did the reset before most sets.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task; a simple paced-breathing exercise.",
+      "confidence": "low",
+      "limitations": "Self-reported. Not a clinical or medical recommendation.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rv-one-marker-now",
+    "title": "One marker, now",
+    "dimension": "review",
+    "tier": 1,
+    "minutes": 4,
+    "summary": "After your next set, write exactly one timestamped marker before queueing again.",
+    "steps": [
+      "Finish a set.",
+      "Open Review and create a note for it.",
+      "Add one marker: the time in the replay (or your best guess), a tag and what happened.",
+      "Save the note, then decide whether to queue again."
+    ],
+    "successCriteria": "Criteria met when a saved note has at least one marker with a tag and a sentence.",
+    "scoring": "pass-fail",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task using Forge's Review screen.",
+      "confidence": "medium",
+      "limitations": "Self-reported. Markers are your observations; Forge does not verify them against replay data.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rv-note-three",
+    "title": "Three-marker note",
+    "dimension": "review",
+    "tier": 1,
+    "minutes": 8,
+    "summary": "Turn one match into three specific markers, a short summary and one next action.",
+    "steps": [
+      "Open Review and start a new note.",
+      "Add three markers: give a time (or leave it blank), pick a tag and describe what happened in one sentence.",
+      "Write a two-sentence summary of the match.",
+      "Write one next action you can practise in your next session."
+    ],
+    "successCriteria": "Criteria met when the saved note has at least three markers with text, a summary and a next action.",
+    "scoring": "pass-fail",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task. Forge stores notes locally and can export them as a .forge.json sidecar.",
+      "confidence": "medium",
+      "limitations": "Self-reported. A note is evidence of what you noticed, not proof of what happened in the match.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rv-one-question",
+    "title": "One-question review",
+    "dimension": "review",
+    "tier": 2,
+    "minutes": 10,
+    "summary": "Watch three minutes of one replay with a single question in mind.",
+    "steps": [
+      "Choose one question, for example: where did I get hit for free?",
+      "Watch three minutes of one replay with only that question in mind.",
+      "Write the answer in the note summary, with one marker per example you find.",
+      "Write a next action based only on what you saw."
+    ],
+    "successCriteria": "Criteria met when the note answers the question and each example has its own marker.",
+    "scoring": "pass-fail",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task done in the game's own replay viewer, then written up in Forge.",
+      "confidence": "medium",
+      "limitations": "Forge does not decode replay files, so the watch-through happens in the game.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rv-weekly-rollup",
+    "title": "Weekly rollup",
+    "dimension": "review",
+    "tier": 3,
+    "minutes": 10,
+    "summary": "Re-read the week's notes and write the one pattern that repeats.",
+    "steps": [
+      "Open Review and re-read every note from the past seven days.",
+      "Look for the one thing that appears in at least two notes.",
+      "Write it as a new note titled 'Weekly pattern', with one marker for each time it appeared.",
+      "Set the next action to the drill or rule that addresses it."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means the pattern is specific enough to act on.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task built on the notes you wrote in Review.",
+      "confidence": "medium",
+      "limitations": "Self-reported. Fewer than three notes this week makes the rollup less useful.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "cs-ten-minute-block",
+    "title": "Ten-minute block",
+    "dimension": "consistency",
+    "tier": 1,
+    "minutes": 10,
+    "summary": "One drill, one timer, ten minutes, phone face down.",
+    "steps": [
+      "Pick one drill from Today.",
+      "Set a ten-minute timer and put your phone face down.",
+      "Run the drill until the timer ends.",
+      "Log the result in Forge straight away."
+    ],
+    "successCriteria": "Criteria met when the timer ran out with the drill finished and logged.",
+    "scoring": "pass-fail",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about short, finished blocks.",
+      "confidence": "medium",
+      "limitations": "Self-reported.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "cs-warmup-five",
+    "title": "Five-minute warm-up",
+    "dimension": "consistency",
+    "tier": 1,
+    "minutes": 5,
+    "summary": "Five minutes of movement in Training Mode before you queue for ranked.",
+    "steps": [
+      "Before queueing for ranked, open Training Mode.",
+      "Move for five minutes: dashes, jumps, fast-falls and platform landings, with no attacks needed.",
+      "Keep the timer visible.",
+      "Rate how consistently you warmed up before ranked this week."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means you warmed up before most ranked sessions.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about a consistent pre-ranked routine.",
+      "confidence": "medium",
+      "limitations": "Self-reported; not a claim about warm-up effects on performance.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "cs-same-slot",
+    "title": "Same slot",
+    "dimension": "consistency",
+    "tier": 2,
+    "minutes": 5,
+    "summary": "Give your next three planned sessions the same time of day.",
+    "steps": [
+      "Look at your weekly session target in Settings.",
+      "Choose a time of day that fits it and put the next three sessions in your calendar at that time.",
+      "After the third session, count how many happened at that slot.",
+      "Rate how well the fixed slot worked for you."
+    ],
+    "successCriteria": "A 3 or better on the 1–5 rating means at least two of the three sessions happened in the slot.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task about scheduling. Forge does not send reminders.",
+      "confidence": "low",
+      "limitations": "Self-reported; the slot and calendar live outside Forge.",
+      "retrievedAt": null
+    }
+  }
+]

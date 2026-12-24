@@ -1,0 +1,854 @@
+{
+  "policy": {
+    "origin": "Forge file-handling policy — capability registry (v3 remake)",
+    "status": "authored",
+    "patchScope": "patch-independent",
+    "evidence": "Authored from the requested file-type list. Support levels state what this build actually reads, writes or plays: packages/core/src/backup.ts (JSON backup in/out), packages/core/src/reports.ts (Markdown, CSV, JSON Lines export) and the Replay viewer (apps/web/src/features/Replays.tsx) for local video playback.",
+    "confidence": "high",
+    "limitations": "Recognised is not supported: 'catalogued' formats are listed for reference only — Forge never opens, parses, runs, stores or writes them. 'filename-only' means Forge keeps the file name in a replay note and never opens the file. 'blocked' formats are refused by design. 'viewer' means the file is played on-device in the Replay viewer by the app's built-in media player, and only if that player supports the codec; Forge never decodes .bhreplay or .replay game replays and is not a video editor, audio analyser, database client, ML runtime, packet-capture tool or script host.",
+    "retrievedAt": null
+  },
+  "categories": [
+    {
+      "id": "replay",
+      "label": "Replay & gameplay data"
+    },
+    {
+      "id": "video",
+      "label": "Video & frame capture"
+    },
+    {
+      "id": "audio",
+      "label": "Audio & timing"
+    },
+    {
+      "id": "reports",
+      "label": "Reports & analysis"
+    },
+    {
+      "id": "ml",
+      "label": "Ghost AI & ML"
+    },
+    {
+      "id": "curriculum",
+      "label": "Plans & curriculum"
+    },
+    {
+      "id": "database",
+      "label": "Databases & analytics"
+    },
+    {
+      "id": "tooling",
+      "label": "Engines, tools & scripting"
+    },
+    {
+      "id": "ui",
+      "label": "UI & overlays"
+    },
+    {
+      "id": "security",
+      "label": "Security & keys"
+    },
+    {
+      "id": "network",
+      "label": "Networking & match data"
+    },
+    {
+      "id": "simulation",
+      "label": "Simulation & hitboxes"
+    }
+  ],
+  "types": [
+    {
+      "ext": "bin",
+      "label": "Binary blob",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Opaque binary; Forge does not parse it."
+    },
+    {
+      "ext": "bhreplay",
+      "label": "Brawlhalla replay",
+      "category": "replay",
+      "support": "filename-only",
+      "note": "You can type the file name into a replay note to find it later; Forge never opens or decodes it."
+    },
+    {
+      "ext": "replay",
+      "label": "Replay file",
+      "category": "replay",
+      "support": "filename-only",
+      "note": "Name only, like .bhreplay: replay notes reference the file, Forge never opens or decodes it."
+    },
+    {
+      "ext": "rpl",
+      "label": "Replay file (other games)",
+      "category": "replay",
+      "support": "filename-only",
+      "note": "Name only: kept as a reference in replay notes, never opened."
+    },
+    {
+      "ext": "protobuf",
+      "label": "Protocol Buffers message",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Not decoded; no schema is bundled."
+    },
+    {
+      "ext": "msgpack",
+      "label": "MessagePack data",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Not decoded."
+    },
+    {
+      "ext": "xml",
+      "label": "XML document",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Forge does not import or export XML."
+    },
+    {
+      "ext": "log",
+      "label": "Plain-text log",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Not imported; notes are typed by you."
+    },
+    {
+      "ext": "cap",
+      "label": "Captured input stream",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Input capture; Forge records no inputs and never reads one."
+    },
+    {
+      "ext": "trace",
+      "label": "Event trace",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Not imported or exported."
+    },
+    {
+      "ext": "dat",
+      "label": "Generic binary data",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Opaque binary; not parsed."
+    },
+    {
+      "ext": "mcap",
+      "label": "Multi-capture container",
+      "category": "replay",
+      "support": "catalogued",
+      "note": "Not parsed."
+    },
+    {
+      "ext": "mp4",
+      "label": "MP4 video",
+      "category": "video",
+      "support": "viewer",
+      "note": "Plays on-device in the Replay viewer with the built-in media player; H.264/AAC is the safest codec choice. The file is never uploaded."
+    },
+    {
+      "ext": "webm",
+      "label": "WebM video",
+      "category": "video",
+      "support": "viewer",
+      "note": "Plays on-device in the Replay viewer (VP8/VP9/AV1 with Vorbis or Opus). The file is never uploaded."
+    },
+    {
+      "ext": "mkv",
+      "label": "Matroska video",
+      "category": "video",
+      "support": "viewer",
+      "note": "Plays in the Replay viewer only when the built-in media player supports the Matroska codec (often VP9/Opus); H.264 in MKV usually fails, and the viewer then says so."
+    },
+    {
+      "ext": "mov",
+      "label": "QuickTime video",
+      "category": "video",
+      "support": "viewer",
+      "note": "Plays in the Replay viewer only when the built-in media player supports the QuickTime codec (often H.264/AAC on one platform and not another)."
+    },
+    {
+      "ext": "avi",
+      "label": "AVI video",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Forge does not open videos or extract frames."
+    },
+    {
+      "ext": "flv",
+      "label": "Flash video",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Not opened; no scrubbing or frame extraction."
+    },
+    {
+      "ext": "ts",
+      "label": "MPEG transport stream",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Not opened or parsed."
+    },
+    {
+      "ext": "bmp",
+      "label": "Bitmap image",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Forge does not import images or frames."
+    },
+    {
+      "ext": "tiff",
+      "label": "TIFF image",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Not imported."
+    },
+    {
+      "ext": "exr",
+      "label": "OpenEXR HDR frame",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Not imported; no HDR frame pipeline."
+    },
+    {
+      "ext": "apng",
+      "label": "Animated PNG",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Not opened; Forge exports no highlights."
+    },
+    {
+      "ext": "heatmap",
+      "label": "Heatmap data",
+      "category": "video",
+      "support": "catalogued",
+      "note": "Forge records no positional data and draws no heatmaps."
+    },
+    {
+      "ext": "wav",
+      "label": "WAV audio",
+      "category": "audio",
+      "support": "catalogued",
+      "note": "Forge does not open audio or detect hit sounds."
+    },
+    {
+      "ext": "flac",
+      "label": "FLAC audio",
+      "category": "audio",
+      "support": "catalogued",
+      "note": "Not opened or analysed."
+    },
+    {
+      "ext": "mp3",
+      "label": "MP3 audio",
+      "category": "audio",
+      "support": "catalogued",
+      "note": "Not opened or analysed."
+    },
+    {
+      "ext": "ogg",
+      "label": "Ogg audio",
+      "category": "audio",
+      "support": "catalogued",
+      "note": "Not opened or analysed."
+    },
+    {
+      "ext": "aiff",
+      "label": "AIFF audio",
+      "category": "audio",
+      "support": "catalogued",
+      "note": "Not opened or analysed."
+    },
+    {
+      "ext": "cue",
+      "label": "Cue / timing markers",
+      "category": "audio",
+      "support": "catalogued",
+      "note": "Not imported; replay markers are stored as seconds inside your saved state."
+    },
+    {
+      "ext": "json",
+      "label": "JSON data",
+      "category": "reports",
+      "support": "import-export",
+      "note": "Forge's own backup (sage-forge-backup-*.json) is written and restored here; any other JSON is rejected on restore."
+    },
+    {
+      "ext": "csv",
+      "label": "CSV table",
+      "category": "reports",
+      "support": "export",
+      "note": "Forge exports the drill log and ranked sets as CSV. CSV is not imported."
+    },
+    {
+      "ext": "md",
+      "label": "Markdown document",
+      "category": "reports",
+      "support": "export",
+      "note": "Forge exports an analysis report as Markdown. Markdown is not imported."
+    },
+    {
+      "ext": "jsonl",
+      "label": "JSON Lines log",
+      "category": "reports",
+      "support": "export",
+      "note": "Forge exports every log record as one JSON object per line. Not imported."
+    },
+    {
+      "ext": "yaml",
+      "label": "YAML document",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Not imported or exported; content bundles are compiled into the app."
+    },
+    {
+      "ext": "xlsx",
+      "label": "Excel workbook",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Not read or written. Use the CSV exports instead."
+    },
+    {
+      "ext": "pdf",
+      "label": "PDF document",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Forge does not generate PDFs; print the Markdown report from another app if needed."
+    },
+    {
+      "ext": "html",
+      "label": "HTML document",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Forge does not export or render HTML files."
+    },
+    {
+      "ext": "rst",
+      "label": "reStructuredText",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Not exported."
+    },
+    {
+      "ext": "tex",
+      "label": "LaTeX source",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Not exported."
+    },
+    {
+      "ext": "rmd",
+      "label": "R Markdown",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Not exported."
+    },
+    {
+      "ext": "svg",
+      "label": "SVG vector diagram",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Forge does not export SVG diagrams."
+    },
+    {
+      "ext": "geojson",
+      "label": "GeoJSON spatial data",
+      "category": "reports",
+      "support": "catalogued",
+      "note": "Forge records no spatial or movement-path data."
+    },
+    {
+      "ext": "pt",
+      "label": "PyTorch checkpoint",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No ML runtime is bundled; ghost AI does not exist in this build."
+    },
+    {
+      "ext": "onnx",
+      "label": "ONNX model",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No model runtime is bundled; never loaded."
+    },
+    {
+      "ext": "h5",
+      "label": "HDF5 data",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No HDF5 reader is bundled; never loaded."
+    },
+    {
+      "ext": "hdf5",
+      "label": "HDF5 data",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No HDF5 reader is bundled; never loaded."
+    },
+    {
+      "ext": "pkl",
+      "label": "Python pickle",
+      "category": "ml",
+      "support": "blocked",
+      "note": "Pickle files can run arbitrary code when loaded. Forge never opens them."
+    },
+    {
+      "ext": "pickle",
+      "label": "Python pickle",
+      "category": "ml",
+      "support": "blocked",
+      "note": "Pickle files can run arbitrary code when loaded. Forge never opens them."
+    },
+    {
+      "ext": "npy",
+      "label": "NumPy array",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No array runtime is bundled; never loaded."
+    },
+    {
+      "ext": "npz",
+      "label": "NumPy archive",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No array runtime is bundled; never loaded."
+    },
+    {
+      "ext": "tfrecord",
+      "label": "TensorFlow record",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No TensorFlow runtime is bundled; never loaded."
+    },
+    {
+      "ext": "ckpt",
+      "label": "Model checkpoint",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No ML runtime is bundled; never loaded."
+    },
+    {
+      "ext": "weights",
+      "label": "Raw model weights",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No ML runtime is bundled; never loaded."
+    },
+    {
+      "ext": "model",
+      "label": "Generic model container",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "No ML runtime is bundled; never loaded."
+    },
+    {
+      "ext": "binproto",
+      "label": "Binary protobuf (ML)",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "Not decoded."
+    },
+    {
+      "ext": "arff",
+      "label": "ARFF dataset",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "Not imported; Forge trains no models."
+    },
+    {
+      "ext": "svm",
+      "label": "SVM data",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "Not imported; Forge trains no models."
+    },
+    {
+      "ext": "pbtxt",
+      "label": "Text protobuf",
+      "category": "ml",
+      "support": "catalogued",
+      "note": "Not imported or exported."
+    },
+    {
+      "ext": "toml",
+      "label": "TOML config",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Not imported; plans and drills are compiled into the app."
+    },
+    {
+      "ext": "ini",
+      "label": "INI config",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Not imported."
+    },
+    {
+      "ext": "txt",
+      "label": "Plain text",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Not imported; notes are typed into Forge directly."
+    },
+    {
+      "ext": "cfg",
+      "label": "Config file",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Not imported."
+    },
+    {
+      "ext": "profile",
+      "label": "Player skill profile",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Name only: your player card lives in saved state and the JSON backup, not in a .profile file."
+    },
+    {
+      "ext": "plan",
+      "label": "Training plan",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Name only: Forge has no .plan file format; plans are generated from your check-in and saved state."
+    },
+    {
+      "ext": "flow",
+      "label": "Drill flowchart",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Name only: no flowchart files are read or written."
+    },
+    {
+      "ext": "graphml",
+      "label": "Dependency graph",
+      "category": "curriculum",
+      "support": "catalogued",
+      "note": "Not imported or exported."
+    },
+    {
+      "ext": "sqlite",
+      "label": "SQLite database",
+      "category": "database",
+      "support": "catalogued",
+      "note": "Forge keeps state in local storage, not SQLite, and never opens database files."
+    },
+    {
+      "ext": "sql",
+      "label": "SQL script",
+      "category": "database",
+      "support": "catalogued",
+      "note": "SQL text is never executed."
+    },
+    {
+      "ext": "db",
+      "label": "Database file",
+      "category": "database",
+      "support": "catalogued",
+      "note": "Never opened."
+    },
+    {
+      "ext": "parquet",
+      "label": "Parquet table",
+      "category": "database",
+      "support": "catalogued",
+      "note": "No Parquet reader or writer is bundled."
+    },
+    {
+      "ext": "feather",
+      "label": "Feather table",
+      "category": "database",
+      "support": "catalogued",
+      "note": "No Feather reader or writer is bundled."
+    },
+    {
+      "ext": "orc",
+      "label": "ORC table",
+      "category": "database",
+      "support": "catalogued",
+      "note": "Not read or written."
+    },
+    {
+      "ext": "mdb",
+      "label": "Access database",
+      "category": "database",
+      "support": "catalogued",
+      "note": "Never opened."
+    },
+    {
+      "ext": "tsv",
+      "label": "Tab-separated table",
+      "category": "database",
+      "support": "catalogued",
+      "note": "Not exported; use the CSV exports."
+    },
+    {
+      "ext": "arrow",
+      "label": "Apache Arrow",
+      "category": "database",
+      "support": "catalogued",
+      "note": "Not read or written."
+    },
+    {
+      "ext": "exe",
+      "label": "Windows executable",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Forge never runs executables or loads native plugins."
+    },
+    {
+      "ext": "dll",
+      "label": "Windows library",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Plugins and native libraries are never loaded."
+    },
+    {
+      "ext": "so",
+      "label": "Shared library",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Plugins and native libraries are never loaded."
+    },
+    {
+      "ext": "wasm",
+      "label": "WebAssembly module",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Forge loads no WebAssembly plugins or replay tools."
+    },
+    {
+      "ext": "app",
+      "label": "macOS application",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Forge never launches application bundles."
+    },
+    {
+      "ext": "bat",
+      "label": "Batch script",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Scripts are never run by Forge."
+    },
+    {
+      "ext": "sh",
+      "label": "Shell script",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Scripts are never run by Forge."
+    },
+    {
+      "ext": "ps1",
+      "label": "PowerShell script",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Scripts are never run by Forge."
+    },
+    {
+      "ext": "py",
+      "label": "Python script",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Forge embeds no Python interpreter; the optional sidecar is a design stub and is not started by the app."
+    },
+    {
+      "ext": "js",
+      "label": "JavaScript file",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "Forge never loads user scripts into its interface."
+    },
+    {
+      "ext": "lua",
+      "label": "Lua script",
+      "category": "tooling",
+      "support": "blocked",
+      "note": "No Lua interpreter is bundled; custom drill scripts are not run."
+    },
+    {
+      "ext": "css",
+      "label": "Stylesheet",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Styles are compiled into the app; custom stylesheets are not loaded."
+    },
+    {
+      "ext": "scss",
+      "label": "Sass stylesheet",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Not loaded; themes are not user-editable files."
+    },
+    {
+      "ext": "ttf",
+      "label": "TrueType font",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Forge uses its bundled fonts and loads no custom fonts."
+    },
+    {
+      "ext": "otf",
+      "label": "OpenType font",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Forge uses its bundled fonts and loads no custom fonts."
+    },
+    {
+      "ext": "ico",
+      "label": "Icon file",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Forge does not import icons; artwork ships with the build."
+    },
+    {
+      "ext": "png",
+      "label": "PNG image",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Forge does not import images; bundled artwork ships with the build."
+    },
+    {
+      "ext": "qml",
+      "label": "Qt Quick markup",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Not loaded; the interface is React, not QML."
+    },
+    {
+      "ext": "glsl",
+      "label": "Shader source",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Not loaded; no shader pipeline."
+    },
+    {
+      "ext": "blend",
+      "label": "Blender scene",
+      "category": "ui",
+      "support": "catalogued",
+      "note": "Not loaded; no 3D or hitbox visualiser."
+    },
+    {
+      "ext": "pem",
+      "label": "PEM key or certificate",
+      "category": "security",
+      "support": "blocked",
+      "note": "Keys are never imported or stored. Forge backups use a plain checksum, not encryption."
+    },
+    {
+      "ext": "key",
+      "label": "Encryption key",
+      "category": "security",
+      "support": "blocked",
+      "note": "Forge never asks for, imports or stores keys."
+    },
+    {
+      "ext": "cert",
+      "label": "Certificate",
+      "category": "security",
+      "support": "blocked",
+      "note": "Never imported; Forge adds no certificate authorities."
+    },
+    {
+      "ext": "sig",
+      "label": "Signature file",
+      "category": "security",
+      "support": "blocked",
+      "note": "Never imported; backup integrity is a checksum, not a signature."
+    },
+    {
+      "ext": "hash",
+      "label": "Hash / checksum file",
+      "category": "security",
+      "support": "blocked",
+      "note": "Never imported; checksums are computed inside backups."
+    },
+    {
+      "ext": "enc",
+      "label": "Encrypted data",
+      "category": "security",
+      "support": "blocked",
+      "note": "Never imported; Forge cannot decrypt files and does not encrypt your notes."
+    },
+    {
+      "ext": "aes",
+      "label": "AES-encrypted data",
+      "category": "security",
+      "support": "blocked",
+      "note": "Never imported; Forge does not encrypt your notes."
+    },
+    {
+      "ext": "pcap",
+      "label": "Packet capture",
+      "category": "network",
+      "support": "blocked",
+      "note": "Refused: online match captures contain other players' traffic and raise privacy and terms-of-service problems. Forge never opens packet captures."
+    },
+    {
+      "ext": "netlog",
+      "label": "Network log",
+      "category": "network",
+      "support": "catalogued",
+      "note": "Forge does not capture or analyse network traffic."
+    },
+    {
+      "ext": "rtc",
+      "label": "Real-time communication log",
+      "category": "network",
+      "support": "catalogued",
+      "note": "Not captured or analysed."
+    },
+    {
+      "ext": "latency",
+      "label": "Latency profile",
+      "category": "network",
+      "support": "catalogued",
+      "note": "Forge does not measure lag, rollback or latency."
+    },
+    {
+      "ext": "hitbox",
+      "label": "Hitbox data",
+      "category": "simulation",
+      "support": "catalogued",
+      "note": "No hitbox data is stored; Forge makes no frame or hitbox claims."
+    },
+    {
+      "ext": "hurtbox",
+      "label": "Hurtbox map",
+      "category": "simulation",
+      "support": "catalogued",
+      "note": "No hurtbox data is stored."
+    },
+    {
+      "ext": "sim",
+      "label": "Simulation state",
+      "category": "simulation",
+      "support": "catalogued",
+      "note": "No simulation engine is bundled."
+    },
+    {
+      "ext": "phys",
+      "label": "Physics data",
+      "category": "simulation",
+      "support": "catalogued",
+      "note": "Not read or written."
+    },
+    {
+      "ext": "mesh",
+      "label": "3D mesh",
+      "category": "simulation",
+      "support": "catalogued",
+      "note": "Not loaded."
+    },
+    {
+      "ext": "collider",
+      "label": "Collision data",
+      "category": "simulation",
+      "support": "catalogued",
+      "note": "Not read or written."
+    }
+  ]
+}

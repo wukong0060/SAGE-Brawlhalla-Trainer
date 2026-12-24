@@ -1,0 +1,74 @@
+{
+  "provenanceNote": "The Chosen-bot ladder is a Forge-authored practice progression. Menu names for bot behaviour and difficulty can differ between game versions and patches; if a name does not match, pick the closest setting.",
+  "ladderProvenance": {
+    "origin": "Forge-authored training design (v3 remake)",
+    "status": "authored",
+    "patchScope": "Describes practice tasks, not exact menu labels; Training Mode options may change between patches.",
+    "evidence": "Training-design progression from a predictable bot to the hardest setting available.",
+    "confidence": "low",
+    "limitations": "Difficulty labels and bot behaviour are not verified against a specific patch. The player judges whether a gate is met.",
+    "retrievedAt": null
+  },
+  "tiers": [
+    {
+      "id": "bot-still",
+      "name": "Gate 1 · Still target",
+      "order": 1,
+      "summary": "Land your own practice setups on a bot that does not move.",
+      "criteria": [
+        "In Training Mode with the bot standing still, land the three practice sequences you use most, in a row, without dropping one.",
+        "Repeat from the opposite side of the stage."
+      ],
+      "passesRequired": 2,
+      "drillIds": ["mv-dash-lines", "nt-mirror-gap"]
+    },
+    {
+      "id": "bot-moving",
+      "name": "Gate 2 · Moving bot",
+      "order": 2,
+      "summary": "Keep your spacing and answer missed attacks against a bot that walks.",
+      "criteria": [
+        "Against a walking bot, hold a consistent gap for 30 seconds without being hit.",
+        "Answer five of the bot's missed attacks with a dash-in and a punish."
+      ],
+      "passesRequired": 2,
+      "drillIds": ["nt-mirror-gap", "nt-whiff-watch"]
+    },
+    {
+      "id": "bot-easy",
+      "name": "Gate 3 · Easy bot, full stock",
+      "order": 3,
+      "summary": "Win a full match against the easiest bot difficulty without losing a stock.",
+      "criteria": [
+        "Win a match against the Easy bot difficulty without losing a stock.",
+        "Win a second match on a different stage."
+      ],
+      "passesRequired": 2,
+      "drillIds": ["mv-platform-ladder", "rc-wall-return"]
+    },
+    {
+      "id": "bot-medium",
+      "name": "Gate 4 · Medium bot, one stock",
+      "order": 4,
+      "summary": "Win against the Medium bot while dropping at most one stock.",
+      "criteria": [
+        "Win a match against the Medium bot difficulty losing at most one stock.",
+        "In that match, return to the stage from at least three offstage launches."
+      ],
+      "passesRequired": 3,
+      "drillIds": ["rc-wall-return", "rc-low-return"]
+    },
+    {
+      "id": "bot-hard",
+      "name": "Gate 5 · Hard bot, full stock",
+      "order": 5,
+      "summary": "Beat the hardest bot difficulty your game offers, then review the match.",
+      "criteria": [
+        "Win a match against the Hard bot difficulty (or the highest your version offers) without resetting mid-match.",
+        "Write one Review note with at least three markers from that match."
+      ],
+      "passesRequired": 2,
+      "drillIds": ["rv-note-three", "rc-low-return"]
+    }
+  ]
+}

@@ -1,0 +1,1439 @@
+{
+  "legends": [
+    {
+      "id": "bodvar",
+      "name": "Bödvar",
+      "brawlhallaId": 3,
+      "weaponIds": [
+        "hammer",
+        "sword"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 6,
+        "defense": 5,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/bodvar.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "cassidy",
+      "name": "Cassidy",
+      "brawlhallaId": 4,
+      "weaponIds": [
+        "blasters",
+        "hammer"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 8,
+        "defense": 4,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/cassidy.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "orion",
+      "name": "Orion",
+      "brawlhallaId": 5,
+      "weaponIds": [
+        "rocket-lance",
+        "spear"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 6,
+        "defense": 6,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/orion.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "lord-vraxx",
+      "name": "Lord Vraxx",
+      "brawlhallaId": 6,
+      "weaponIds": [
+        "rocket-lance",
+        "blasters"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 8,
+        "defense": 4,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_VraxxM-1.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gnash",
+      "name": "Gnash",
+      "brawlhallaId": 7,
+      "weaponIds": [
+        "hammer",
+        "spear"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 3,
+        "defense": 5,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/gnash.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "queen-nai",
+      "name": "Queen Nai",
+      "brawlhallaId": 8,
+      "weaponIds": [
+        "spear",
+        "katars"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 4,
+        "defense": 8,
+        "speed": 3
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/nai.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "lucien",
+      "name": "Lucien",
+      "brawlhallaId": 9,
+      "weaponIds": [
+        "katars",
+        "blasters"
+      ],
+      "stats": {
+        "strength": 3,
+        "dexterity": 5,
+        "defense": 6,
+        "speed": 8
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/lucien.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "hattori",
+      "name": "Hattori",
+      "brawlhallaId": 10,
+      "weaponIds": [
+        "sword",
+        "spear"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 6,
+        "defense": 4,
+        "speed": 8
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/hattori.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "sir-roland",
+      "name": "Sir Roland",
+      "brawlhallaId": 11,
+      "weaponIds": [
+        "rocket-lance",
+        "sword"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 5,
+        "defense": 8,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/roland.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "scarlet",
+      "name": "Scarlet",
+      "brawlhallaId": 12,
+      "weaponIds": [
+        "hammer",
+        "rocket-lance"
+      ],
+      "stats": {
+        "strength": 8,
+        "dexterity": 5,
+        "defense": 5,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/scarlet.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "thatch",
+      "name": "Thatch",
+      "brawlhallaId": 13,
+      "weaponIds": [
+        "sword",
+        "blasters"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 5,
+        "defense": 3,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/thatch.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "ada",
+      "name": "Ada",
+      "brawlhallaId": 14,
+      "weaponIds": [
+        "blasters",
+        "spear"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 7,
+        "defense": 3,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/ada.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "sentinel",
+      "name": "Sentinel",
+      "brawlhallaId": 15,
+      "weaponIds": [
+        "hammer",
+        "katars"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 4,
+        "defense": 7,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/sentinel.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "teros",
+      "name": "Teros",
+      "brawlhallaId": 16,
+      "weaponIds": [
+        "axe",
+        "hammer"
+      ],
+      "stats": {
+        "strength": 8,
+        "dexterity": 3,
+        "defense": 6,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/teros.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "brawlhallaId": 18,
+      "weaponIds": [
+        "bow",
+        "katars"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 6,
+        "defense": 3,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ElfM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "brynn",
+      "name": "Brynn",
+      "brawlhallaId": 19,
+      "weaponIds": [
+        "axe",
+        "spear"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 5,
+        "defense": 5,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ValkyrieM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "asuri",
+      "name": "Asuri",
+      "brawlhallaId": 20,
+      "weaponIds": [
+        "katars",
+        "sword"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 7,
+        "defense": 5,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_CatM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "barraza",
+      "name": "Barraza",
+      "brawlhallaId": 21,
+      "weaponIds": [
+        "axe",
+        "blasters"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 4,
+        "defense": 8,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ApocM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "ulgrim",
+      "name": "Ulgrim",
+      "brawlhallaId": 22,
+      "weaponIds": [
+        "axe",
+        "rocket-lance"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 3,
+        "defense": 7,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_DwarfM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "azoth",
+      "name": "Azoth",
+      "brawlhallaId": 23,
+      "weaponIds": [
+        "bow",
+        "axe"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 5,
+        "defense": 6,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_AzothM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "koji",
+      "name": "Koji",
+      "brawlhallaId": 24,
+      "weaponIds": [
+        "bow",
+        "sword"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 8,
+        "defense": 4,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_SamuraiM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "diana",
+      "name": "Diana",
+      "brawlhallaId": 25,
+      "weaponIds": [
+        "bow",
+        "blasters"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 6,
+        "defense": 5,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_MonsterHunterM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "jhala",
+      "name": "Jhala",
+      "brawlhallaId": 26,
+      "weaponIds": [
+        "axe",
+        "sword"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 7,
+        "defense": 3,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_BarbarianM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "kor",
+      "name": "Kor",
+      "brawlhallaId": 28,
+      "weaponIds": [
+        "gauntlets",
+        "hammer"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 5,
+        "defense": 7,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_GolemM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "wu-shang",
+      "name": "Wu Shang",
+      "brawlhallaId": 29,
+      "weaponIds": [
+        "gauntlets",
+        "spear"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 7,
+        "defense": 5,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_MonkM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "val",
+      "name": "Val",
+      "brawlhallaId": 30,
+      "weaponIds": [
+        "gauntlets",
+        "sword"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 5,
+        "defense": 6,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ValM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "ragnir",
+      "name": "Ragnir",
+      "brawlhallaId": 31,
+      "weaponIds": [
+        "katars",
+        "axe"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 6,
+        "defense": 6,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_DragonM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "cross",
+      "name": "Cross",
+      "brawlhallaId": 32,
+      "weaponIds": [
+        "blasters",
+        "gauntlets"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 4,
+        "defense": 6,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_CrossM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "mirage",
+      "name": "Mirage",
+      "brawlhallaId": 33,
+      "weaponIds": [
+        "scythe",
+        "spear"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 6,
+        "defense": 4,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_AssassinM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "nix",
+      "name": "Nix",
+      "brawlhallaId": 34,
+      "weaponIds": [
+        "scythe",
+        "blasters"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 5,
+        "defense": 7,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ReaperM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "mordex",
+      "name": "Mordex",
+      "brawlhallaId": 35,
+      "weaponIds": [
+        "scythe",
+        "gauntlets"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 4,
+        "defense": 5,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_WerewolfM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "yumiko",
+      "name": "Yumiko",
+      "brawlhallaId": 36,
+      "weaponIds": [
+        "bow",
+        "hammer"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 7,
+        "defense": 4,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_KitsuneM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "artemis",
+      "name": "Artemis",
+      "brawlhallaId": 37,
+      "weaponIds": [
+        "rocket-lance",
+        "scythe"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 5,
+        "defense": 4,
+        "speed": 8
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_SpaceHunterM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "caspian",
+      "name": "Caspian",
+      "brawlhallaId": 38,
+      "weaponIds": [
+        "gauntlets",
+        "katars"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 5,
+        "defense": 4,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ThiefM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "sidra",
+      "name": "Sidra",
+      "brawlhallaId": 39,
+      "weaponIds": [
+        "cannon",
+        "sword"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 4,
+        "defense": 6,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_CorsairM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "xull",
+      "name": "Xull",
+      "brawlhallaId": 40,
+      "weaponIds": [
+        "cannon",
+        "axe"
+      ],
+      "stats": {
+        "strength": 9,
+        "dexterity": 4,
+        "defense": 5,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_BruteM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "isaiah",
+      "name": "Isaiah",
+      "brawlhallaId": 41,
+      "weaponIds": [
+        "cannon",
+        "blasters"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 6,
+        "defense": 7,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_SoldierM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "kaya",
+      "name": "Kaya",
+      "brawlhallaId": 42,
+      "weaponIds": [
+        "spear",
+        "bow"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 4,
+        "defense": 7,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_InuitM-1.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "jiro",
+      "name": "Jiro",
+      "brawlhallaId": 43,
+      "weaponIds": [
+        "sword",
+        "scythe"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 7,
+        "defense": 3,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ShinobiM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "lin-fei",
+      "name": "Lin Fei",
+      "brawlhallaId": 44,
+      "weaponIds": [
+        "katars",
+        "cannon"
+      ],
+      "stats": {
+        "strength": 3,
+        "dexterity": 8,
+        "defense": 4,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_WuxiaM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "zariel",
+      "name": "Zariel",
+      "brawlhallaId": 45,
+      "weaponIds": [
+        "gauntlets",
+        "bow"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 4,
+        "defense": 7,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_CelestialM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "rayman",
+      "name": "Rayman",
+      "brawlhallaId": 46,
+      "weaponIds": [
+        "gauntlets",
+        "axe"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 5,
+        "defense": 6,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_RaymanM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "dusk",
+      "name": "Dusk",
+      "brawlhallaId": 47,
+      "weaponIds": [
+        "spear",
+        "orb"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 7,
+        "defense": 4,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ElfwarM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "fait",
+      "name": "Fait",
+      "brawlhallaId": 48,
+      "weaponIds": [
+        "scythe",
+        "orb"
+      ],
+      "stats": {
+        "strength": 7,
+        "dexterity": 4,
+        "defense": 4,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_SpellwitchM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "thor",
+      "name": "Thor",
+      "brawlhallaId": 49,
+      "weaponIds": [
+        "hammer",
+        "orb"
+      ],
+      "stats": {
+        "strength": 6,
+        "dexterity": 4,
+        "defense": 7,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ThorM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "petra",
+      "name": "Petra",
+      "brawlhallaId": 50,
+      "weaponIds": [
+        "gauntlets",
+        "orb"
+      ],
+      "stats": {
+        "strength": 8,
+        "dexterity": 4,
+        "defense": 4,
+        "speed": 6
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_RagefighterM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "vector",
+      "name": "Vector",
+      "brawlhallaId": 51,
+      "weaponIds": [
+        "rocket-lance",
+        "bow"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 4,
+        "defense": 6,
+        "speed": 7
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_ActualRobotM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "volkov",
+      "name": "Volkov",
+      "brawlhallaId": 52,
+      "weaponIds": [
+        "axe",
+        "scythe"
+      ],
+      "stats": {
+        "strength": 4,
+        "dexterity": 8,
+        "defense": 6,
+        "speed": 4
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_VampLordM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "onyx",
+      "name": "Onyx",
+      "brawlhallaId": 53,
+      "weaponIds": [
+        "gauntlets",
+        "cannon"
+      ],
+      "stats": {
+        "strength": 5,
+        "dexterity": 4,
+        "defense": 8,
+        "speed": 5
+      },
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+        "status": "verified",
+        "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+        "confidence": "high",
+        "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+        "retrievedAt": "2026-12-24",
+        "iconSource": {
+          "url": "https://cms.brawlhalla.com/c/uploads/2021/07/a_Roster_Pose_GargoyleM.png",
+          "page": "https://cms.brawlhalla.com/legends/",
+          "retrievedAt": "2026-12-24"
+        }
+      }
+    }
+  ],
+  "rosterProvenance": {
+    "origin": "Brawlhalla Developer API v1 — static legend roster (GET /v1/static/legends); weapon names use in-game display names",
+    "status": "verified",
+    "patchScope": "API roster snapshot retrieved 2026-12-24. Reflects the game as of that snapshot only.",
+    "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24 (HTTP 200, 50 records, RANDOM excluded). legend_id, bio_name, weapon_one, weapon_two and the base stats strength/dexterity/defense/speed taken verbatim; weapon names mapped Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance.",
+    "confidence": "high",
+    "limitations": "Covers identity, weapon pair and base stats (strength/dexterity/defense/speed) only. Stats are the API values as of the snapshot date and the game may rebalance them later. No balance or weapon-behaviour claim is made. The portrait is official artwork (see iconSource); Forge displays it for identification only.",
+    "retrievedAt": "2026-12-24",
+    "iconSource": {
+      "url": "https://cms.brawlhalla.com/c/uploads/2021/07/bodvar.png",
+      "page": "https://cms.brawlhalla.com/legends/",
+      "retrievedAt": "2026-12-24"
+    }
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "guides": [
+    {
+      "id": "guide-training-mode",
+      "title": "Training mode: how to practise with purpose",
+      "summary": "What each training-mode setting shows you, how to read a move's frame data yourself, how to build execution through repetition, and how to enter with a plan.",
+      "minutes": 11,
+      "source": "Adapted from “Effective Use of Training Mode” — Week 1 of the Brawl Academy 4-Week Improvement Challenge (community guide).",
+      "provenance": {
+        "origin": "Brawl Academy 4-Week Improvement Challenge, Week 1 — community guide supplied by the project owner on 24 Dec 2026",
+        "status": "community",
+        "patchScope": "Patch-independent practice method. No frame numbers, weapon combos or legend-specific examples are included; those parts of the original text were generalised or left out to keep Forge's content rules.",
+        "evidence": "Widely taught fighting-game practice method. The original text is a community guide, not a verified source, and Forge has not checked its claims about training mode.",
+        "confidence": "medium",
+        "limitations": "Community knowledge, not verified here. Training-mode menus and display options change between game updates; if a setting name looks different in your build, check the in-game options.",
+        "retrievedAt": null
+      },
+      "sections": [
+        {
+          "id": "tm-basics",
+          "heading": "Training mode basics",
+          "lead": "Training mode is the one place where you can take a single interaction apart without someone trying to beat you.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Training is under Offline Play on the main menu. Every legend is available there, even ones you do not own, so you can inspect any moveset. After you pick a legend and a stage you drop in with a stationary practice dummy. By default the dummy does not move or attack, except to return to the stage if it gets knocked off."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Stage choice matters less than setting up the situation you actually want to practise: a flat stage with few platforms is the simplest place for most practice, and a stage with platforms is the place to go for platform movement and platform-specific mechanics."
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "Where Forge fits in",
+              "text": "Forge does not run the game or read its training mode. It helps you plan what to practise, time your blocks and write down what you found. The training happens in Brawlhalla; Forge keeps the record."
+            }
+          ]
+        },
+        {
+          "id": "tm-settings",
+          "heading": "The settings that show you what happened",
+          "lead": "Turn these on before you practise anything. Without them you are only watching animations.",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": ["Setting", "What it shows", "How to use it"],
+              "rows": [
+                ["Show Damage", "How much damage each hit does; for multi-hit moves and true combos, the hit count and the combined damage.", "The number depends on your legend's strength and the dummy's defense. To compare raw damage between moves, keep those two stats matched."],
+                ["Show Stun", "Blue overlay while the dummy is in hitstun; the dodge window between hits; a light blue flash on your own legend when an attack's recovery has finished; an orange flash when that move's cooldown has expired.", "The light blue flash is the first frame you can act again. The orange flash tells you when the same move is available again."],
+                ["Show Hitboxes", "The part of each attack that can actually hit the opponent.", "Compare where the hitbox is with where you thought it was. This is how you learn a move's real reach."],
+                ["Show Hurtboxes", "Where a character can be hit.", "Hurtboxes are the same for every legend and every skin, so what you learn with one legend holds for the rest."]
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Reading the dodge window",
+              "text": "When you land several hits in quick succession, Show Stun shows the dodge window between your attacks — how many frames the opponent has to dodge before the next hit lands. A common rule of thumb in the community: a dodge window of 3 frames or fewer is effectively inescapable for an opponent who has no dodge left. Treat that number as a rule of thumb to check for yourself, not a guarantee."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The Bot Settings tab holds the rest of the useful options:"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Dodge Reaction, Jump Reaction and Attack Reaction let you set up realistic situations: what happens after the dummy escapes a string, how to punish a predictable dodge or jump, and what beats each wake-up option.",
+                "Set Damage gives you fine control over the dummy's current damage. Use it to find where an option stops working and where KO options start working.",
+                "Damage Reset and Position Reset make a scenario repeatable: the dummy always returns to the same state so your reps are comparable."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tm-frame-data",
+          "heading": "Reading a move's frame data yourself",
+          "lead": "Brawlhalla processes inputs and animations at 60 frames per second, so one frame is 1/60 of a second. A move's speed is measured in frames, not in how fast it feels.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Every attack is usually described by three parts:"
+            },
+            {
+              "kind": "table",
+              "columns": ["Part", "What it means"],
+              "rows": [
+                ["Time to hit (startup)", "How many frames pass from the start of the animation until the first hitbox appears."],
+                ["Hit window", "The frames between the first and the last hitbox of the move. It is not the same as “active frames”: a move can have frames inside its hit window where no hitbox is active."],
+                ["Recovery", "The frames after the final hitbox until you can act again. Recovery is different depending on whether the move hit or missed."]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Frame data you find online is often out of date, and balance patches change it. The reliable method is to measure the move yourself with frame stepping in training mode, with Show Stun and Show Hitboxes turned on:"
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Pause the game with the frame-step key so you can move one frame at a time.",
+                "Input the move and step forward until the first hitbox appears. The number of frames before it is the time to hit.",
+                "Keep stepping until you see the last hitbox. The span from first to last hitbox is the hit window.",
+                "Keep stepping until your legend flashes light blue — the first frame you can act again. That gap after the last hitbox is the recovery.",
+                "Write the three numbers down and add them up for the total length of the move."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Which moves are worth measuring",
+              "text": "Measure the moves you use that keep getting punished, and the moves you struggle to punish on other weapons. Knowing exactly when a move's hit window ends helps you move in at the right moment. Some animations look like they still have a hitbox after it has ended — stepping through shows you where the gap really is."
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "Why Forge has no frame numbers",
+              "text": "Numbers like these change with patches, so Forge does not store them or make claims about specific moves. Measure them in your own training mode and keep your notes in a drill log entry or replay note."
+            }
+          ]
+        },
+        {
+          "id": "tm-execution",
+          "heading": "Improving execution through repetition",
+          "lead": "Muscle memory comes from repetition with good form — and training mode lets you take an input apart before you put it back together.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "When you are learning something new, try it on both sides (facing left and facing right) so the habit is not tied to one direction. If it is not consistent, split it into its separate inputs and make each one reliable before joining them again."
+            },
+            {
+              "kind": "paragraph",
+              "text": "When a sequence keeps going wrong, the mistake usually tells you which piece to work on:"
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Practise the first input on its own until the timing feels right, without adding the follow-up.",
+                "Add the next input. If you get a different move than the one you wanted, your timing on the input before it is the thing to fix.",
+                "If an unwanted option keeps coming out, look at which button is still held or which direction is still pressed at the moment the next input lands.",
+                "When the sequence comes out but is not guaranteed when the dummy reacts, dial in the speed of the inputs.",
+                "Set a goal of a fixed number of clean repetitions — 10 in a row is a good starting point — then take it into real games."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "important",
+              "title": "Do not grind a broken rep",
+              "text": "If it is not working, stop and come back later. A break gives your brain time to commit what you practised, and many players find a skill is suddenly easier the next day. Everybody picks things up at a different pace; taking longer than someone else is not a sign that you cannot learn it."
+            }
+          ]
+        },
+        {
+          "id": "tm-solutions",
+          "heading": "Finding solutions to problems",
+          "lead": "One of the most underused sides of training mode is recreating a problem so you can solve it.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Think about what actually goes wrong in your games:"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Do you have trouble punishing your opponent's moves?",
+                "Do you get punished too often for your own moves?",
+                "Do you have trouble finishing stocks and securing KOs?",
+                "Do you drop combos, or does the wrong move come out under pressure?"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Each of these can be studied in training mode: repetition for execution, frame stepping and hitboxes for timing and reach, or picking up the weapon that keeps giving you trouble and trying the sequence against different bot reactions to see what escapes or punishes it. Take it one question at a time, and write down what you learn so you remember it next session."
+            }
+          ]
+        },
+        {
+          "id": "tm-mentality",
+          "heading": "Getting into the right mentality",
+          "lead": "A frustrating practice session is easy to read as a setback. Try to replace the frustration with curiosity instead.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Everyone's progress is different — your background and experience are not the same as anyone else's, so someone else's pace is not a fair measure of yours. And although the game can feel unfair in the moment, it follows a consistent set of rules. Understanding those rules is what removes the frustration of not knowing why something happened, and training mode is where you study them."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Frustration is a signal",
+              "text": "When something angers you in a match, it usually means there is an interaction you do not fully understand yet. Treat that as a pointer: go and look at that interaction in training mode or in the replay."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Finally, always enter training mode with a purpose: to practise a specific combo, to find an answer to an opponent's option, or to learn something about your own legend that a match will not teach you. Time in training mode without a plan does not get you far."
+            }
+          ]
+        },
+        {
+          "id": "tm-gameplan",
+          "heading": "Building a game plan",
+          "lead": "A plan is what separates throwing out random attacks and hoping from playing with direction.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Many players go into every game with an undeveloped style: a rough idea of how their legend works, and then reacting to whatever the opponent does. A game plan is your answer to a few concrete questions:"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "How do you control the air, and how do you control the ground, with your legend?",
+                "Which moves and positions let you hold the space around you?",
+                "How are you going to get through your opponent's defence?",
+                "How can you stop or punish your opponent's favourite attacks?"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Every weapon in Brawlhalla has its own coverage, strengths and weaknesses. Training mode is where you test what your legend's advantages actually are, and replay review is where you check whether your plan held up in a real match."
+            },
+            {
+              "kind": "callout",
+              "tone": "important",
+              "title": "Your first plan will not survive contact",
+              "text": "Your first game plan is a starting point, not a verdict. Strong players keep several plans and switch between them depending on the opponent. Develop a plan, stick to it long enough to see whether it works, and when it does not, go back to training mode and replay review to find its weaknesses and fix them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guide-replay-review",
+      "title": "Replay review: turn a match into a next action",
+      "summary": "What game replays are, which settings make them readable, why they look strange sometimes, when and which matches to review, and how to work backwards from a lost stock to the mistake that caused it.",
+      "minutes": 10,
+      "source": "Adapted from “Getting Started with Replay Review” — Week 2 of the Brawl Academy 4-Week Improvement Challenge (community guide).",
+      "provenance": {
+        "origin": "Brawl Academy 4-Week Improvement Challenge, Week 2 — community guide supplied by the project owner on 24 Dec 2026",
+        "status": "community",
+        "patchScope": "Patch-independent review method. Named move and weapon examples from the original text were generalised or left out to keep Forge's content rules.",
+        "evidence": "Widely taught fighting-game review method. The original text is a community guide, not a verified source, and Forge has not checked its claims about how the game or its replay viewer behaves.",
+        "confidence": "medium",
+        "limitations": "Community knowledge, not verified here. How game replays are stored and what the in-game viewer shows can change between game updates.",
+        "retrievedAt": null
+      },
+      "sections": [
+        {
+          "id": "rr-basics",
+          "heading": "What a game replay is",
+          "lead": "A Brawlhalla replay is not a video. It is a recording of every player's inputs, stored in a format the game can use to reproduce the match.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "You open your saved replays from the replay button in the top-right navigation of the main menu. Because the game rebuilds the match from inputs, a replay only plays correctly on the version of the game it was recorded on: balance patches change legends and weapons, and older replays can stop working after an update."
+            },
+            {
+              "kind": "callout",
+              "tone": "important",
+              "title": "Review replays before the game updates",
+              "text": "If you are saving replays to study later, watch or export the important ones before the next patch. Once the game updates, they may no longer be accessible."
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "Forge and game replays",
+              "text": "Forge never opens or decodes .bhreplay or .replay files. A replay note in Forge stores the file name, your own timestamps and what you concluded. To study the footage inside Forge's viewer, record or export the match as an ordinary MP4 or WebM video and open it in Replays. See “Replays in Forge” in Help for the step-by-step version."
+            }
+          ]
+        },
+        {
+          "id": "rr-settings",
+          "heading": "Settings to turn on first",
+          "lead": "Before you review anything in the game's replay viewer, turn on hitboxes, hurtboxes and stun.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "With these three on you can see the reach and speed of your own attacks and your opponent's, instead of guessing from the animation. When a move seems like it should not have hit, the hitbox and hurtbox view shows you why it did. Stun view matters because it shows the exact moment a player can act again after being hit — whether that is a dodge, an attack or simply moving."
+            }
+          ]
+        },
+        {
+          "id": "rr-oddities",
+          "heading": "Things that look wrong but are not bugs",
+          "lead": "A lot of frustration in replay review comes from not knowing what you are looking at. These three are common.",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Grapple moves can look like they miss and then teleport the target into the attack on the next frame. The grapple pulls the target into position so the attack can finish; the hitbox connected on the following frame, taking directional momentum into account.",
+                "Hitboxes do not always match the animation. An attack can be changed for balance while the animation stays the same, so you will sometimes see a weapon pass through an opponent without a hit. Learn where the hitboxes really are and what spacing makes them connect.",
+                "Hurtboxes are not shaped like the character. Each fighter's hurtbox is a circle around them, so a move that looks like it hit the air beside the model can still count. It rarely matters, but it is worth knowing the boundary that can be hit."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rr-why",
+          "heading": "Why review replays at all",
+          "lead": "Replay review is one of the fastest ways to improve, even when you think you already know why you lost.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "In the middle of a match you remember an interaction only vaguely. If you practise based on that vague memory, you can spend weeks practising the wrong thing. A replay lets you see the detail with a clear head: what actually happened, in what order, and what you did just before it."
+            }
+          ]
+        },
+        {
+          "id": "rr-when",
+          "heading": "When to review",
+          "lead": "For anything more than a quick second look at one interaction, put some space between playing the match and reviewing it.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A good habit is to wait until at least the next day for a serious review. When a match or set leaves you wanting to understand what happened, note its position in the replay list and the time it was played while it is fresh, then find it at the start of your next session. Review it before you start playing, and carry what you learn into your training warm-up and your game plan for that day."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Doing this in Forge",
+              "text": "Write the match down as a replay note in Review the same day — title, outcome, and the one question you want answered. When you come back the next day, open the note in Replays, set your A and B points around the exchange in question, and add markers for what you find. The question is waiting for you, so the review starts from a purpose instead of a blank page."
+            }
+          ]
+        },
+        {
+          "id": "rr-choose",
+          "heading": "Choosing which match to review",
+          "lead": "Quality beats quantity. Pick the replay that will teach you the most, not the most dramatic one.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The best replay shows you both the parts of your play that work and the parts that need work. The clearest signal is a match where you remember thinking “I did not know what to do about that.” That question is what you take to review, and then to training mode."
+            },
+            {
+              "kind": "steps",
+              "items": [
+                "Play a match.",
+                "Name the issue you had during it — one situation you did not know how to answer.",
+                "Watch the replay to see clearly what actually happened in that situation.",
+                "Go to training mode and look for a solution.",
+                "Apply it the next time a similar situation comes up."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "A few pointers for picking the match:"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Avoid one-sided matches. When one player is completely outclassed there are usually too many mistakes at once to pick out one to fix — and that applies whether you were destroyed or did the destroying. Close matches in stocks are usually the most useful. One-sided matches can still teach you something if they matter to you, so do not rule them out completely.",
+                "Look for opponents near your own level. When two players of similar skill go back and forth, you can see both your defence — whether you avoid the same mistakes — and your offence — whether you punish your opponent's mistakes.",
+                "Include some high-pressure moments. A last-stock, high-damage situation shows bad habits and chokes clearly. You do not have to review only those, but they are worth looking at to understand how the game got so close and which mistakes keep repeating."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rr-analyse",
+          "heading": "Analysing the replay: work backwards from the lost stock",
+          "lead": "If you are new to review, start where the stock was lost and work backwards to the mistake that actually caused it.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Start with the exact mistake that led to the KO, then look at each losing engagement before it and ask what they had in common. Common culprits include:"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Missing moves with long recovery time.",
+                "Bad spacing in movement or attacks.",
+                "Predictable movement on stage or when recovering to the stage.",
+                "Predictable dodges that get punished.",
+                "Failing to punish the opponent and getting hit instead.",
+                "Fishing for obvious KO options."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Once you have a list, focus on the mistakes that repeat. The fast route to improvement is to pick one or two core mistakes that cost you damage or stocks again and again and work on those specifically — safer options for starting an engagement, a different dodge direction against a common read, and so on. Training mode is where you test the fix; the next review is where you check whether it worked."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Turn the review into one sentence",
+              "text": "A review is finished when you can write one next action that is specific enough to practise: not “stop getting hit”, but “when recovering from below, go to the platform first”. Put that sentence in the replay note's next action field and use a marker on the exact moment it happened."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

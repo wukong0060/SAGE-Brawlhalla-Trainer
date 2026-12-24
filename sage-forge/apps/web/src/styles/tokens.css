@@ -1,0 +1,450 @@
+/* SAGE FORGE — design tokens and themes.
+   One file, four selectable themes. Every colour in app.css, charts.tsx and ui.tsx
+   comes from here.
+
+   :root                  Midnight — the default. Dark navy surfaces, cobalt accent, sans display.
+   [data-theme='noir']    Noir — warm charcoal, copper accent, serif display.
+   [data-theme='arena']   Arena — the game-like theme: obsidian panels, ember-orange glow, sharp corners,
+                          uppercase headings and edge-lit cards (extra rules live in app.css under
+                          [data-theme='arena']).
+   [data-theme='paper']   Blueprint paper — the light theme: cool paper, navy ink, cobalt accent.
+
+   Settings → Appearance writes settings.theme; App.tsx mirrors it to <html data-theme="…">
+   and updates the browser theme-color / color-scheme. A theme only needs to restate the
+   tokens it changes — anything it leaves out falls through to :root. */
+
+/* ------------------------------------------------------------------ */
+/* Midnight (default, dark)                                            */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: deep navy with lifted panels. */
+  --bg: #070b14;
+  --bg-elev: #0a101c;
+  --panel: #111a2b;
+  --panel-2: #162135;
+  --panel-3: #1e2c46;
+  --line: rgba(151, 176, 226, 0.14);
+  --line-strong: rgba(151, 176, 226, 0.3);
+  --hover-tint: rgba(151, 176, 226, 0.08);
+  --track: rgba(151, 176, 226, 0.14);
+  --page-glow-1: rgba(72, 108, 255, 0.18);
+  --page-glow-2: rgba(46, 170, 205, 0.1);
+  --hero-glow: rgba(72, 108, 255, 0.22);
+  --selection: rgba(107, 140, 255, 0.36);
+  --placeholder-glow: rgba(107, 140, 255, 0.1);
+
+  /* Ink: cool white on navy. */
+  --text: #eef3fb;
+  --text-2: #c5d1e4;
+  --muted: #8d9db6;
+  --faint: #65758f;
+
+  /* One accent — cobalt, lifted for dark surfaces. */
+  --accent: #4a6cf0;
+  --accent-2: #92abff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(74, 108, 240, 0.18);
+  --accent-line: rgba(110, 138, 255, 0.5);
+
+  --good: #3ccf91;
+  --good-line: rgba(60, 207, 145, 0.42);
+  --good-soft: rgba(60, 207, 145, 0.14);
+  --good-deep: #22996a;
+  --danger: #f2695c;
+  --danger-ink: #ff9d92;
+  --danger-line: rgba(242, 105, 92, 0.45);
+  --danger-line-hover: rgba(242, 105, 92, 0.7);
+  --danger-soft: rgba(242, 105, 92, 0.13);
+  --danger-soft-hover: rgba(242, 105, 92, 0.22);
+  --info: #4db4d6;
+  --info-ink: #7fd0e8;
+  --info-line: rgba(77, 180, 214, 0.42);
+  --info-soft: rgba(77, 180, 214, 0.13);
+
+  /* Elo line graph: gains are green, drops are red, no-change is neutral. */
+  --elo-up: #3ddc97;
+  --elo-down: #ff6b6b;
+  --elo-flat: #9fb0c9;
+
+  /* Controls */
+  --btn-face: var(--panel-3);
+  --btn-face-hover: #263756;
+  --btn-edge-hover: rgba(151, 176, 226, 0.4);
+  --primary-from: #5a7bff;
+  --primary-to: #3c5ae0;
+  --primary-hover-from: #4f70f5;
+  --primary-hover-to: #324dc4;
+  --input-focus-bg: #0d1524;
+  --brand-from: #5b7cfa;
+  --brand-to: #2c48c4;
+  --brand-shadow: rgba(10, 22, 96, 0.6);
+  --chip-bg: rgba(151, 176, 226, 0.1);
+
+  /* Chrome spine (sidebar, mobile bars): darker than the content so cards lift. */
+  --chrome: #05080f;
+  --chrome-2: #0c1322;
+  --chrome-text: #f2f6fb;
+  --chrome-text-2: #c2cfe3;
+  --chrome-muted: #8394ad;
+  --chrome-line: rgba(255, 255, 255, 0.09);
+  --chrome-hover: rgba(255, 255, 255, 0.07);
+  --chrome-active: rgba(108, 138, 255, 0.26);
+  --chrome-active-ink: #f3f6ff;
+  --chrome-active-icon: #a3b9ff;
+  --chrome-tab: rgba(5, 8, 15, 0.94);
+  --tab-active: #9db4ff;
+
+  /* Charts & heat (SVG in shared/charts.tsx). */
+  --chart-grid: rgba(151, 176, 226, 0.1);
+  --chart-track: rgba(151, 176, 226, 0.1);
+  --chart-axis: rgba(151, 176, 226, 0.3);
+  --chart-area: rgba(91, 124, 250, 0.22);
+  --heat-1: rgba(91, 124, 250, 0.32);
+  --heat-2: rgba(91, 124, 250, 0.62);
+
+  /* Media: the Replay viewer is always a dark screening room; captions sit on video. */
+  --stage: #03050a;
+  --caption-bg: rgba(4, 7, 14, 0.84);
+  --caption-text: #f2f6fb;
+  --caption-line: rgba(255, 255, 255, 0.18);
+  --art-well-1: #1c2b46;
+  --art-well-2: #0d1628;
+  --shadow-art: rgba(0, 0, 0, 0.5);
+
+  /* Shape */
+  --radius-s: 9px;
+  --radius-m: 13px;
+  --radius-l: 18px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 36px -24px rgba(0, 0, 0, 0.8);
+
+  /* Type: no webfonts — the app must work offline. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  /* Rhythm */
+  --gap: 16px;
+  --pad: 20px;
+  --sidebar-w: 236px;
+  --content-max: 1240px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 160ms;
+}
+
+/* ------------------------------------------------------------------ */
+/* Noir — warm charcoal, copper accent, serif display                   */
+/* ------------------------------------------------------------------ */
+[data-theme='noir'] {
+  color-scheme: dark;
+
+  --bg: #0a0a0c;
+  --bg-elev: #101013;
+  --panel: #131318;
+  --panel-2: #18181e;
+  --panel-3: #202028;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --hover-tint: rgba(255, 255, 255, 0.06);
+  --track: rgba(255, 255, 255, 0.08);
+  --page-glow-1: rgba(233, 162, 59, 0.1);
+  --page-glow-2: rgba(233, 162, 59, 0.05);
+  --hero-glow: rgba(233, 162, 59, 0.12);
+  --selection: rgba(233, 162, 59, 0.3);
+  --placeholder-glow: rgba(233, 162, 59, 0.06);
+
+  --text: #f2ede4;
+  --text-2: #c9c1b4;
+  --muted: #948b7e;
+  --faint: #6e665c;
+
+  --accent: #e9a23b;
+  --accent-2: #f0b45a;
+  --accent-ink: #1a1206;
+  --accent-soft: rgba(233, 162, 59, 0.12);
+  --accent-line: rgba(233, 162, 59, 0.4);
+
+  --good: #5fbf8f;
+  --good-line: rgba(95, 191, 143, 0.4);
+  --good-soft: rgba(95, 191, 143, 0.12);
+  --good-deep: #3f9b6e;
+  --danger: #e5674f;
+  --danger-ink: #f08a76;
+  --danger-line: rgba(229, 103, 79, 0.42);
+  --danger-line-hover: rgba(229, 103, 79, 0.68);
+  --danger-soft: rgba(229, 103, 79, 0.12);
+  --danger-soft-hover: rgba(229, 103, 79, 0.2);
+  --info: #5aa7c7;
+  --info-ink: #7fc0da;
+  --info-line: rgba(90, 167, 199, 0.4);
+  --info-soft: rgba(90, 167, 199, 0.12);
+
+  --elo-up: #5fbf8f;
+  --elo-down: #e5674f;
+  --elo-flat: #a59c8f;
+
+  --btn-face: var(--panel-3);
+  --btn-face-hover: #2a2a34;
+  --btn-edge-hover: rgba(255, 255, 255, 0.26);
+  --primary-from: #f0b45a;
+  --primary-to: #d98f2c;
+  --primary-hover-from: #f5be6c;
+  --primary-hover-to: #cc8526;
+  --input-focus-bg: #101014;
+  --brand-from: #e9a23b;
+  --brand-to: #b9752a;
+  --brand-shadow: rgba(0, 0, 0, 0.5);
+  --chip-bg: rgba(255, 255, 255, 0.07);
+
+  --chrome: #08080a;
+  --chrome-2: #121216;
+  --chrome-text: #f2ede4;
+  --chrome-text-2: #c9c1b4;
+  --chrome-muted: #948b7e;
+  --chrome-line: rgba(255, 255, 255, 0.08);
+  --chrome-hover: rgba(255, 255, 255, 0.06);
+  --chrome-active: #e9a23b;
+  --chrome-active-ink: #1a1206;
+  --chrome-active-icon: #1a1206;
+  --chrome-tab: rgba(10, 10, 12, 0.95);
+  --tab-active: #e9a23b;
+
+  --chart-grid: rgba(255, 255, 255, 0.07);
+  --chart-track: rgba(255, 255, 255, 0.07);
+  --chart-axis: rgba(255, 255, 255, 0.14);
+  --chart-area: rgba(233, 162, 59, 0.18);
+  --heat-1: rgba(233, 162, 59, 0.32);
+  --heat-2: rgba(233, 162, 59, 0.64);
+
+  --stage: #040405;
+  --caption-bg: rgba(8, 8, 10, 0.84);
+  --caption-text: #f2ede4;
+  --caption-line: rgba(255, 255, 255, 0.18);
+  --art-well-1: #2c2318;
+  --art-well-2: #15110c;
+  --shadow-art: rgba(0, 0, 0, 0.5);
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 36px -24px rgba(0, 0, 0, 0.8);
+
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Arena — game-like: obsidian, ember orange, sharp corners             */
+/* ------------------------------------------------------------------ */
+[data-theme='arena'] {
+  color-scheme: dark;
+
+  --bg: #08090b;
+  --bg-elev: #0d0e12;
+  --panel: #131418;
+  --panel-2: #1a1c22;
+  --panel-3: #23262e;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 146, 84, 0.42);
+  --hover-tint: rgba(255, 255, 255, 0.06);
+  --track: rgba(255, 255, 255, 0.085);
+  --page-glow-1: rgba(255, 106, 43, 0.16);
+  --page-glow-2: rgba(255, 190, 70, 0.06);
+  --hero-glow: rgba(255, 106, 43, 0.2);
+  --selection: rgba(255, 106, 43, 0.36);
+  --placeholder-glow: rgba(255, 106, 43, 0.09);
+
+  --text: #f7f3ed;
+  --text-2: #d3ccc1;
+  --muted: #9e978c;
+  --faint: #716b63;
+
+  /* One accent — ember orange, hot enough to read as a game HUD. */
+  --accent: #ff6a2b;
+  --accent-2: #ffa25c;
+  --accent-ink: #1b0b03;
+  --accent-soft: rgba(255, 106, 43, 0.15);
+  --accent-line: rgba(255, 138, 74, 0.56);
+
+  --good: #3ddc97;
+  --good-line: rgba(61, 220, 151, 0.44);
+  --good-soft: rgba(61, 220, 151, 0.14);
+  --good-deep: #1f9e66;
+  --danger: #f2544d;
+  --danger-ink: #ff9b93;
+  --danger-line: rgba(242, 84, 77, 0.46);
+  --danger-line-hover: rgba(242, 84, 77, 0.72);
+  --danger-soft: rgba(242, 84, 77, 0.14);
+  --danger-soft-hover: rgba(242, 84, 77, 0.24);
+  --info: #38bdf8;
+  --info-ink: #7dd3fc;
+  --info-line: rgba(56, 189, 248, 0.44);
+  --info-soft: rgba(56, 189, 248, 0.13);
+
+  --elo-up: #3ddc97;
+  --elo-down: #ff5a5a;
+  --elo-flat: #a8a29a;
+
+  --btn-face: var(--panel-3);
+  --btn-face-hover: #2d313b;
+  --btn-edge-hover: rgba(255, 146, 84, 0.6);
+  --primary-from: #ff7d3a;
+  --primary-to: #e04a1a;
+  --primary-hover-from: #ff8c4d;
+  --primary-hover-to: #d04318;
+  --input-focus-bg: #0f1014;
+  --brand-from: #ff7d3a;
+  --brand-to: #c43a12;
+  --brand-shadow: rgba(255, 106, 43, 0.4);
+  --chip-bg: rgba(255, 255, 255, 0.065);
+
+  --chrome: #050607;
+  --chrome-2: #0f1014;
+  --chrome-text: #f7f3ed;
+  --chrome-text-2: #d0c9be;
+  --chrome-muted: #958e84;
+  --chrome-line: rgba(255, 255, 255, 0.085);
+  --chrome-hover: rgba(255, 255, 255, 0.06);
+  --chrome-active: rgba(255, 106, 43, 0.22);
+  --chrome-active-ink: #fff2e8;
+  --chrome-active-icon: #ff9c60;
+  --chrome-tab: rgba(5, 6, 7, 0.95);
+  --tab-active: #ff9c60;
+
+  --chart-grid: rgba(255, 255, 255, 0.075);
+  --chart-track: rgba(255, 255, 255, 0.075);
+  --chart-axis: rgba(255, 255, 255, 0.17);
+  --chart-area: rgba(255, 106, 43, 0.2);
+  --heat-1: rgba(255, 106, 43, 0.34);
+  --heat-2: rgba(255, 138, 74, 0.74);
+
+  --stage: #040506;
+  --caption-bg: rgba(7, 8, 10, 0.87);
+  --caption-text: #f7f3ed;
+  --caption-line: rgba(255, 255, 255, 0.18);
+  --art-well-1: #30231a;
+  --art-well-2: #14100d;
+  --shadow-art: rgba(0, 0, 0, 0.5);
+
+  /* Angular shape: small radii, crisp edge instead of soft depth. */
+  --radius-s: 3px;
+  --radius-m: 5px;
+  --radius-l: 8px;
+  --shadow-1: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.5), 0 22px 38px -28px rgba(0, 0, 0, 0.95);
+
+  --font-display: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Blueprint paper — the light theme                                    */
+/* ------------------------------------------------------------------ */
+[data-theme='paper'] {
+  color-scheme: light;
+
+  /* Surfaces: cool paper with white cards. */
+  --bg: #e9eef4;
+  --bg-elev: #f5f8fb;
+  --panel: #ffffff;
+  --panel-2: #f2f5f9;
+  --panel-3: #e2e9f1;
+  --line: rgba(15, 28, 51, 0.12);
+  --line-strong: rgba(15, 28, 51, 0.24);
+  --hover-tint: rgba(15, 28, 51, 0.06);
+  --track: rgba(15, 28, 51, 0.11);
+  --page-glow-1: rgba(36, 69, 207, 0.13);
+  --page-glow-2: rgba(14, 111, 140, 0.1);
+  --hero-glow: rgba(36, 69, 207, 0.14);
+  --selection: rgba(36, 69, 207, 0.2);
+  --placeholder-glow: rgba(36, 69, 207, 0.08);
+
+  /* Ink: navy-black on paper. */
+  --text: #0f1a2c;
+  --text-2: #33415a;
+  --muted: #566579;
+  --faint: #7b8899;
+
+  /* One accent — cobalt ink. */
+  --accent: #2445cf;
+  --accent-2: #2f56e8;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(36, 69, 207, 0.08);
+  --accent-line: rgba(36, 69, 207, 0.36);
+
+  --good: #17804f;
+  --good-line: rgba(23, 128, 79, 0.38);
+  --good-soft: rgba(23, 128, 79, 0.1);
+  --good-deep: #0f6a41;
+  --danger: #c0392f;
+  --danger-ink: #9a2a22;
+  --danger-line: rgba(192, 57, 47, 0.38);
+  --danger-line-hover: rgba(192, 57, 47, 0.6);
+  --danger-soft: rgba(192, 57, 47, 0.09);
+  --danger-soft-hover: rgba(192, 57, 47, 0.18);
+  --info: #0e6f8c;
+  --info-ink: #0b556c;
+  --info-line: rgba(14, 111, 140, 0.36);
+  --info-soft: rgba(14, 111, 140, 0.09);
+
+  --elo-up: #17804f;
+  --elo-down: #c0392f;
+  --elo-flat: #7b8899;
+
+  --btn-face: var(--panel-3);
+  --btn-face-hover: #d3dde9;
+  --btn-edge-hover: rgba(15, 28, 51, 0.36);
+  --primary-from: #3560ee;
+  --primary-to: #2445cf;
+  --primary-hover-from: #2f56e8;
+  --primary-hover-to: #1d39b3;
+  --input-focus-bg: #ffffff;
+  --brand-from: #3a61f0;
+  --brand-to: #1b36ad;
+  --brand-shadow: rgba(27, 54, 173, 0.38);
+  --chip-bg: rgba(15, 28, 51, 0.07);
+
+  /* Ink-navy chrome on a light page. */
+  --chrome: #0e1a2e;
+  --chrome-2: #17263f;
+  --chrome-text: #f2f6fb;
+  --chrome-text-2: #c4d1e2;
+  --chrome-muted: #8ea1ba;
+  --chrome-line: rgba(255, 255, 255, 0.11);
+  --chrome-hover: rgba(255, 255, 255, 0.08);
+  --chrome-active: #eaf0f8;
+  --chrome-active-ink: #0f1a2c;
+  --chrome-active-icon: #2445cf;
+  --chrome-tab: rgba(14, 26, 46, 0.96);
+  --tab-active: #a3c0ff;
+
+  --chart-grid: rgba(15, 28, 51, 0.1);
+  --chart-track: rgba(15, 28, 51, 0.09);
+  --chart-axis: rgba(15, 28, 51, 0.24);
+  --chart-area: rgba(36, 69, 207, 0.16);
+  --heat-1: rgba(36, 69, 207, 0.28);
+  --heat-2: rgba(36, 69, 207, 0.58);
+
+  --stage: #05070c;
+  --caption-bg: rgba(6, 10, 18, 0.82);
+  --caption-text: #f2f6fb;
+  --caption-line: rgba(255, 255, 255, 0.18);
+  --art-well-1: #2b3e5e;
+  --art-well-2: #15233a;
+  --shadow-art: rgba(15, 26, 44, 0.3);
+
+  --radius-s: 7px;
+  --radius-m: 11px;
+  --radius-l: 16px;
+  --shadow-1: 0 1px 2px rgba(15, 26, 44, 0.05), 0 14px 30px -22px rgba(15, 26, 44, 0.35);
+}
+
+/* Reduced motion: honoured from the OS, and forced by the in-app setting. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}
+:root[data-reduce-motion='true'] {
+  --dur: 0ms;
+}

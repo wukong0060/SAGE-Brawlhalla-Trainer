@@ -1,0 +1,6 @@
+SAGE FORGE synthetic fixture — placeholder, NOT a Brawlhalla replay.
+
+This file exists only so tests and docs can refer to a file name ending in
+.bhreplay. It is plain text, it contains no game data, and Forge never opens or
+decodes files with this extension: it only stores the name in a replay note
+(see docs/decisions/0004-replay-boundary-and-viewer.md).

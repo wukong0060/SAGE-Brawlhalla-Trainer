@@ -1,0 +1,660 @@
+import { useEffect, useMemo, useState } from 'react';
+import { APP_VERSION, type GuideBlock, type HelpGuide } from '@sage-forge/core';
+import { CONTENT_VERSION, GUIDES, statusLabel } from '@sage-forge/content';
+import type { Go, View } from '../types';
+import { Button, Card, Pill } from '../shared/ui';
+import { IconArrowRight, IconHelp } from '../shared/icons';
+
+/* ------------------------------------------------------------------ */
+/* Static trainer documentation (everything about how Forge works)     */
+/* ------------------------------------------------------------------ */
+
+const QUICK_START: { title: string; text: string; go?: View }[] = [
+  { title: 'Finish onboarding', text: 'Pick a tag, a platform, a goal and up to three legends, plus how many sessions a week you want to play.', go: 'settings' },
+  { title: 'Take the two-minute check-in', text: 'Twelve statements across six areas. The lowest-rated area becomes your focus and picks today’s drills.', go: 'today' },
+  { title: 'Do today’s plan in Train', text: 'Each block is a short drill with its own timer and scoring. Tick it off and it shows on Home and Progress.', go: 'train' },
+  { title: 'Log a ranked session', text: 'Set an intention and a stopping rule, then record each set. The rule is there to protect you from tilt.', go: 'ranked' },
+  { title: 'Write one replay note', text: 'After a match you want to understand, note the file name and one question. Come back to it the next day in Replays.', go: 'review' },
+];
+
+const VIEW_HELP: { id: View; name: string; what: string; how: string }[] = [
+  { id: 'today', name: 'Home', what: 'Where you are today.', how: 'Shows today’s plan and focus, your synced ranked profile with the Elo trend graph, check-in reminders, and the last seven days.' },
+  { id: 'train', name: 'Train', what: 'Drills, timers and the bot ladder.', how: 'Run a drill block with its timer, log reps or a self-rating, and work up the bot gates. “Surprise me” starts a random drill from the area you filtered to. Results feed the plan and Progress.' },
+  { id: 'ranked', name: 'Ranked', what: 'Sessions, stopping rules and event debriefs.', how: 'Start a session with an intention and a rule (max sets, max consecutive losses, max minutes). Log each set after it is played. Below that, write up tournaments and events.' },
+  { id: 'tracker', name: 'Tracker', what: 'Brawlhalla player lookup, ladders and power rankings.', how: 'Look a player up in the public Brawlhalla v1 API by their numeric Brawlhalla ID (the API has no search by name), keep a short list of tracked players (up to 12) with a Refresh button and load their stats, fetch the top 100 of the 1v1, 2v2, 3v3 or solo 2v2 ladder for a region, filter the rows, export the table as CSV, and read power rankings built from the cached rows (including the main legends of the players you track). Every lookup runs only when you press its button.' },
+  { id: 'review', name: 'Review', what: 'Replay notes by file name.', how: 'A note holds the match title, the replay file name, what happened, markers and one next action. Export a note as a .forge.json sidecar or import one back.' },
+  { id: 'replays', name: 'Replays', what: 'The video viewer.', how: 'Open an MP4, WebM, MKV or MOV from your device, or try the built-in sample clip. Set A and B to loop one exchange, add markers at the playhead.' },
+  { id: 'progress', name: 'Progress', what: 'Goals, the weekly calendar and your trend.', how: 'Set goals for yourself, plan the week, tick off your own in-app reminders, see activity by day, the Elo graph, self-rated quality by area and milestones.' },
+  { id: 'library', name: 'Library', what: 'What Forge knows, and how sure it is.', how: 'Short Q&A articles with provenance, the legend roster with official portraits, weapon icons and base stats, weapon tags, and the file-type reference. Open any legend for its card: save it as a PNG (portrait, weapons and stat bars), compare it with another legend, or press “Roll a legend” (optionally narrowed to one weapon) to pick one at random for a session.' },
+  { id: 'help', name: 'Help', what: 'This page.', how: 'How the trainer works, the practice guides, shortcuts, privacy and answers to common questions.' },
+  { id: 'settings', name: 'Settings', what: 'Profile, sync, appearance and data.', how: 'Edit your profile and legends, connect a Brawlhalla id for stats sync, pick one of four themes (Midnight, Noir, Arena or the light Blueprint paper), turn on reduce motion, and export and restore your data. The “About this build” button opens the About page.' },
+  { id: 'about', name: 'About', what: 'Version details and what this build does not do.', how: 'Reached from “About this build” in the sidebar or Settings. Shows the storage key and schema, the content version, what is bundled, credits, and the plain-language list of limits.' },
+];
+
+const SHORTCUTS: [string, string][] = [
+  ['Space or K', 'Play or pause the video'],
+  ['← / →', 'Step back or forward one frame'],
+  ['Shift + ← / →', 'Skip 5 seconds back or forward'],
+  ['J / L', 'Skip 5 seconds back or forward'],
+  ['P / N', 'Jump to the previous or next marker on the note'],
+  ['A', 'Set loop point A at the playhead'],
+  ['B', 'Set loop point B at the playhead'],
+  ['O', 'Turn the A–B loop on or off'],
+];
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: 'Where is my data stored?',
+    a: 'Everything is in one browser or webview storage entry on this device (key sage-forge.state, schema v3). There is no account and no server copy. Clearing site data, or your browser storage, erases it — take a backup from Settings → Data first.',
+  },
+  {
+    q: 'Does Forge need the internet?',
+    a: 'No. Forge works fully offline and only goes online when you start a stats sync, a legend refresh or a tracker lookup (player ID lookup, tracked player stats, ladder fetch) — all explicit buttons. Nothing is sent in the background, and there is no telemetry. Loading the built-in sample clip is served from the app’s own files, not the network.',
+  },
+  {
+    q: 'Can Forge open my .bhreplay or .replay game replays?',
+    a: 'No. Forge never opens or decodes game replay files. It stores the file name in a replay note so you can find the match again, and records your own timestamps and notes. To study the footage in Forge, record or export the match as an MP4 or WebM video.',
+  },
+  {
+    q: 'Does Forge send me reminders or notifications?',
+    a: 'No. Reminders you write in the weekly calendar are shown inside Forge on their day — on Home and in Progress. Forge does not run in the background and never sends system notifications or e-mails.',
+  },
+  {
+    q: 'Will Forge tell me what combos are true, or how to use a weapon?',
+    a: 'No. Balance patches change frame data, so Forge stores no frame numbers and makes no true-combo claims. Weapons appear only as roster tags on legends; Forge does not give weapon-use instructions. The practice guides explain how to check these things yourself in the game’s training mode.',
+  },
+  {
+    q: 'Is there a mobile app or a desktop app?',
+    a: 'The interface works on a phone browser and on desktop. A native desktop shell (Tauri 2) is part of the project, and you can install the web app as a local app from the browser; the desktop shell has not been compiled in the environment this build was authored in.',
+  },
+  {
+    q: 'What happens after a balance patch?',
+    a: 'Refresh the legend roster (Library or Settings → Refresh legends) to pull the latest names, weapon pairs and base stats from the Brawlhalla API. Drills, bot gates and the guides are written to be patch-independent, and the game’s own replays can stop working after an update — review and export them before it lands.',
+  },
+  {
+    q: 'Can I move my data to another browser or computer?',
+    a: 'Yes: Settings → Data → Export backup downloads one JSON file with a checksum. Restore it with Import backup. The same screen exports a Markdown report and CSV logs if you want to read your history elsewhere.',
+  },
+  {
+    q: 'Why does the Elo graph show a note instead of a line?',
+    a: 'The graph draws only what was actually synced. With fewer than two rated snapshots for the connected player there is nothing honest to draw yet, so it tells you to sync again after more sets.',
+  },
+  {
+    q: 'Why did the viewer refuse my video file?',
+    a: 'The viewer plays MP4, WebM, MOV and MKV only. Other extensions are catalogued but not played, game replays and executables or scripts are refused by design, and MOV or MKV files play only when the built-in media player supports their codec. MP4 (H.264/AAC) and WebM are the safe choices.',
+  },
+  {
+    q: 'Does Forge overlay hitboxes or analyse my video?',
+    a: 'No. The viewer shows the video and lets you control playback, loop and mark moments. It does not extract frames, draw overlays, analyse audio, or make coaching claims from footage — you write the conclusions.',
+  },
+  {
+    q: 'Is Forge affiliated with Blue Mammoth Games?',
+    a: 'No. Forge is an unofficial, local-first practice companion. Legend portraits, weapon icons and rank banners are Brawlhalla game art, © Blue Mammoth Games, bundled for identification only and shown with provenance in the app.',
+  },
+  {
+    q: 'How do goals work?',
+    a: 'Add goals in Progress. Five of them count the current Monday–Sunday week — practice sessions, practice minutes, logged drills, ranked sets and replay notes — and start again every Monday. An area goal compares your target with your latest check-in score (1–5, in steps of 0.5); a rating goal compares it with your latest synced ranked rating. A deadline is optional: once its day has passed, an unreached goal is marked as missed but never deleted. Forge only measures your goals and never changes your plan because of one.',
+  },
+  {
+    q: 'How does Forge decide my daily plan?',
+    a: 'The plan comes from your latest check-in: the lowest-rated area becomes the focus, and Forge suggests drills from it — least recently practised first — plus one supporting drill from your second-lowest area, within a time budget. Before any check-in it starts with Movement. The plan refreshes each day and is a suggestion: nothing is marked as missed, and you can log any drill from Train.',
+  },
+  {
+    q: 'What is the difference between self-rated quality and a drill score?',
+    a: 'Self-rated quality is your own 1–5 rating of how a block went; the bars on Progress average it per area. A drill score is the number the drill’s own scoring rule gives a result, such as reps completed or criteria met. Either way the judgement is yours — Forge does not watch gameplay or measure your mechanics.',
+  },
+];
+
+/* The six-step loop the trainer is built around. */
+const THE_LOOP: { title: string; text: string; go: View }[] = [
+  {
+    title: 'Check in',
+    text: 'Rate six areas in a two-minute check-in on Home. Your lowest-rated area becomes the focus and decides which drills the plan suggests.',
+    go: 'today',
+  },
+  {
+    title: 'Get your plan',
+    text: 'Forge turns the focus into a short daily plan of blocks, each with planned minutes and success criteria. It is a suggestion, not a debt.',
+    go: 'today',
+  },
+  {
+    title: 'Practise and log',
+    text: 'Run each block in Train with its timer, then log reps, a 1–5 self-rating and whether the criteria were met. Every result counts towards Progress.',
+    go: 'train',
+  },
+  {
+    title: 'Compete on purpose',
+    text: 'Before queueing in Ranked, set an intention and a stopping rule — sets, consecutive losses or minutes. Log each set; Forge flags the moment the rule fires.',
+    go: 'ranked',
+  },
+  {
+    title: 'Review one match',
+    text: 'Write a replay note by file name with a summary, markers and one next action. Study the moments in the Replay viewer, then write up tournaments in Events.',
+    go: 'review',
+  },
+  {
+    title: 'Measure and set targets',
+    text: 'Progress shows your weekly calendar, practice rhythm, Elo trend, milestones and the goals you set yourself. Pick one thing to change next week.',
+    go: 'progress',
+  },
+];
+
+/* Plain-language glossary of every term the trainer uses. */
+const TERMS: [string, string][] = [
+  ['Check-in', 'Twelve statements about six areas, each rated 1–5. Scores are averaged per area; the lowest-rated area becomes your focus.'],
+  ['Area (dimension)', 'One of six parts of your game: Movement, Recovery & stage, Neutral & spacing, Ranked composure, Review habit, Consistency.'],
+  ['Focus', 'The area that scored lowest in your latest check-in. It decides which drills the daily plan suggests until you take the next check-in.'],
+  ['Plan block', 'One suggested drill in today’s plan, with its planned minutes and success criteria. Blocks are suggestions — you choose what to log.'],
+  ['Session', 'One visit to a drill in Train. Your weekly session target counts sessions, not individual drills.'],
+  ['Drill result', 'One logged block: reps, a 1–5 self-rated quality, whether the criteria were met, and an optional note.'],
+  ['Self-rated quality', 'Your own 1–5 judgement of how a block went. Forge never measures your mechanics; it only averages what you rate.'],
+  ['Drill score', 'The number the drill’s own scoring rule gives a result — for example reps completed or criteria met — kept alongside your rating.'],
+  ['Criteria met', 'Whether you hit the drill’s written success criteria in that block. It is your honest call, not a measurement.'],
+  ['Bot gate', 'A rung of the chosen-bot ladder in Train: a difficulty setting you try, then record as passed or not, with a note.'],
+  ['Stopping rule', 'Your own limit for a ranked session — maximum sets, maximum consecutive losses or maximum minutes, whichever comes first. Forge flags when it has fired.'],
+  ['Ranked set', 'One game recorded in Ranked with the result, the legends involved, a tilt rating and a note.'],
+  ['Elo snapshot', 'A saved copy of your ranked rating from a stats sync. Up to 200 are kept, and the trend graph draws only what was actually synced.'],
+  ['Replay note', 'Your written record of a match, linked to it by replay file name: summary, tags, markers and one next action. The .bhreplay file itself is never opened.'],
+  ['Marker', 'A timestamped annotation on a replay note (time, tag, text). Markers appear in the Replay viewer as a rail you can jump along.'],
+  ['Sidecar', 'A small .forge.json file holding one replay note, exported from Review so it can be moved to another device or imported back.'],
+  ['Weekly session target', 'The number of practice sessions a week you chose in onboarding. It is a target to aim at, not a streak you owe.'],
+  ['Goal', 'A target you set yourself in Progress: a weekly count, a check-in score in one area, or a ranked rating. Forge measures it and never changes your plan because of it.'],
+  ['Event debrief', 'A short write-up after a tournament, crew battle or community event: result, what held up, what to fix and one next action.'],
+  ['Reminder', 'A note you write for a day and time in the weekly calendar. It shows inside Forge only — Forge never sends system notifications.'],
+  ['Milestone', 'A one-time mark on Progress for things like a first review note, a seven-day streak or a first event debrief.'],
+  ['Practice rhythm', 'The five-week grid on Progress. Each square is a day; brighter means more was logged — drills, ranked sets and replay notes all count.'],
+];
+
+/* ------------------------------------------------------------------ */
+/* Guide rendering                                                     */
+/* ------------------------------------------------------------------ */
+
+function GuideBlockView({ block }: { block: GuideBlock }) {
+  switch (block.kind) {
+    case 'paragraph':
+      return <p className="guide-p">{block.text}</p>;
+    case 'list':
+      return block.ordered ? (
+        <ol className="guide-list guide-list-ordered">
+          {block.items.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ol>
+      ) : (
+        <ul className="guide-list">
+          {block.items.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
+      );
+    case 'steps':
+      return (
+        <ol className="guide-steps">
+          {block.items.map((item, i) => (
+            <li key={i}>
+              <span className="guide-step-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ol>
+      );
+    case 'callout':
+      return (
+        <aside className={`guide-callout guide-callout-${block.tone}`} role="note" aria-label={`${block.title} (${block.tone === 'tip' ? 'tip' : block.tone === 'important' ? 'important' : 'note'})`}>
+          <span className="guide-callout-tag">{block.tone === 'tip' ? 'Practice tip' : block.tone === 'important' ? 'Important' : 'Note'}</span>
+          <strong className="guide-callout-title">{block.title}</strong>
+          <p className="guide-p">{block.text}</p>
+        </aside>
+      );
+    case 'table':
+      return (
+        <div className="guide-table-wrap">
+          <table className="guide-table">
+            <thead>
+              <tr>
+                {block.columns.map((c) => (
+                  <th key={c} scope="col">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+  }
+}
+
+function GuideArticle({ guide }: { guide: HelpGuide }) {
+  return (
+    <article className="guide" aria-labelledby={`${guide.id}-title`}>
+      <header className="guide-head">
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+          <Pill tone="info">{statusLabel(guide.provenance.status)}</Pill>
+          <Pill>About {guide.minutes} min read</Pill>
+        </div>
+        <h3 id={`${guide.id}-title`} className="guide-title">
+          {guide.title}
+        </h3>
+        <p className="guide-lead">{guide.summary}</p>
+        <p className="guide-source">{guide.source}</p>
+      </header>
+
+      <nav className="guide-toc" aria-label={`${guide.title} contents`}>
+        <span className="eyebrow">In this guide</span>
+        <ol>
+          {guide.sections.map((s) => (
+            <li key={s.id}>
+              <a href={`#${guide.id}-${s.id}`}>{s.heading}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="guide-body">
+        {guide.sections.map((section) => (
+          <section key={section.id} id={`${guide.id}-${section.id}`} className="guide-section" aria-labelledby={`${guide.id}-${section.id}-h`}>
+            <h4 id={`${guide.id}-${section.id}-h`} className="guide-h">
+              {section.heading}
+            </h4>
+            {section.lead && <p className="guide-p guide-section-lead">{section.lead}</p>}
+            {section.blocks.map((block, i) => (
+              <GuideBlockView key={i} block={block} />
+            ))}
+          </section>
+        ))}
+      </div>
+
+      <footer className="guide-foot">
+        <p className="guide-p">
+          <strong>What this guide is not:</strong> {guide.provenance.limitations}
+        </p>
+        <p className="guide-source">
+          {guide.provenance.origin} · {guide.provenance.patchScope}
+        </p>
+      </footer>
+    </article>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Help view                                                           */
+/* ------------------------------------------------------------------ */
+
+const TOC: { href: string; label: string }[] = [
+  { href: '#help-start', label: 'Start here' },
+  { href: '#help-loop', label: 'Training loop' },
+  { href: '#help-views', label: 'The views' },
+  { href: '#help-replays', label: 'Replays & sample clip' },
+  { href: '#help-data', label: 'Data & privacy' },
+  { href: '#help-terms', label: 'Training terms' },
+  { href: '#help-shortcuts', label: 'Shortcuts' },
+  { href: '#help-guides', label: 'Practice guides' },
+  { href: '#help-faq', label: 'Questions & answers' },
+  { href: '#help-planned', label: 'What’s planned' },
+];
+
+export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: number } | null }) {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const counts = useMemo(() => ({ guides: GUIDES.length, sections: GUIDES.reduce((n, g) => n + g.sections.length, 0) }), []);
+
+  /* Jump straight to a section when another screen opens Help with an anchor
+     (e.g. Settings → "Where your data lives" opens #help-data). */
+  useEffect(() => {
+    if (!anchor) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(anchor.id);
+      if (el) el.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [anchor]);
+
+  return (
+    <div className="help view-enter">
+      <header className="help-hero card">
+        <span className="eyebrow">Help &amp; guides</span>
+        <h2 className="help-title">Everything about the Forge trainer, in one place</h2>
+        <p className="help-intro">
+          How the trainer fits together, how each view works, what every term means, what the Replay viewer can and cannot do, where your data lives,
+          keyboard shortcuts, the practice guides, and straight answers to common questions. Version {APP_VERSION} · content {CONTENT_VERSION}.
+        </p>
+        <nav className="help-toc" aria-label="Help contents">
+          {TOC.map((t) => (
+            <a key={t.href} href={t.href} className="help-toc-link">
+              {t.label}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-start" className="help-section" aria-labelledby="help-start-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Start here</span>
+          <h3 id="help-start-h">How to use the trainer in five steps</h3>
+          <p className="muted help-section-lead">
+            Forge is a practice companion, not a game overlay. It never watches your screen or reads game memory: you plan and log in Forge, then practise
+            in Brawlhalla.
+          </p>
+        </div>
+        <ol className="help-steps">
+          {QUICK_START.map((step, i) => (
+            <li key={step.title} className="help-step card">
+              <span className="help-step-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div className="help-step-body">
+                <strong>{step.title}</strong>
+                <p>{step.text}</p>
+              </div>
+              {step.go && (
+                <Button variant="ghost" size="sm" onClick={() => go(step.go as View)}>
+                  Open
+                </Button>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div className="help-note">
+          <strong>Where Forge stops.</strong> Forge plans, logs and reviews with you; it never watches your screen or reads game memory, and it makes no network
+          requests unless you start a stats sync, a legend refresh or a tracker lookup yourself. The Replay viewer plays ordinary video files you supply, and{' '}
+          <code>.bhreplay</code> / <code>.replay</code> files are referenced by name only. Everything else is logged by you and stored on this device — and
+          the sections below explain each point in full, so no screen has to repeat it.
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-loop" className="help-section" aria-labelledby="help-loop-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Training loop</span>
+          <h3 id="help-loop-h">Six steps, repeated as often as you like</h3>
+          <p className="muted help-section-lead">
+            Forge is built around one loop. You do not have to use every step every day — most players check in once a week, practise a few times, play ranked
+            sessions and review one match. Each step opens the screen where it happens.
+          </p>
+        </div>
+        <ol className="help-loop">
+          {THE_LOOP.map((step, i) => (
+            <li key={step.title} className="help-loop-step card">
+              <div className="help-loop-top">
+                <span className="help-step-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h4>{step.title}</h4>
+              </div>
+              <p>{step.text}</p>
+              <Button variant="quiet" size="sm" className="help-loop-go" onClick={() => go(step.go)}>
+                Open <IconArrowRight size={14} />
+              </Button>
+            </li>
+          ))}
+        </ol>
+        <div className="help-note">
+          <strong>Nothing here is a streak you owe.</strong> The weekly session target, goals and milestones are there to point you at the next useful thing
+          to do. A week with one focused session and one honest review is worth more than seven rushed ones — and Forge never asks for a login or a
+          subscription to keep your own data.
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-views" className="help-section" aria-labelledby="help-views-h">
+        <div className="help-section-head">
+          <span className="eyebrow">The views</span>
+          <h3 id="help-views-h">What each screen is for</h3>
+        </div>
+        <div className="help-view-grid">
+          {VIEW_HELP.map((v) => (
+            <article key={v.id} className="help-view card">
+              <div className="help-view-head">
+                <h4>{v.name}</h4>
+                <Button variant="quiet" size="sm" onClick={() => go(v.id)} aria-label={`Open ${v.name}`}>
+                  Open <IconArrowRight size={14} />
+                </Button>
+              </div>
+              <p className="help-view-what">{v.what}</p>
+              <p className="help-view-how">{v.how}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-replays" className="help-section" aria-labelledby="help-replays-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Replays</span>
+          <h3 id="help-replays-h">The Replay viewer and the sample clip</h3>
+        </div>
+        <div className="help-two-col">
+          <Card title="Try it without a recording">
+            <p className="guide-p">
+              The Replay viewer has a <strong>Try the sample clip</strong> button. It loads <code>forge-sample-clip.webm</code>, an 8-second synthetic test
+              pattern (a moving block, a burned-in frame number and timecode, and a quiet tone) that ships inside Forge. It is not gameplay and not a
+              recording of anyone’s match. It is served from the app’s own files, wrapped as a local blob and opened through exactly the same path as a video
+              you pick, so nothing is downloaded or uploaded.
+            </p>
+            <p className="guide-p">
+              Because the frame number is burned into the picture, you can check frame stepping by eye: pause, press <kbd>→</kbd> once, and the counter
+              should advance by exactly one frame number.
+            </p>
+            <div className="row" style={{ marginTop: 12 }}>
+              <Button variant="primary" size="sm" onClick={() => go('replays')}>
+                Open the Replay viewer
+              </Button>
+            </div>
+          </Card>
+          <Card title="Looping one exchange (A–B)">
+            <p className="guide-p">
+              Pause where the moment starts and press <strong>Set A</strong> (or <kbd>A</kbd>). Pause where it ends and press <strong>Set B</strong> (or{' '}
+              <kbd>B</kbd>). Press <strong>Loop A–B</strong> (or <kbd>O</kbd>): the video now repeats that stretch while it plays, and wrapping back to A is
+              exact enough to study a single recovery or dodge.
+            </p>
+            <p className="guide-p">
+              A and B are put in order for you and must be at least 0.2 s apart. Loop points belong to the current viewing session only — they are not saved
+              to the replay note or to your data.
+            </p>
+          </Card>
+          <Card title="What plays, and what is refused">
+            <p className="guide-p">
+              <strong>Plays:</strong> MP4 (H.264/AAC), WebM, and MOV or MKV when the built-in media player supports the codec. Files are read from your device
+              by the browser or webview and never copied into Forge’s storage.
+            </p>
+            <p className="guide-p">
+              <strong>Refused with a reason:</strong> <code>.bhreplay</code> and <code>.replay</code> game replays (Forge does not decode them), catalogued
+              containers such as AVI and FLV, audio files, unknown extensions, and blocked formats such as executables and scripts.
+            </p>
+          </Card>
+          <Card title="Markers from the playhead">
+            <p className="guide-p">
+              Open a replay note in Review first, then come to Replays with it selected. Add a marker with its tag, text and the time under the playhead,
+              or type the time yourself. Markers are stored on the note — the same list Review shows and your backup carries.
+            </p>
+            <p className="guide-p">Playback position and loop points reset when you open another video or reload the app; the note and its markers stay.</p>
+          </Card>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-data" className="help-section" aria-labelledby="help-data-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Data &amp; privacy</span>
+          <h3 id="help-data-h">Where your data lives and when Forge goes online</h3>
+        </div>
+        <div className="help-two-col">
+          <Card title="Everything stays on this device">
+            <p className="guide-p">
+              Your profile, plans, drill log, ranked sets, replay notes, reminders, event debriefs, goals, sync snapshots, tracked players, cached leaderboards
+              and settings are saved in one local storage entry (<code>sage-forge.state</code>, schema v3). There is no account, no cloud and no telemetry.
+            </p>
+            <p className="guide-p">
+              Damaged or older saved data is repaired or migrated on load and you are told when that happens. Data from a newer version of Forge is never
+              overwritten; Forge shows a blocked screen and lets you download the raw value first.
+            </p>
+          </Card>
+          <Card title="When Forge goes online">
+            <p className="guide-p">
+              Forge only goes online when you press one of these buttons: Sync or Refresh legends in Settings, Refresh legends in the Library, or Search
+              players, Track &amp; load stats, Refresh, or Fetch leaderboard in Tracker. All of them call the public Brawlhalla API with no key, and nothing is
+              sent except the request itself. Nothing runs on a timer, on launch or in the background.
+            </p>
+            <p className="guide-p">
+              Stats sync saves a rating snapshot (up to 200) that powers the profile card and the Elo trend. Legend refresh updates names, weapon pairs and
+              base stats so they follow balance patches. Tracker answers are saved as well: tracked players keep their last stats until you refresh them, and
+              each bracket keeps one cached ladder of up to 100 rows until you refetch or clear it. If a request fails, Forge says what went wrong and saves
+              nothing.
+            </p>
+          </Card>
+          <Card title="Backups and exports">
+            <p className="guide-p">
+              Settings → Data exports a checksummed JSON backup you can restore on the same or another device, and read-only copies of your logs: a Markdown
+              progress report (which also lists your goals, reminders and event debriefs), CSV files for the drill log, ranked sets and event debriefs, and a
+              JSON Lines event log covering every record type. Review exports a single replay note as a <code>.forge.json</code> sidecar.
+            </p>
+            <p className="guide-p">Exports are downloads created on your device. Forge never uploads them and never imports anything except its own backup.</p>
+          </Card>
+          <Card title="Artwork and content provenance">
+            <p className="guide-p">
+              Legend portraits, weapon icons and rank banners are Brawlhalla game art, © Blue Mammoth Games, bundled for identification only. Drills, bot
+              gates and library articles say whether they are Forge-authored or community knowledge and what is not verified.
+            </p>
+            <p className="guide-p">The Library lists every file type Forge recognises, so “recognised” is never confused with “supported”.</p>
+          </Card>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-terms" className="help-section" aria-labelledby="help-terms-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Training terms</span>
+          <h3 id="help-terms-h">Every word the trainer uses, in plain language</h3>
+          <p className="muted help-section-lead">
+            If a label on a card or a line in your exported report is unclear, it should be here. None of these terms imply a claim Forge cannot back up:
+            ratings are yours, Elo comes from the Brawlhalla API, and nothing is measured from gameplay.
+          </p>
+        </div>
+        <dl className="help-terms">
+          {TERMS.map(([term, meaning]) => (
+            <div key={term} className="help-term">
+              <dt>{term}</dt>
+              <dd>{meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-shortcuts" className="help-section" aria-labelledby="help-shortcuts-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Shortcuts</span>
+          <h3 id="help-shortcuts-h">Keyboard controls in the Replay viewer</h3>
+          <p className="muted help-section-lead">Shortcuts work while the viewer has focus and you are not typing in a text field.</p>
+        </div>
+        <div className="help-shortcut-grid">
+          {SHORTCUTS.map(([keys, action]) => (
+            <div key={keys} className="help-shortcut card">
+              <kbd className="help-kbd">{keys}</kbd>
+              <span>{action}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-guides" className="help-section" aria-labelledby="help-guides-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Practice guides</span>
+          <h3 id="help-guides-h">Learning to practise and review on purpose</h3>
+          <p className="muted help-section-lead">
+            {counts.guides} community guides · {counts.sections} sections. Written for players who want a method, not a list of tricks: they cover how to use
+            the game’s own training mode and replay viewer well. They are community knowledge, not verified by Forge, and they contain no weapon combos or
+            legend-specific instructions by design.
+          </p>
+        </div>
+        <div className="guide-stack">
+          {GUIDES.map((guide) => (
+            <GuideArticle key={guide.id} guide={guide} />
+          ))}
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-faq" className="help-section" aria-labelledby="help-faq-h">
+        <div className="help-section-head">
+          <span className="eyebrow">Questions &amp; answers</span>
+          <h3 id="help-faq-h">Straight answers to the usual questions</h3>
+        </div>
+        <div className="faq-list">
+          {FAQ.map((item, i) => {
+            const open = openFaq === i;
+            return (
+              <div key={item.q} className={`faq-item card ${open ? 'faq-open' : ''}`}>
+                <button type="button" className="faq-q" aria-expanded={open} aria-controls={`faq-a-${i}`} id={`faq-q-${i}`} onClick={() => setOpenFaq(open ? null : i)}>
+                  <span className="faq-mark" aria-hidden="true">
+                    {open ? '−' : '+'}
+                  </span>
+                  <span>{item.q}</span>
+                </button>
+                <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} hidden={!open} className="faq-a">
+                  <p className="guide-p">{item.a}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- */}
+      <section id="help-planned" className="help-section" aria-labelledby="help-planned-h">
+        <div className="help-section-head">
+          <span className="eyebrow">What’s planned</span>
+          <h3 id="help-planned-h">The ideas register</h3>
+          <p className="muted help-section-lead">
+            Forge keeps a public list of 100 recommended additions, grouped into ten areas, each with a note on what it would do and how big it is. The
+            roadmap in <code>docs/roadmap.md</code> shows what is already shipped.
+          </p>
+        </div>
+        <div className="help-two-col">
+          <Card title="Recently added">
+            <ul className="guide-list">
+              <li>Legend cards in the Library: open a legend for a game-style card with its official portrait, weapon icons and stat bars, <strong>Save card as PNG</strong> to download it as an image (drawn on your device, no network), compare two legends’ base stats and shared weapons, and <strong>Roll a legend</strong> — optionally limited to one weapon — to pick one at random for today’s session.</li>
+              <li>“Surprise me” in Train starts a random drill from the area you filtered to, so a session can begin without choosing.</li>
+              <li>Tracker, a new view between Ranked and Review: look up a Brawlhalla player by their numeric ID (the v1 API has no search by name — ID numbers are shown on the ladders), keep up to 12 tracked players with a rating comparison against your own synced rating, cache the top 100 of the 1v1, 2v2, 3v3 or solo 2v2 ladder for a chosen region with region, name and minimum-games filters, export the filtered table as CSV, and read power rankings built from it (best win rates, regional leaders, the main legends of the players you track, and where your rating would land among the cached rows — labelled as not your real ladder place).</li>
+              <li>An About page, opened from “About this build” in the sidebar or Settings: storage key and schema, content version, what is bundled, credits, and the list of what this build does not do.</li>
+              <li>Arena, a fourth theme in Settings → Appearance: sharp corners, uppercase headings and an ember-orange glow — a game-like look for the same screens.</li>
+              <li>Exports that cover more of your log: event debriefs get their own CSV, the Markdown report lists goals, reminders and event debriefs, and the event log includes every record type.</li>
+              <li>Shortcuts into Help: Settings → <em>Where your data lives</em> and the Replay viewer’s tips jump straight to the matching section here.</li>
+              <li>Goals and targets in Progress: weekly counts, an area check-in score or a ranked rating, measured from what you already log.</li>
+              <li>Weekly calendar on Progress, with in-app reminders you tick off (never system notifications).</li>
+              <li>Tournament and event debriefs in Ranked, with a running record across events.</li>
+              <li>This Help section: the training loop, a plain-language glossary, more answers, and both Brawl Academy guides laid out to read comfortably.</li>
+              <li>A–B loop and a bundled sample clip in the Replay viewer.</li>
+            </ul>
+          </Card>
+          <Card title="Next up">
+            <ul className="guide-list">
+              <li>Compile the desktop shell on a machine with Rust (a GitHub Actions workflow is ready).</li>
+              <li>A design-token pass to match your colour and layout brief.</li>
+              <li>Patch-tagged variants for drills and library entries.</li>
+              <li>Guided review templates that turn a replay note into a practice task.</li>
+            </ul>
+          </Card>
+        </div>
+        <div className="help-note">
+          <IconHelp size={16} /> <strong>Still stuck?</strong> This page and the About page are the two places where Forge’s limits are spelled out in full — the
+          working screens stay focused on the job at hand. The full written side of the project is in <code>README.md</code>, <code>docs/roadmap.md</code>,
+          <code>docs/recommendations.md</code> and the architecture decisions under <code>docs/decisions/</code>.
+        </div>
+      </section>
+    </div>
+  );
+}

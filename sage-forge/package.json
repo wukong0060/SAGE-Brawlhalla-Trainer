@@ -1,0 +1,25 @@
+{
+  "name": "sage-forge",
+  "private": true,
+  "version": "3.0.0-remake.1",
+  "description": "SAGE FORGE — a local-first Brawlhalla player-development workspace (v3 remake)",
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "packages/core",
+    "packages/content"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @sage-forge/web",
+    "build": "npm run build -w @sage-forge/web",
+    "typecheck": "npm run typecheck -w @sage-forge/web && npm run typecheck -w @sage-forge/core",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "npm run preview -w @sage-forge/web",
+    "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}

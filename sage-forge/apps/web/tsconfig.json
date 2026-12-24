@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@sage-forge/core": ["../../packages/core/src/index.ts"],
+      "@sage-forge/content": ["../../packages/content/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

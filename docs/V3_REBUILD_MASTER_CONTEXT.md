@@ -6,16 +6,7 @@
 
 ## Player baseline (historical; confirm before treating as current)
 
-- Tag: Nerfed Wukong
-- Account: #124850437
-- Historical rank reference: Gold 3, 1519 peak
-- Historical playtime reference: 228 hours
-- Comfort character reported in user material: Hattori, level 48
-- Goal: all-rounder development and tournament readiness
-- Controls: keyboard, WASD + JKL + Spacebar + semicolon
-- Region context: Nigeria; EU/MENA matchmaking considered
-
-These values are user-supplied historical data, not live account telemetry.
+- Redacted before publication: the original document carried a player's in-game tag, account ID, historical rank and playtime, preferred legend and level, controls and region context. They were user-supplied historical data, not live account telemetry, and are deliberately not reproduced in this repository.
 
 ## Product promise
 

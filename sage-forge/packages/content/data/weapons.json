@@ -1,0 +1,255 @@
+{
+  "rosterProvenance": {
+    "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+    "status": "verified",
+    "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+    "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+    "confidence": "high",
+    "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+    "retrievedAt": "2026-12-24"
+  },
+  "weapons": [
+    {
+      "id": "sword",
+      "name": "Sword",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/3/32/Sword_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Sword_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "hammer",
+      "name": "Hammer",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/4/4b/Grapple_Hammer_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Grapple_Hammer_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "blasters",
+      "name": "Blasters",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/a/a3/Blasters_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Blasters_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "rocket-lance",
+      "name": "Rocket Lance",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/9/9f/Rocket_Lance_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Rocket_Lance_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/2/26/Spear_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Spear_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "katars",
+      "name": "Katars",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/9/97/Katars_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Katars_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "axe",
+      "name": "Axe",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/d/d6/Axe_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Axe_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "bow",
+      "name": "Bow",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/0/05/Bow_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Bow_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "gauntlets",
+      "name": "Gauntlets",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/8/85/Gauntlets_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Gauntlets_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "scythe",
+      "name": "Scythe",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/e/ea/Scythe_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Scythe_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "cannon",
+      "name": "Cannon",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/6/6b/Cannon_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Cannon_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "orb",
+      "name": "Orb",
+      "provenance": {
+        "origin": "Brawlhalla Developer API v1 — static legend roster lists this weapon on at least one legend",
+        "status": "verified",
+        "patchScope": "As listed in the API static roster retrieved 2026-12-24.",
+        "evidence": "GET https://api.brawlhalla.com/v1/static/legends on 2026-12-24: weapon_one/weapon_two of the returned legends, mapped to in-game names (Pistol→Blasters, Fists→Gauntlets, Katar→Katars, RocketLance→Rocket Lance).",
+        "confidence": "high",
+        "limitations": "Confirms the weapon is used in the game and its in-game display name. Says nothing about balance, damage or how to use it.",
+        "retrievedAt": "2026-12-24"
+      },
+      "iconSource": {
+        "url": "https://static.wikia.nocookie.net/brawlhalla_gamepedia/images/0/08/Orb_Icon.png/revision/latest?format=png",
+        "page": "https://brawlhalla.fandom.com/wiki/File:Orb_Icon.png",
+        "retrievedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "battle-boots",
+      "name": "Battle Boots",
+      "provenance": {
+        "origin": "Authored roster entry (no API confirmation)",
+        "status": "community",
+        "patchScope": "Not tied to a patch.",
+        "evidence": "Kept from the original authored weapon list. No legend in the API static roster retrieved 2026-12-24 uses it.",
+        "confidence": "low",
+        "limitations": "Unverified: the API roster snapshot does not confirm this weapon or name a legend that uses it. Treat as an unconfirmed roster tag.",
+        "retrievedAt": null
+      }
+    },
+    {
+      "id": "chakram",
+      "name": "Chakram",
+      "provenance": {
+        "origin": "Authored roster entry (no API confirmation)",
+        "status": "community",
+        "patchScope": "Not tied to a patch.",
+        "evidence": "Kept from the original authored weapon list. No legend in the API static roster retrieved 2026-12-24 uses it.",
+        "confidence": "low",
+        "limitations": "Unverified: the API roster snapshot does not confirm this weapon or name a legend that uses it. Treat as an unconfirmed roster tag.",
+        "retrievedAt": null
+      }
+    }
+  ]
+}

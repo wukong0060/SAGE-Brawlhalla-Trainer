@@ -1,0 +1,146 @@
+[
+  {
+    "id": "lib-true-combos",
+    "title": "Are my combos true on this patch?",
+    "category": "mechanics",
+    "question": "Which of the sequences I use are guaranteed on the current patch, and which need the opponent to miss a dodge?",
+    "whatWeKnow": "Brawlhalla's dodge mechanic gives players a limited set of dodges before a recharge, and balance patches change attack timing and knockback. Forge does not store frame numbers or true-combo claims, because those go stale between patches and this build has no verified frame-data source.",
+    "whatIsUnverified": "Every specific combo's guarantee status on your current patch. Test it yourself in Training Mode with the bot set to dodge, and write down what you observed.",
+    "relatedDrillIds": ["rv-one-question", "nt-mirror-gap"],
+    "provenance": {
+      "origin": "Forge content-quality policy (v3 remake)",
+      "status": "authored",
+      "patchScope": "Applies to any patch; no patch-specific numbers are stated.",
+      "evidence": "Product policy: technical claims need a source, patch scope and test conditions. None are available for frame data in this workspace.",
+      "confidence": "high",
+      "limitations": "This entry deliberately contains no numbers. It tells you how to check, not what the answer is.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "lib-movement-fundamentals",
+    "title": "Movement: what is worth practising first?",
+    "category": "movement",
+    "question": "Which movement habits pay off fastest for a player rebuilding fundamentals?",
+    "whatWeKnow": "Forge's authored training design treats deliberate movement as the base skill: controlled dashes, fast-falls and landings that go where you intended. The movement drills measure your own control (clean stops, deliberate landings) rather than exact timing.",
+    "whatIsUnverified": "Any claim that a particular movement input, timing or tech is required or optimal on the current patch.",
+    "relatedDrillIds": ["mv-dash-lines", "mv-soft-landings", "mv-platform-ladder"],
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design rationale for the movement drills in this bundle.",
+      "confidence": "medium",
+      "limitations": "General coaching rationale, not a mechanics reference.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "lib-recovery",
+    "title": "Recovery: why plan before you drift?",
+    "category": "recovery",
+    "question": "Why does Forge ask me to say my recovery route before pressing a button?",
+    "whatWeKnow": "The authored drills treat recovery as a decision made before you act: jump, dodge toward the stage and use your recovery, chosen on purpose rather than in panic. Forge does not prescribe legend-specific recovery inputs or claim survival percentages.",
+    "whatIsUnverified": "Which routes are correct for your legend, your position and the current patch. The game's own Training Mode is the place to test them.",
+    "relatedDrillIds": ["rc-plan-before", "rc-wall-return", "rc-low-return"],
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design rationale for the recovery drills in this bundle.",
+      "confidence": "medium",
+      "limitations": "General coaching rationale; no legend-specific inputs are given.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "lib-ranked-rules",
+    "title": "Ranked: does a stopping rule actually help?",
+    "category": "ranked",
+    "question": "How do I know whether my stopping rule is working?",
+    "whatWeKnow": "Forge records when your stopping rule fired during a ranked session and whether you kept playing afterwards. The coach reports those counts from your own log; it does not claim a rule will raise your win rate.",
+    "whatIsUnverified": "Whether any specific rule (set count, loss streak, minutes) improves results for you. Compare your own sessions before and after.",
+    "relatedDrillIds": ["cp-intention-set", "cp-two-loss-pause", "cp-reset-breath"],
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Product behaviour of the ranked log and the coach's 'rule-ignored' insight.",
+      "confidence": "medium",
+      "limitations": "Correlation in your log is not proof of cause.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "lib-review-habit",
+    "title": "Review: how much is enough?",
+    "category": "review",
+    "question": "What is the smallest review habit that still teaches something?",
+    "whatWeKnow": "The authored review drills ask for three specific markers, a two-sentence summary and one next action per match. Forge stores notes locally and can export a note as a .forge.json sidecar next to the replay file name it refers to. The Replay viewer plays an ordinary video file you supply (MP4, WebM; MOV/MKV when the built-in media player supports the codec) on this device and pins the note's markers onto its timeline.",
+    "whatIsUnverified": "Anything about the replay's contents beyond what you wrote or recorded: Forge does not decode .bhreplay or .replay files, and a marker's time is only as accurate as the moment you logged it.",
+    "relatedDrillIds": ["rv-one-marker-now", "rv-note-three", "rv-one-question", "rv-weekly-rollup"],
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design rationale and the behaviour of the Review screen.",
+      "confidence": "medium",
+      "limitations": "Notes are the player's own observations, labelled as such in the coach.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "lib-mental-reset",
+    "title": "Between sets: what can I do in one minute?",
+    "category": "mental",
+    "question": "What is a simple reset between sets that does not depend on the game?",
+    "whatWeKnow": "The authored composure drills use a one-minute break after two straight losses and a paced breathing pattern (in four, hold four, out four, hold four). These are habit tasks, not clinical advice.",
+    "whatIsUnverified": "Any effect on performance. Forge only tracks whether you logged the habit.",
+    "relatedDrillIds": ["cp-two-loss-pause", "cp-reset-breath"],
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design rationale for the composure drills.",
+      "confidence": "low",
+      "limitations": "Not medical advice. If ranked stress is affecting you beyond the game, talk to someone qualified.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "lib-bot-ladder",
+    "title": "Bots: how does the Chosen-bot ladder work?",
+    "category": "tournament",
+    "question": "Why does the bot ladder end with the hardest bot instead of with ranked?",
+    "whatWeKnow": "The ladder is a five-gate progression in Forge's authored training design: from a still target, to a moving bot, to full matches against harder difficulties, ending with a review note. Each gate lists its own criteria; Forge does not claim the bots behave like human opponents.",
+    "whatIsUnverified": "Exact difficulty names and bot behaviour on your patch. Pick the closest option your Training Mode offers.",
+    "relatedDrillIds": ["nt-mirror-gap", "nt-whiff-watch", "mv-platform-ladder", "rv-note-three"],
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake)",
+      "status": "authored",
+      "patchScope": "Describes practice tasks, not exact menu labels.",
+      "evidence": "Content of packages/content/data/bot-ladder.json.",
+      "confidence": "low",
+      "limitations": "Bots are not people; treat the ladder as a floor, not a rank predictor.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "lib-sources",
+    "title": "Sources: what does Forge treat as verified?",
+    "category": "sources",
+    "question": "What does each status label in the library mean?",
+    "whatWeKnow": "authored = written for Forge as a training task; community = public knowledge recorded without an official source; verified = checked against a named, reproducible source with a patch scope; deprecated = kept for history but no longer recommended. The legend roster, weapon pairs and base stats (strength, dexterity, defense, speed) are verified against the Brawlhalla Developer API static legend list retrieved 2026-12-24. The legend portraits are official artwork taken from cms.brawlhalla.com/legends on the same date. The weapon icons are the official in-game glyphs taken from the Brawlhalla Wiki (Fandom) on the same date, and the rank banners shown on Home are the in-game ranked banner artwork from the same wiki. All of that artwork is © Blue Mammoth Games and is displayed for identification only; check Brawlhalla's terms before redistributing. Drills, the bot ladder and the coaching guidance remain authored or community knowledge.",
+    "whatIsUnverified": "Everything labelled community, and every frame, timing or balance claim not backed by the named API snapshot — including any legend or stat changed by a patch released after 2026-12-24. Artwork (portraits, weapon icons, rank banners) is bundled, not live: the API has no image fields, so a refresh never updates images.",
+    "relatedDrillIds": [],
+    "provenance": {
+      "origin": "Forge content-quality policy (v3 remake)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "docs/content-policy.md in the sage-forge remake.",
+      "confidence": "high",
+      "limitations": "Status labels describe provenance only; they are not a guarantee of accuracy.",
+      "retrievedAt": null
+    }
+  }
+]

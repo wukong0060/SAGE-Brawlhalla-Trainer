@@ -1,0 +1,15 @@
+{
+  "name": "@sage-forge/content",
+  "version": "3.0.0-remake.1",
+  "private": true,
+  "description": "Versioned, provenance-tagged SAGE FORGE content: drills, legends, weapons, bot ladder, library categories.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

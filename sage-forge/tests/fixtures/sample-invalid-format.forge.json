@@ -1,0 +1,20 @@
+{
+  "format": "some-other-trainer-sidecar",
+  "version": 1,
+  "exportedAt": "2026-12-24T18:30:00.000Z",
+  "note": {
+    "id": "note-fixture-9998",
+    "title": "Not a Forge sidecar",
+    "createdAt": "2026-12-24T18:02:00.000Z",
+    "updatedAt": "2026-12-24T18:30:00.000Z",
+    "legendId": null,
+    "mode": "casual",
+    "outcome": "unknown",
+    "replayFileName": "",
+    "tags": [],
+    "summary": "Synthetic fixture: the format field does not match Forge and must be refused.",
+    "markers": [],
+    "nextAction": "",
+    "linkedSetId": null
+  }
+}

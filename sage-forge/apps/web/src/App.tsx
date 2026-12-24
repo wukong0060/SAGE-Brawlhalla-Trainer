@@ -1,0 +1,260 @@
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
+import { STORAGE_KEY } from '@sage-forge/core';
+import { ForgeProvider, useForge } from './state/store';
+import type { Go, View } from './types';
+import { Banner, Button, ConfirmButton } from './shared/ui';
+import {
+  IconAbout,
+  IconHelp,
+  IconLibrary,
+  IconProgress,
+  IconRanked,
+  IconReplays,
+  IconReview,
+  IconSettings,
+  IconToday,
+  IconTracker,
+  IconTrain,
+  type IconProps,
+} from './shared/icons';
+import { clampText, downloadTextFile } from './shared/format';
+import { applyTheme } from './shared/theme';
+import { Onboarding } from './features/Onboarding';
+import { Today } from './features/Today';
+import { Train } from './features/Train';
+import { Ranked } from './features/Ranked';
+import { Tracker } from './features/Tracker';
+import { Review } from './features/Review';
+import { Replays } from './features/Replays';
+import { Progress } from './features/Progress';
+import { Library } from './features/Library';
+import { Help } from './features/Help';
+import { Settings } from './features/Settings';
+import { About } from './features/About';
+
+interface NavItem {
+  id: View;
+  label: string;
+  icon: ComponentType<IconProps>;
+}
+
+const NAV: NavItem[] = [
+  { id: 'today', label: 'Home', icon: IconToday },
+  { id: 'train', label: 'Train', icon: IconTrain },
+  { id: 'ranked', label: 'Ranked', icon: IconRanked },
+  { id: 'tracker', label: 'Tracker', icon: IconTracker },
+  { id: 'review', label: 'Review', icon: IconReview },
+  { id: 'replays', label: 'Replays', icon: IconReplays },
+  { id: 'progress', label: 'Progress', icon: IconProgress },
+  { id: 'library', label: 'Library', icon: IconLibrary },
+  { id: 'help', label: 'Help', icon: IconHelp },
+  { id: 'settings', label: 'Settings', icon: IconSettings },
+];
+
+/** Shown when stored data cannot be loaded safely. Never overwrites the stored value. */
+function BlockedScreen({ error }: { error: string }) {
+  const raw = (() => {
+    try {
+      return window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  })();
+
+  return (
+    <div className="gate">
+      <div className="gate-card card" id="gate-main">
+        <span className="eyebrow">Storage blocked</span>
+        <h1 style={{ margin: '8px 0' }}>Forge can’t open your saved data safely</h1>
+        <p style={{ color: 'var(--text-2)', marginBottom: 12 }}>{error}</p>
+        <p className="small muted" style={{ marginBottom: 14 }}>
+          Nothing has been changed or overwritten. Your saved data is probably from a newer version of Forge, or it was edited by hand. You can download the raw
+          saved data as a file before doing anything else.
+        </p>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <Button
+            variant="primary"
+            disabled={raw === null}
+            onClick={() => {
+              if (raw !== null) downloadTextFile('sage-forge-raw-storage.json', raw, 'text/plain');
+            }}
+          >
+            Download raw saved data
+          </Button>
+          <ConfirmButton
+            variant="ghost"
+            size="md"
+            confirmLabel="Click again to erase and reload"
+            onConfirm={() => {
+              try {
+                window.localStorage.removeItem(STORAGE_KEY);
+              } catch {
+                /* nothing else we can do; reload will show the blocked screen again if removal failed */
+              }
+              window.location.reload();
+            }}
+          >
+            Erase saved data and start fresh
+          </ConfirmButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Shell() {
+  const { state, phase, loadError, bootWarning, saveFailed } = useForge();
+  const [view, setView] = useState<View>('today');
+  const [pendingDrillId, setPendingDrillId] = useState<string | null>(null);
+  /** Help section to scroll to after navigating to Help (e.g. 'help-data'). `seq` re-triggers repeats. */
+  const [helpAnchor, setHelpAnchor] = useState<{ id: string; seq: number } | null>(null);
+  const reduceMotion = state.settings.reduceMotion;
+  const theme = state.settings.theme;
+
+  useEffect(() => {
+    document.documentElement.dataset.reduceMotion = reduceMotion ? 'true' : 'false';
+  }, [reduceMotion]);
+
+  /* Colour theme: mirrored to <html data-theme> and the browser colour hints. */
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const go = useCallback<Go>((next, target) => {
+    setView(next);
+    setPendingDrillId(next === 'train' && target ? target : null);
+    setHelpAnchor((prev) => (next === 'help' && target ? { id: target, seq: (prev?.seq ?? 0) + 1 } : null));
+    try {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } catch {
+      /* jsdom / older webviews: ignore */
+    }
+  }, []);
+
+  if (phase === 'blocked') {
+    return <BlockedScreen error={loadError ?? 'The saved data could not be read.'} />;
+  }
+
+  if (!state.profile) {
+    return <Onboarding />;
+  }
+
+  const active = NAV.find((n) => n.id === view) ?? (view === 'about' ? { id: 'about', label: 'About', icon: IconAbout } : NAV[0]!);
+  const tag = clampText(state.profile.tag, 18);
+
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+
+      <aside className="sidebar" aria-label="Primary">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            S
+          </span>
+          <div>
+            <div className="brand-name">SAGE FORGE</div>
+            <div className="brand-sub">Local-first player development</div>
+          </div>
+        </div>
+
+        <nav className="nav" aria-label="Views">
+          {NAV.map((item) => {
+            const Icon = item.icon;
+            const current = item.id === view;
+            return (
+              <button key={item.id} type="button" className="nav-item" aria-current={current ? 'page' : undefined} onClick={() => go(item.id)}>
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-foot">
+          <div className="player-chip" title={`${tag} · ${state.profile.platform}`}>
+            <span className="player-dot" aria-hidden="true" />
+            <div style={{ minWidth: 0 }}>
+              <div className="player-name">{tag}</div>
+              <div className="small muted">
+                {state.profile.platform}
+                {state.profile.region ? ` · ${clampText(state.profile.region, 16)}` : ''}
+              </div>
+            </div>
+          </div>
+          <p className="small muted" style={{ marginTop: 10 }}>
+            Everything stays on this device. No account. Forge only goes online when you press a button — stats sync, legend refresh or a tracker lookup.
+          </p>
+          <button type="button" className="btn btn-quiet btn-sm sidebar-about" onClick={() => go('about')}>
+            About this build
+          </button>
+        </div>
+      </aside>
+
+      <main className="main" id="main" tabIndex={-1}>
+        <header className="topbar">
+          <div>
+            <span className="eyebrow">SAGE FORGE</span>
+            <h1 className="topbar-title">{active.label}</h1>
+          </div>
+          <div className="row topbar-tools">
+            <button type="button" className="btn btn-ghost btn-sm topbar-help" onClick={() => go('help')} title="Open Help — how the trainer works, guides and answers" aria-label="Open Help">
+              <IconHelp size={16} />
+              Help
+            </button>
+            <span className="pill">{tag}</span>
+          </div>
+        </header>
+
+        <div className="main-inner">
+          {saveFailed && (
+            <div style={{ marginBottom: 14 }}>
+              <Banner tone="danger">
+                The last change could not be saved to this device’s storage. Export a backup from Settings before closing the app.
+              </Banner>
+            </div>
+          )}
+          {bootWarning && (
+            <div style={{ marginBottom: 14 }}>
+              <Banner tone="info">{bootWarning}</Banner>
+            </div>
+          )}
+
+          {view === 'today' && <Today go={go} />}
+          {view === 'train' && <Train initialDrillId={pendingDrillId} go={go} />}
+          {view === 'ranked' && <Ranked />}
+          {view === 'tracker' && <Tracker go={go} />}
+          {view === 'review' && <Review />}
+          {view === 'replays' && <Replays go={go} />}
+          {view === 'progress' && <Progress go={go} />}
+          {view === 'library' && <Library go={go} />}
+          {view === 'help' && <Help go={go} anchor={helpAnchor} />}
+          {view === 'settings' && <Settings go={go} />}
+          {view === 'about' && <About go={go} />}
+        </div>
+      </main>
+
+      <nav className="tabbar" aria-label="Views">
+        {NAV.map((item) => {
+          const Icon = item.icon;
+          const current = item.id === view;
+          return (
+            <button key={item.id} type="button" className="tab" aria-current={current ? 'page' : undefined} onClick={() => go(item.id)}>
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <ForgeProvider>
+      <Shell />
+    </ForgeProvider>
+  );
+}

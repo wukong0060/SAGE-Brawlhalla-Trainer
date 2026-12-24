@@ -1,0 +1,184 @@
+# SAGE FORGE — recommendations register (100 items)
+
+This is the working list of what could come next for Forge, ordered by area
+rather than by priority. Nothing here is promised: each item is a proposal with
+a size estimate and a note about product boundaries. Items that are already
+shipped are marked **Shipped** so the register doubles as a checklist.
+
+How to read it:
+
+* **ID** — `R01`–`R100`, stable for referencing in issues or notes.
+* **Size** — `S` (an afternoon in the web app), `M` (a feature with core logic
+  and tests), `L` (touches content, storage or the desktop shell).
+* **Boundary** — the rule from the [content policy](content-policy.md) or an
+  ADR that shapes the item, or the workaround where a capability is refused.
+
+The boundaries that apply throughout: no weapon-use instructions, no
+legend-specific drill text, no frame data or true-combo claims, `.bhreplay` /
+`.replay` files are never decoded, no background or automatic network requests,
+no accounts and no telemetry. Reminders stay in-app only unless the whole
+notification model is revisited in a new ADR.
+
+---
+
+## 1. Practice & training (R01–R10)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R01 | Drill variants: warm-up, standard and short versions of every drill | A 5-minute day and a 30-minute day both have a fitting entry point | M | Authored content only; no legend-specific text |
+| R02 | Rotation mode: pick 3–5 drills and rotate on a timer | Keeps a session moving without watching the clock | S | — |
+| R03 | Session templates ("pre-ranked warm-up", "review day", "recovery day") | Fewer clicks to start a familiar session | S | User-defined, stored locally |
+| R04 | Drill notes: one free-text line attached to a drill log entry | Captures the "felt off today" context that ratings miss | S | Exported in the drill log CSV |
+| R05 | Bot-gate progress ladder with pass dates | Shows which gates were passed when, not just a tick | S | Gates stay general difficulty statements, no frame data |
+| R06 | "Repeat last session" action on Home | Re-logs a familiar session in one tap, with edit before save | S | — |
+| R07 | Timer chime using the Web Audio API, off by default | A quiet end-of-block cue without bundling audio files | S | Local synthesis only; respects reduced motion/sound setting |
+| R08 | Drill search and tag filter in Train | The 20 drills will grow; find the right one quickly | S | — |
+| R09 | Difficulty-ramp suggestions from the last 14 days | Nudges the next session up or down based on logged ratings | M | Suggestion only, never auto-edits the plan |
+| R10 | Guided "first three sessions" walkthrough overlay | Turns onboarding into the first real week of practice | M | Reuses Help copy; dismissible |
+
+## 2. Ranked & competition (R11–R20)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R11 | Tournament / event debriefs (result, what held up, what to fix, next action) — **Shipped** (Ranked → *Events & tournaments*) | Bracket experience becomes a training target | M | User-typed record only; Forge does not run brackets or fetch results |
+| R12 | Pre-ranked checklist card ("warm-up done, stopping rule set, water") | Makes the stopping rule part of the routine | S | — |
+| R13 | Stopping-rule tracker: warn after two losses in a row or the chosen limit | The rule is visible while it matters | S | In-app only; never blocks play |
+| R14 | Opponent archetype tags alongside free-text observations | Turns notes into something filterable later | M | Player-described tags, not legend-specific advice |
+| R15 | Ranked session start/end timestamps and duration | Separates "long sessions" from "many sets" | M | Local clock only |
+| R16 | Elo milestone markers on the Home graph (first Platinum, etc.) | Makes progress legible across a season | S | Drawn from synced snapshots only |
+| R17 | Season rollover: archive last season's rating and record | Keeps history when the ranked season resets | M | Archive is local and included in backups |
+| R18 | "Next session focus" carried from the last event debrief to Ranked | The debrief's next action shows up where the next set is logged | S | — |
+| R19 | Crew / scrim log: who you played and the score | Useful for regular practice partners | S | Optional names; stored locally, omitted from Markdown reports unless chosen |
+| R20 | Export event debriefs to the Markdown report — **Shipped** (also a dedicated *Event debriefs (.csv)* export and event-log lines; goals and reminders appear in the report too) | One readable summary of a season | S | Export only; never imported back |
+
+## 3. Review & replay study (R21–R30)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R21 | Timestamp range on a marker ("0:42–0:51") | Describes a whole exchange instead of a single instant | S | — |
+| R22 | Replay-note tags (recovery, neutral, edge-guard, mindset) | Lets notes be grouped by theme | S | Theme tags only — no legend- or weapon-specific categories |
+| R23 | "One thing to practise" extracted from review notes into the plan | Closes the loop from review to next session | M | — |
+| R24 | Replay viewer: loop the current marker range with one click | Study the exchange the marker already describes | S | Session-only, like A–B loop today |
+| R25 | Sidecar export of the whole note collection in one `.forge.json` | Move all notes between machines in one file | M | Same format/version checks as single-note import |
+| R26 | Review streak: weeks with at least one review note | Rewards the habit that actually improves play | S | — |
+| R27 | Search and filter across replay notes by file name, date and tag | Notes stay usable after 50+ | S | — |
+| R28 | Keyboard shortcut sheet inside the Replays view | The viewer has many keys; discover them in place | S | — |
+| R29 | Remember the last folder hint for sidecar save/load dialogs | Fewer navigation clicks per note | S | Where the browser permits directory hints; falls back silently |
+| R30 | "Compare with previous review" on the same replay file name | Shows how your read of the same game changed | M | Matching by file name only; never opens the `.bhreplay` |
+
+## 4. Planning, calendar & habits (R31–R40)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R31 | Weekly calendar with today and upcoming planned sessions — **Shipped** (Progress → *Weekly calendar*) | The week is visible in one glance | M | Plan drawn for today and later only |
+| R32 | Reminders with date, time and optional weekly repeat — **Shipped** (calendar + Home) | A nudge that lives where the practice is logged | M | **In-app only**: no system notifications, no background run |
+| R33 | Multi-day plans: "start this drill on Tuesday", "rotate daily Mon/Wed/Fri" | Plans stop being the same seven days | M | Stored as plan variants; pure core scheduling |
+| R34 | ICS calendar export of planned sessions and reminders | The user's own calendar app can show the sessions | S | Export only, no two-way sync |
+| R35 | Skip / move a planned session to another day | Life happens; the week should adapt | S | — |
+| R36 | Session reminders tied to a specific drill rather than free text | Opening the reminder opens the drill | S | — |
+| R37 | Weekly review prompt: "last week: 2 of 3 sessions — what is next week's target?" | A two-minute weekly ritual | S | — |
+| R38 | Holiday / rest-day markers | A planned rest is not a missed day | S | — |
+| R39 | Plan sharing as a small JSON file of drill IDs and days | Share a week's structure without sharing personal data | M | Drill IDs only; validated on import, unknown IDs skipped |
+| R40 | Optional sound for due reminders while the app is open | A gentle in-app tone | S | Only while a tab is open and visible; still no system notifications |
+
+## 5. Progress & insight (R41–R50)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R41 | Dimension trend lines over time (small multiples) — **Shipped (in part)**: each area on Progress shows a +/− change chip against the previous 14 days and the prior average, from `dimensionTrend`; no multi-line chart yet | Shows whether "movement" is really improving or just being logged | M | Built from self-ratings, labelled as self-rated |
+| R42 | Elo graph range selector (7 days, 30 days, all) | A busy season needs zooming | S | — |
+| R43 | Compare two weeks side by side | Makes the rhythm card actionable | S | — |
+| R44 | Weekly digest card on Home: minutes, sessions, active days, trend arrows | A single honest summary | S | Computed locally, no e-mail or push |
+| R45 | Time-of-day pattern: when your logged sets and drills happen | Some players are better in the morning; let the data say | M | Self-logged times only |
+| R46 | Drill-to-outcome correlation hint ("weeks with warm-ups had more ranked sets") | A plain-language hint, not a claim of causation | M | Wording must say "hint", never "proves" |
+| R47 | Goals & targets in Progress: weekly counts (sessions, minutes, drills, ranked sets, replay notes), an area check-in score or a ranked rating, each with an optional deadline — **Shipped** | Onboarding asks for a goal; this makes it something you can measure | M | Forge only measures — it never edits the plan because of a goal; rating goals compare the latest sync only |
+| R48 | CSV export that includes reminders and event debriefs — **Shipped (in part)**: *Event debriefs (.csv)* is a full export; reminders and goals are in the Markdown report and the JSON Lines event log, not yet in a CSV of their own | Complete data portability | S | Export only |
+| R49 | Milestones card: first 7-day streak, first 10 reviews, first event | Small recognitions without gamified pressure | S | No points, no badges-as-a-service |
+| R50 | "Rest week" insight: when 7 days have no activity, show a gentle summary | Coming back after a break is easier without a guilt screen | S | Tone: informative, never nagging |
+
+## 6. Content & library (R51–R60)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R51 | Two general practice guides in Help (training mode, replay review) — **Shipped** | Community methodology is readable inside the app | M | Marked `community`; legends, weapon examples and frame numbers generalised out |
+| R52 | More practice guides in the same format (e.g. "Building a warm-up", "Reviewing a loss") | The guide library grows without new code | M | Same content-policy checks; provenance on every guide |
+| R53 | Library search across articles, guides and file types | Finding a concept beats scrolling | S | — |
+| R54 | "Try it in Train" links from guides to a matching drill | A guide ends in a session, not a closed tab | S | — |
+| R55 | Patch notes digest: one line per patch for roster changes that affect base stats | Stat changes are visible when they happen | M | Manual, dated entries with a source link; no scraped pages |
+| R56 | Roster refresh diff notice: which legends changed stats after a refresh | Tells the user what actually changed | S | Compares cached roster only |
+| R57 | Glossary of training terms used across the app (neutral, advantage, conditioning, …) | Plain language for newer players | S | Definitions only; no combo or frame-data claims |
+| R58 | Authoring checklist in docs for adding a drill or guide | Keeps new content inside the policy | S | Docs only |
+| R59 | Content provenance badges shown in Train and Library cards | Trust that each item says where it comes from | S | — |
+| R60 | Printable one-page practice sheet (print stylesheet on the weekly plan) | Some players tape a plan to the desk | S | Pure CSS print styles; no PDF library |
+
+## 7. Data, privacy & portability (R61–R70)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R61 | Automatic rolling backup file on export (keeps last 3 in the chosen folder) | Protects against clearing site data | M | Only where the File System Access API is available; otherwise manual |
+| R62 | Backup preview before restore: counts of drills, sets, notes, reminders, events | Restoring is less blind | S | Uses existing checksum envelope |
+| R63 | "Export everything as a folder" (backup JSON + CSVs + report) | One archive to take away | M | Export only |
+| R64 | Storage usage indicator in Settings | Shows how much of the localStorage quota is used | S | — |
+| R65 | Data repair log viewer (what was repaired on last load) | Transparency when repair-on-load fires | S | — |
+| R66 | Per-section clear ("Clear replay notes", "Clear reminders") behind confirmation | Users can tidy one part without starting over | S | Confirmation required; never deletes without it |
+| R67 | Import sidecars in bulk from a multi-file selection | Review notes from several sessions at once | M | Same format checks; existing notes kept |
+| R68 | Checksum shown in backup filename or summary for manual matching | Sanity check that the file is the one you think | S | — |
+| R69 | Optional passphrase-based encryption of backups | Backups sometimes live in cloud folders | L | Pure-TS AES-GCM via WebCrypto; clearly labelled as backup-only, not account security |
+| R70 | Desktop-only: backup on a schedule to an app-chosen folder | The reliable version of R61 for desktop users | M | Desktop shell only; off by default |
+
+## 8. Accessibility, comfort & themes (R71–R80)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R71 | Font-size control (Compact / Comfortable / Large) | Reading-heavy Help and guides benefit most | S | Scales type tokens, not layout width |
+| R72 | High-contrast theme alongside Midnight, Noir, Arena and Blueprint paper | Low-vision and bright-room use | S | New `[data-theme]` token block only |
+| R73 | Full keyboard navigation pass with visible focus rings on every control | Charts, calendar cells and tabs included | M | — |
+| R74 | Screen-reader labels for the Elo graph and rhythm heatmap as data tables | Graphs get an equivalent text form | S | Uses existing summary builders |
+| R75 | Reduced-motion coverage for the Elo line draw-in and page transitions | Already partly present; extend to new cards | S | Respects `settings.reduceMotion` and OS setting |
+| R76 | Colour-blind-safe Elo up/down cues: add ▲ / ▼ glyphs beside colour | Green/red alone excludes some readers | S | Colour stays, glyph added |
+| R77 | Focus-visible outline on calendar day cells and reminder checkboxes | Keyboard use of the new calendar | S | — |
+| R78 | Plain-language mode for technical labels ("stats sync" → "update my rank") | Lowers jargon for new players | M | Labels in one map for consistency |
+| R79 | Print stylesheet for a single guide article | Guides can be read as paper too | S | — |
+| R80 | Optional larger click targets on the phone tab bar | Nine tabs need comfortable hit areas | S | — |
+
+## 9. Desktop app & platform (R81–R90)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R81 | Compile and verify the Tauri shell (currently uncompiled) | The desktop build is the main unverified piece | L | Needs a Rust toolchain machine or the desktop-check workflow |
+| R82 | Desktop single-instance focus | Avoids two copies fighting over the same storage | S | Tauri plugin; unverified until R81 |
+| R83 | Native "open video" only in the Replay viewer via Tauri dialog | Better file picking than the webview fallback | M | Still only the four supported video formats |
+| R84 | Desktop auto-update channel with signed bundles | Keeps a local-first app current | L | Explicit check only; no telemetry |
+| R85 | Tray icon with an in-app reminder badge — **while the app is open** | A visible cue that does not require system notifications | M | No background daemon, no OS notification permission |
+| R86 | Open Forge at login (opt-in, off by default) | Routine without a system service | S | Desktop setting only |
+| R87 | PWA manifest + installable web build | Try on a phone/tablet without a store | M | Service worker caches the shell only; no background sync |
+| R88 | Platform builds in CI (Windows, macOS universal, Linux AppImage) | Users get a binary per platform | L | Workflow exists as a draft; needs a git repo and a first green run |
+| R89 | Desktop storage adapter check: persistence under the Tauri origin | Confirms backups and autosave behave the same as web | S | Depends on R81 |
+| R90 | Optional keyboard shortcut remapping | Players have strong muscle memory | M | Stored locally; reset to defaults |
+
+## 10. Onboarding, help & community (R91–R100)
+
+| ID | Recommendation | Why it helps | Size | Boundary / note |
+| --- | --- | --- | --- | --- |
+| R91 | Help section holding all trainer info, views, privacy, shortcuts and FAQ — **Shipped**; extended with the six-step training loop and a 22-term plain-language glossary | One place answers "how does this work?" | M | Static copy, version-stamped |
+| R92 | "What's new" card after an update, linking to Help | Returning users see changes without a changelog hunt | S | Local `APP_VERSION` compare; dismiss stored locally |
+| R93 | Inline help links: a small "?" beside complex controls that opens the matching Help section — **Shipped (in part)**: `go('help', 'help-data')` from Settings and `go('help', 'help-replays')` from Replays scroll straight to that Help section; other screens still route limits to Help through the Help link only | Contextual answers | S | Anchors already exist in Help (`#help-…`) |
+| R94 | Help search box across help, guides and FAQ | Help is now long enough to need it | S | Client-side only |
+| R95 | FAQ "ask a question" note that opens a prefilled issue template | Users with problems know where to go | S | No in-app form posting; opens a link only on click |
+| R96 | Guided tour of each view (3–5 callouts, dismissible) on first visit | New users find the review → plan loop faster | M | Local flags per view; no telemetry |
+| R97 | Plain-English privacy page in Help (already partly in "Data & privacy") with a per-feature network table | Builds trust in "local-first" | S | Table generated from the same list of network actions |
+| R98 | Changelog in the repo and a short version line in Help | Users and contributors see what changed | S | Markdown file under `docs/` |
+| R99 | Keyboard-shortcut cheat sheet as a toggleable overlay (`?`) anywhere | Discoverable, interruptible | S | Disabled while typing in inputs |
+| R100 | Optional "share a plan" card with a screenshot-free text summary | Players can compare training weeks in a chat without sharing data | S | Text copy only, user-initiated |
+
+---
+
+## Where these came from
+
+* Gaps named in [`docs/roadmap.md`](roadmap.md) (desktop verification, patch
+  versioning, sidecar, replay-viewer browser checks).
+* The two Brawl Academy practice guides now in Help (replay review and training
+  mode) — many items make their routines easier to keep.
+* The boundary documents in [`docs/decisions/`](decisions/README.md) and
+  [`content-policy.md`](content-policy.md): any item that would cross a boundary
+  either carries a workaround or is not listed.

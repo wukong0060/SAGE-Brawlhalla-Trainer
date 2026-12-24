@@ -1,0 +1,395 @@
+import { useMemo, useState, type CSSProperties } from 'react';
+import {
+  CONFIDENCE_LABELS,
+  DIMENSION_LABELS,
+  RANK_THRESHOLDS_NOTE,
+  activityByDay,
+  buildInsights,
+  daysBetweenKeys,
+  eloTrend,
+  generateDailyPlan,
+  getRankTier,
+  isPlanComplete,
+  latestAssessment,
+  latestSync,
+  localDateKey,
+  rankForRating,
+  rankProgress,
+  tierIdFromApiName,
+  weeklySummary,
+  type RankTier,
+} from '@sage-forge/core';
+import { BOT_TIERS, DRILLS, minutesByDrill } from '@sage-forge/content';
+import { useForge } from '../state/store';
+import type { Go } from '../types';
+import { Button, Card, DoneMark, EmptyState, Pill, ProgressMeter, Stat } from '../shared/ui';
+import { EloTrendChart, WeekBars } from '../shared/charts';
+import { IconArrowRight, IconPlay, IconSpark } from '../shared/icons';
+import { RANK_BADGE_NOTE, RankBadge, UNRANKED_TIER } from '../shared/rank';
+import { clampText, dateKeyWithWeekday, formatMinutes, formatPercent, lastNDayKeys, pluralize, relativeDay, weekdayShort } from '../shared/format';
+import { AssessmentForm } from './Assessment';
+import { TodayReminders } from './WeekCalendarCard';
+
+const MINUTES = minutesByDrill();
+
+const TONE_PILL = { next: 'accent', watch: 'info', strength: 'good' } as const;
+const TONE_LABEL = { next: 'Next', watch: 'Watch', strength: 'Strength' } as const;
+
+/** How many coach insights Home shows; the rest stay out of the way. */
+const COACH_LIMIT = 2;
+
+export function Today({ go }: { go: Go }) {
+  const { state } = useForge();
+  const now = useMemo(() => new Date(), [state.updatedAt]);
+  const [showAssessment, setShowAssessment] = useState(false);
+
+  const plan = generateDailyPlan(state, DRILLS, now);
+  const assessment = latestAssessment(state.assessments);
+  const assessmentAge = assessment ? daysBetweenKeys(localDateKey(new Date(assessment.takenAt)), localDateKey(now)) : null;
+  const assessmentDue = assessmentAge === null || assessmentAge >= 21;
+  const insights = buildInsights(state, { drills: DRILLS, botTiers: BOT_TIERS }, now);
+  const summary = weeklySummary(state, now, MINUTES);
+
+  const doneCount = plan.items.filter((i) => i.done).length;
+  const nextItem = plan.items.find((i) => !i.done) ?? plan.items[0] ?? null;
+  const complete = isPlanComplete(plan);
+
+  const weekDays = lastNDayKeys(now, 7).map((key) => {
+    const day = summaryActivity(state, key, MINUTES);
+    return { key, label: weekdayShort(key), minutes: day.minutes, active: day.active, title: `${key}: ${formatMinutes(day.minutes)} of drills, ${day.rankedSets} ranked sets` };
+  });
+
+  return (
+    <div className="bento view-enter">
+      <Card hero className="span-8">
+        <span className="eyebrow">Home · {dateKeyWithWeekday(plan.date)}</span>
+        <h1 style={{ margin: '8px 0 8px' }}>
+          {plan.focusSource === 'assessment' ? `Focus: ${DIMENSION_LABELS[plan.focus]}` : 'Start with movement'}
+        </h1>
+        <p className="muted" style={{ maxWidth: '58ch' }}>
+          {plan.focusReason}{' '}
+          {complete
+            ? 'Today’s plan is complete. Anything else you log is a bonus.'
+            : plan.items.length > 0
+              ? `${doneCount} of ${plan.items.length} blocks done.`
+              : ''}
+        </p>
+
+        <div className="row" style={{ marginTop: 18 }}>
+          {nextItem ? (
+            <Button variant="primary" size="lg" onClick={() => go('train', nextItem.drillId)}>
+              <IconPlay size={16} />
+              {doneCount === 0 ? 'Start today’s session' : complete ? 'Repeat a block' : 'Continue session'}
+            </Button>
+          ) : (
+            <Button variant="primary" size="lg" onClick={() => go('train')}>
+              <IconPlay size={16} />
+              Open Train
+            </Button>
+          )}
+          <Button variant="ghost" onClick={() => go('progress')}>
+            View progress
+          </Button>
+        </div>
+
+        <div className="stat-grid" style={{ marginTop: 22 }}>
+          <Stat label="Planned today" value={formatMinutes(plan.totalMinutes)} hint={pluralize(plan.items.length, 'block')} />
+          <Stat label="Done today" value={`${doneCount}/${plan.items.length}`} />
+          <Stat label="Day streak" value={summary.streak} hint={summary.streak === 1 ? 'day in a row' : 'days in a row'} />
+        </div>
+        {complete && (
+          <div style={{ marginTop: 16 }}>
+            <ProgressMeter value={1} max={1} good label="Today's plan completion" />
+          </div>
+        )}
+      </Card>
+
+      <RankedProfileCard go={go} now={now} />
+
+      {showAssessment ? (
+        <Card className="span-12" eyebrow="Guided check-in" title="Rate six areas, two statements each" action={<Button variant="quiet" onClick={() => setShowAssessment(false)}>Close</Button>}>
+          <AssessmentForm
+            onDone={() => setShowAssessment(false)}
+            onCancel={() => setShowAssessment(false)}
+          />
+        </Card>
+      ) : (
+        assessmentDue && (
+          <Card className="span-12">
+            <div className="row-between">
+              <div style={{ maxWidth: '62ch' }}>
+                <span className="eyebrow">{assessment ? 'Check-in due' : 'First step'}</span>
+                <h2 style={{ margin: '6px 0' }}>
+                  {assessment ? 'Your self-assessment is three weeks old — time for a fresh check-in' : 'A two-minute check-in personalises your plan'}
+                </h2>
+                <p className="muted">
+                  Twelve statements across movement, recovery, neutral, composure, review and consistency. The lowest-rated area becomes your focus and
+                  picks today’s drills.
+                </p>
+              </div>
+              <Button variant="primary" onClick={() => setShowAssessment(true)}>
+                <IconSpark size={16} />
+                {assessment ? 'Retake check-in' : 'Take the check-in'}
+              </Button>
+            </div>
+          </Card>
+        )
+      )}
+
+      <Card
+        className="span-7"
+        eyebrow="Daily plan"
+        title={complete ? 'Plan complete' : 'Today’s blocks'}
+        action={<Pill tone="accent">{formatMinutes(plan.totalMinutes)}</Pill>}
+      >
+        {plan.items.length === 0 ? (
+          <EmptyState title="No blocks could be planned">No drills matched today’s focus and tier. Open Train to pick a drill directly.</EmptyState>
+        ) : (
+          <ul className="list">
+            {plan.items.map((item) => (
+              <li key={item.id} className={`item ${item.done ? 'item-done' : ''}`}>
+                <DoneMark done={item.done} />
+                <div className="item-main">
+                  <div className="row" style={{ gap: 8 }}>
+                    <span className="item-title">{item.title}</span>
+                    {item.role === 'support' ? <Pill>Support</Pill> : <Pill tone="accent">Focus</Pill>}
+                  </div>
+                  <div className="small muted" style={{ marginTop: 2 }}>
+                    {DIMENSION_LABELS[item.dimension]} · {item.minutes} min · tier {item.tier}
+                  </div>
+                  <div className="small muted" style={{ marginTop: 4 }}>
+                    {item.done ? 'Logged today. ' : ''}
+                    {item.reason}
+                  </div>
+                </div>
+                <Button variant={item.done ? 'quiet' : 'ghost'} size="sm" onClick={() => go('train', item.drillId)}>
+                  {item.done ? 'Repeat' : 'Start'}
+                  <IconArrowRight size={15} />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card
+        className="span-5"
+        eyebrow="Coach"
+        title="What your log says"
+        action={insights.length > 0 ? <Pill>{insights.length > COACH_LIMIT ? `Top ${COACH_LIMIT} of ${insights.length}` : pluralize(insights.length, 'insight')}</Pill> : undefined}
+      >
+        {insights.length === 0 ? (
+          <EmptyState title="Nothing to report yet">Log a drill, a ranked set or a review note and the coach will start reading your log.</EmptyState>
+        ) : (
+          <ul className="list">
+            {insights.slice(0, COACH_LIMIT).map((insight) => (
+              <li key={insight.id} className="item" style={{ flexDirection: 'column', gap: 6 }}>
+                <div className="row" style={{ gap: 6 }}>
+                  <Pill tone={TONE_PILL[insight.tone]}>{TONE_LABEL[insight.tone]}</Pill>
+                  <span className="small muted">{CONFIDENCE_LABELS[insight.confidence]}</span>
+                </div>
+                <div className="item-title">{insight.title}</div>
+                <p className="small" style={{ color: 'var(--text-2)' }}>
+                  {insight.body}
+                </p>
+                {insight.action && (
+                  <div>
+                    <Button variant="quiet" size="sm" onClick={() => go(insight.action!.go, insight.action!.drillId ?? null)}>
+                      {insight.action.label}
+                      <IconArrowRight size={14} />
+                    </Button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <TodayReminders onOpenCalendar={() => go('progress')} />
+
+      <Card className="span-12" eyebrow="Last 7 days" title="This week">
+        <div className="week-layout">
+          <WeekBars days={weekDays} />
+          <div>
+            <div className="stat-grid">
+              <Stat label="Practice time" value={formatMinutes(summary.minutes)} />
+              <Stat
+                label="Ranked W–L"
+                value={`${summary.wins}–${summary.losses}`}
+                hint={summary.rankedSets > 0 ? `${formatPercent(summary.rankedSets > 0 ? summary.wins / summary.rankedSets : null)} win rate` : 'no sets logged'}
+              />
+              <Stat label="Review notes" value={summary.notes} />
+              <Stat label="Active days" value={`${summary.activeDays}/7`} />
+            </div>
+            <div style={{ marginTop: 14 }}>
+              <div className="row-between small" style={{ marginBottom: 6 }}>
+                <span className="muted">Weekly session target</span>
+                <span className="mono">
+                  {summary.sessions}/{summary.weeklyTarget}
+                </span>
+              </div>
+              <ProgressMeter value={summary.sessions} max={summary.weeklyTarget} good={summary.sessions >= summary.weeklyTarget} label="Weekly session target progress" />
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/** Banner height on the Home card: tall enough to read the real banner art, capped for the card. */
+function roleHeight(tier: RankTier | null): number {
+  return tier ? 104 : 92;
+}
+
+/**
+ * Mini ranked profile: badge, current Elo, and how far the next rank is.
+ * Built from the last synced Brawlhalla snapshot for ranked 1v1; when no
+ * stats are synced yet it shrinks to a single "connect" prompt.
+ */
+function RankedProfileCard({ go, now }: { go: Go; now: Date }) {
+  const { state } = useForge();
+  const id = state.settings.brawlhallaId;
+  const last = id ? latestSync(state.statsSyncs, id, 'ranked_1v1') : null;
+  const trend = id ? eloTrend(state.statsSyncs, id, 'ranked_1v1') : null;
+
+  if (!last) {
+    return (
+      <Card className="span-4" eyebrow="Ranked profile" title="Your rank, right here" action={<Pill>Not synced</Pill>}>
+        <p className="small" style={{ color: 'var(--text-2)' }}>
+          Connect your Brawlhalla ID and this card shows your rank badge, current Elo and how close the next rank is.
+        </p>
+        <div className="row" style={{ marginTop: 12 }}>
+          <Button variant="ghost" size="sm" onClick={() => go('settings')}>
+            Connect Brawlhalla stats
+            <IconArrowRight size={15} />
+          </Button>
+        </div>
+        <p className="small muted" style={{ marginTop: 10 }}>
+          Only the Brawlhalla API is asked, and only when you press Sync.
+        </p>
+      </Card>
+    );
+  }
+
+  const snapshot = last.snapshot;
+  const rating = snapshot.rating;
+  const apiTierId = tierIdFromApiName(snapshot.tier);
+  const tier: RankTier | null =
+    rating === null ? (apiTierId ? getRankTier(apiTierId) : null) : apiTierId && apiTierId !== 'valhallan' ? getRankTier(apiTierId) : rankForRating(rating);
+  const isValhallan = tier?.id === 'valhallan';
+  const progress = rating !== null && tier && !isValhallan ? rankProgress(rating) : null;
+  const pct = progress ? Math.round(progress.progress * 100) : 0;
+
+  return (
+    <Card
+      className="span-4 rank-card"
+      eyebrow={`Ranked 1v1 · ${clampText(snapshot.name, 22)}`}
+      title={tier ? tier.name : 'Unranked'}
+      action={<Pill>Synced {relativeDay(last.at, now).toLowerCase()}</Pill>}
+    >
+      <div className="rank-profile" style={tier ? ({ '--tier': tier.color } as CSSProperties) : undefined}>
+        <RankBadge tier={tier ?? UNRANKED_TIER} height={roleHeight(tier)} />
+        <div className="rank-main">
+          {rating !== null ? (
+            <>
+              <div className="rank-elo" style={tier ? { color: tier.color } : undefined}>
+                {rating}
+                <span className="rank-elo-unit">ELO</span>
+              </div>
+              {progress?.next && progress.pointsToNext !== null ? (
+                <div className="rank-next">
+                  <strong>{progress.pointsToNext} ELO</strong> to {progress.next.name}
+                  <span className="small muted"> · {progress.nextFloor}</span>
+                </div>
+              ) : (
+                <div className="small muted">
+                  {isValhallan
+                    ? 'Valhallan is a regional leaderboard position — there is no Elo rank above it.'
+                    : 'Top of the Elo ladder. Valhallan is a regional leaderboard spot, not an Elo cutoff.'}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="small muted">No ranked rating in this sync yet. Play a ranked 1v1 set, then Sync again.</div>
+          )}
+        </div>
+      </div>
+
+      {progress?.next && rating !== null && (
+        <div
+          className="rank-bar"
+          role="progressbar"
+          aria-label={`Progress through ${progress.current.name} towards ${progress.next.name}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+        >
+          <span style={{ width: `${pct}%`, background: tier?.color }} />
+        </div>
+      )}
+
+      <div className="rank-meta small muted">
+        {snapshot.peakRating !== null && <span>Peak {snapshot.peakRating}</span>}
+        {snapshot.globalRank !== null && <span>Global rank #{snapshot.globalRank.toLocaleString('en-US')}</span>}
+        <span>
+          {snapshot.wins}–{Math.max(0, snapshot.games - snapshot.wins)} W–L
+        </span>
+      </div>
+
+      <div className="rank-trend">
+        <div className="rank-trend-head">
+          <span className="eyebrow" style={{ margin: 0 }}>
+            Elo trend
+          </span>
+          {trend && (
+            <span className="elo-summary small">
+              <strong className={trend.delta > 0 ? 'elo-up-text' : trend.delta < 0 ? 'elo-down-text' : 'muted'}>
+                {trend.delta < 0 ? '▼' : '▲'} {trend.delta > 0 ? '+' : ''}
+                {trend.delta} Elo
+              </strong>
+              <span className="muted"> since first sync · {pluralize(trend.gains, 'gain')}, {pluralize(trend.drops, 'drop')}</span>
+            </span>
+          )}
+        </div>
+        {trend ? (
+          <>
+            <EloTrendChart points={trend.points} ariaLabel={`Elo trend across ${trend.points.length} syncs: from ${trend.from} to ${trend.to}, ${trend.gains} gains and ${trend.drops} drops. Green segments are gains, red segments are drops.`} />
+            <div className="elo-legend small muted">
+              <span>
+                <i style={{ background: 'var(--elo-up)' }} /> Gained
+              </span>
+              <span>
+                <i style={{ background: 'var(--elo-down)' }} /> Dropped
+              </span>
+              <span>
+                <i style={{ background: 'var(--elo-flat)' }} /> No change
+              </span>
+            </div>
+          </>
+        ) : (
+          <p className="small muted elo-empty">
+            {rating === null
+              ? 'No rated snapshot yet. Play a ranked 1v1 set, then Sync again.'
+              : 'One sync so far. Sync again after more ranked sets and this line shows every gain in green and every drop in red.'}
+          </p>
+        )}
+      </div>
+
+      <p className="small muted" style={{ marginTop: 10 }}>
+        {RANK_THRESHOLDS_NOTE} {RANK_BADGE_NOTE}
+      </p>
+    </Card>
+  );
+}
+
+/** Activity row for one day, reusing the core aggregation. */
+function summaryActivity(state: Parameters<typeof weeklySummary>[0], key: string, minutes: Record<string, number>) {
+  return activityForDay(state, key, minutes);
+}
+
+function activityForDay(state: Parameters<typeof activityByDay>[0], key: string, minutes: Record<string, number>) {
+  const day = activityByDay(state, minutes).find((d) => d.date === key);
+  return day ?? { date: key, sessions: 0, drills: 0, passed: 0, minutes: 0, rankedSets: 0, wins: 0, notes: 0, active: false };
+}

@@ -1,0 +1,20 @@
+{
+  "format": "sage-forge-replay-sidecar",
+  "version": 99,
+  "exportedAt": "2026-12-24T18:30:00.000Z",
+  "note": {
+    "id": "note-fixture-9999",
+    "title": "Written by a newer Forge",
+    "createdAt": "2026-12-24T18:02:00.000Z",
+    "updatedAt": "2026-12-24T18:30:00.000Z",
+    "legendId": null,
+    "mode": "casual",
+    "outcome": "unknown",
+    "replayFileName": "synthetic-future-0001.bhreplay",
+    "tags": [],
+    "summary": "Synthetic fixture: the version number is deliberately too new and must be refused, not downgraded.",
+    "markers": [],
+    "nextAction": "",
+    "linkedSetId": null
+  }
+}
