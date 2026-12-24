@@ -44,7 +44,7 @@ window itself has not been launched yet).
 
 | Command | What it runs |
 | --- | --- |
-| `npm run check` | TypeScript checks for core and web, 273 Vitest tests in 21 files, and the production Vite build. |
+| `npm run check` | TypeScript checks for core and web, 281 Vitest tests in 21 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
 | `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
@@ -216,7 +216,7 @@ overlay hitboxes or analyse audio.
   the six-step training loop (check in → plan → practise → compete → review →
   measure), what each view does, what the Replay viewer can and cannot do,
   where data lives, a plain-language glossary of every term the app uses,
-  keyboard shortcuts, a 15-question FAQ and a short "what's planned" list.
+  keyboard shortcuts, a 16-question FAQ and a short "what's planned" list.
 * **Goals & targets** (Progress → *Goals & targets*): write your own targets —
   practice sessions, practice minutes, logged drills, ranked sets or replay
   notes in the current Monday–Sunday week, a check-in score in one area (1–5),
@@ -237,8 +237,21 @@ overlay hitboxes or analyse audio.
   Ticking a reminder counts for that day; weekly reminders return next week.
 * **Event debriefs** (Ranked → *Events & tournaments*): after a tournament,
   crew battle or community event, write down the result, what held up, what to
-  fix and one next action. Forge keeps the record and totals; it does not run
-  brackets, fetch results or rate placements.
+  fix and one next action. The newest debrief that wrote a next action appears
+  on the session start form in a banner (event name and date) with a *Use as
+  intention* button that fills the intention field. Forge keeps the record and
+  totals; it does not run brackets, fetch results or rate placements.
+* **Review search and filters** (Review → *Your notes*): search by any word in
+  the title, replay file name, summary, next action or marker text, and filter
+  by area tag or last edited (last 7 or 30 days). While a filter is active the
+  title reads "N of M replay notes"; *Clear filters* resets all three, and a
+  search with no matches says so instead of showing an empty list.
+* **Stored size and per-section clear** (Settings → *Data*): the card shows how
+  much space the saved state takes — the UTF-8 bytes of the JSON saved on this
+  device — and *Clear one part* empties one of nine sections (training,
+  check-ins, ranked sessions & sets, replay notes, bot-gate attempts, reminders,
+  event debriefs, goals, tracked players & ladder cache) after a second
+  confirming click. The player card, settings and every other section are kept.
 * `reminders`, `events` and `goals` are additive fields in the existing schema
   v3 state (missing → empty list without a repair notice) and travel with
   backups.
@@ -265,7 +278,9 @@ One localStorage key, `sage-forge.state` (schema v3). Migrations run on load
 and reported. Backups are a single JSON file with a checksum (Settings → Data).
 Before anything is replaced, *Restore from file* shows a preview of the chosen
 backup — export date, app version and counts — and restores only after you
-confirm; an older-schema file says it will be migrated. Reminders, event
+confirm; an older-schema file says it will be migrated. The same card shows the
+stored size and can clear one section at a time behind a confirming click.
+Reminders, event
 debriefs and goals are stored in the same envelope; they were added without a
 schema bump (missing → `[]` silently, non-array → repaired).
 
@@ -275,7 +290,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.8`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.9`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

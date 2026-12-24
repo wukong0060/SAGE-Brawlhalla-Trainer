@@ -117,3 +117,17 @@ export function eventTotals(events: readonly EventDebrief[]): EventTotals {
 export function sortEventsNewestFirst(events: readonly EventDebrief[]): EventDebrief[] {
   return [...events].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 }
+
+/** The one next action from the newest debrief that wrote one, ready to carry into a ranked session. */
+export interface EventFocus {
+  eventId: string;
+  name: string;
+  date: string;
+  nextAction: string;
+}
+
+export function latestEventFocus(events: readonly EventDebrief[]): EventFocus | null {
+  const found = sortEventsNewestFirst(events).find((e) => e.nextAction.trim() !== '');
+  if (!found) return null;
+  return { eventId: found.id, name: found.name, date: found.date, nextAction: found.nextAction.trim() };
+}

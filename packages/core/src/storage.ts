@@ -182,3 +182,80 @@ export function createMemoryStore(initial: Record<string, string> = {}): KeyValu
     dump: () => Object.fromEntries(data.entries()),
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* How much space the saved state takes                                */
+/* ------------------------------------------------------------------ */
+
+function utf8ByteLength(text: string): number {
+  let bytes = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code < 0x80) bytes += 1;
+    else if (code < 0x800) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff) {
+      bytes += 4;
+      i += 1;
+    } else bytes += 3;
+  }
+  return bytes;
+}
+
+/** UTF-8 bytes of the JSON text `saveState` writes for this state. */
+export function storageBytes(state: PersistedState): number {
+  return utf8ByteLength(JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Clearing one section at a time (the player must confirm in the UI)  */
+/* ------------------------------------------------------------------ */
+
+export const CLEAR_SECTIONS = [
+  'training',
+  'assessments',
+  'ranked',
+  'replay-notes',
+  'bot-attempts',
+  'reminders',
+  'events',
+  'goals',
+  'tracker',
+] as const;
+
+export type ClearableSection = (typeof CLEAR_SECTIONS)[number];
+
+export const CLEAR_SECTION_LABELS: Record<ClearableSection, string> = {
+  training: 'Training sessions & drill results',
+  assessments: 'Check-ins (self-assessments)',
+  ranked: 'Ranked sessions & sets',
+  'replay-notes': 'Replay notes',
+  'bot-attempts': 'Bot-gate attempts',
+  reminders: 'Reminders',
+  events: 'Event debriefs',
+  goals: 'Goals & targets',
+  tracker: 'Tracked players & ladder cache',
+};
+
+/** Empties one section and leaves the profile, settings and every other section untouched. */
+export function clearSection(state: PersistedState, section: ClearableSection): PersistedState {
+  switch (section) {
+    case 'training':
+      return { ...state, sessions: [] };
+    case 'assessments':
+      return { ...state, assessments: [] };
+    case 'ranked':
+      return { ...state, rankedSessions: [], rankedSets: [] };
+    case 'replay-notes':
+      return { ...state, replayNotes: [] };
+    case 'bot-attempts':
+      return { ...state, botAttempts: [] };
+    case 'reminders':
+      return { ...state, reminders: [] };
+    case 'events':
+      return { ...state, events: [] };
+    case 'goals':
+      return { ...state, goals: [] };
+    case 'tracker':
+      return { ...state, trackedPlayers: [], leaderboardSnapshots: [] };
+  }
+}

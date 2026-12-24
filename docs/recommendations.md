@@ -47,7 +47,7 @@ notification model is revisited in a new ADR.
 | R15 | Ranked session start/end timestamps and duration | Separates "long sessions" from "many sets" | M | Local clock only |
 | R16 | Elo milestone markers on the Home graph (first Platinum, etc.) | Makes progress legible across a season | S | Drawn from synced snapshots only |
 | R17 | Season rollover: archive last season's rating and record | Keeps history when the ranked season resets | M | Archive is local and included in backups |
-| R18 | "Next session focus" carried from the last event debrief to Ranked | The debrief's next action shows up where the next set is logged | S | — |
+| R18 | "Next session focus" carried from the last event debrief to Ranked — **Shipped**: the newest debrief that wrote a next action shows in a banner on the session start form (event name and date) with a *Use as intention* button that fills the intention field; `latestEventFocus` in core | The debrief's next action shows up where the next set is logged | S | — |
 | R19 | Crew / scrim log: who you played and the score | Useful for regular practice partners | S | Optional names; stored locally, omitted from Markdown reports unless chosen |
 | R20 | Export event debriefs to the Markdown report — **Shipped** (also a dedicated *Event debriefs (.csv)* export and event-log lines; goals and reminders appear in the report too) | One readable summary of a season | S | Export only; never imported back |
 
@@ -61,7 +61,7 @@ notification model is revisited in a new ADR.
 | R24 | Replay viewer: loop the current marker range with one click | Study the exchange the marker already describes | S | Session-only, like A–B loop today |
 | R25 | Sidecar export of the whole note collection in one `.forge.json` | Move all notes between machines in one file | M | Same format/version checks as single-note import |
 | R26 | Review streak: weeks with at least one review note | Rewards the habit that actually improves play | S | — |
-| R27 | Search and filter across replay notes by file name, date and tag | Notes stay usable after 50+ | S | — |
+| R27 | Search and filter across replay notes by file name, date and tag — **Shipped**: every query word must match the title, file name, summary, next action or a marker's text (case-insensitive); area and last-edited (7 / 30 days) filters; the list reads "N of M replay notes" while filtering and *Clear filters* resets; `filterReplayNotes` in core | Notes stay usable after 50+ | S | — |
 | R28 | Keyboard shortcut sheet inside the Replays view | The viewer has many keys; discover them in place | S | — |
 | R29 | Remember the last folder hint for sidecar save/load dialogs | Fewer navigation clicks per note | S | Where the browser permits directory hints; falls back silently |
 | R30 | "Compare with previous review" on the same replay file name | Shows how your read of the same game changed | M | Matching by file name only; never opens the `.bhreplay` |
@@ -118,9 +118,9 @@ notification model is revisited in a new ADR.
 | R61 | Automatic rolling backup file on export (keeps last 3 in the chosen folder) | Protects against clearing site data | M | Only where the File System Access API is available; otherwise manual |
 | R62 | Backup preview before restore: counts of drills, sets, notes, reminders, events — **Shipped**: `previewBackup` in core verifies and migrates the file without applying it; Settings shows export date, app version and counts (plus a migration note for older schemas) and restores only after *Restore this backup* is pressed | Restoring is less blind | S | Uses existing checksum envelope |
 | R63 | "Export everything as a folder" (backup JSON + CSVs + report) | One archive to take away | M | Export only |
-| R64 | Storage usage indicator in Settings | Shows how much of the localStorage quota is used | S | — |
+| R64 | Storage usage indicator in Settings — **Shipped**: the Data card shows the stored size in bytes/KB (UTF-8 bytes of the JSON `saveState` writes; `storageBytes` in core) and it updates as data changes | Shows how much of the localStorage quota is used | S | — |
 | R65 | Data repair log viewer (what was repaired on last load) | Transparency when repair-on-load fires | S | — |
-| R66 | Per-section clear ("Clear replay notes", "Clear reminders") behind confirmation | Users can tidy one part without starting over | S | Confirmation required; never deletes without it |
+| R66 | Per-section clear ("Clear replay notes", "Clear reminders") behind confirmation — **Shipped**: Settings → Data → *Clear one part* empties one of nine sections (training, check-ins, ranked, replay notes, bot attempts, reminders, events, goals, tracked players & ladder cache) after a second confirming click; the player card, settings and every other section are kept; `clearSection` in core | Users can tidy one part without starting over | S | Confirmation required; never deletes without it |
 | R67 | Import sidecars in bulk from a multi-file selection | Review notes from several sessions at once | M | Same format checks; existing notes kept |
 | R68 | Checksum shown in backup filename or summary for manual matching | Sanity check that the file is the one you think | S | — |
 | R69 | Optional passphrase-based encryption of backups | Backups sometimes live in cloud folders | L | Pure-TS AES-GCM via WebCrypto; clearly labelled as backup-only, not account security |

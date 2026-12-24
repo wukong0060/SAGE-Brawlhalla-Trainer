@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildEventDebrief, emptyEventDraft, eventRecord, eventTotals, sortEventsNewestFirst, validateEventDraft, type EventDebrief } from '../src/index';
+import { buildEventDebrief, emptyEventDraft, eventRecord, eventTotals, latestEventFocus, sortEventsNewestFirst, validateEventDraft, type EventDebrief } from '../src/index';
 import { NOW } from './helpers';
 
 function draft(over: Partial<ReturnType<typeof emptyEventDraft>> = {}) {
@@ -103,5 +103,33 @@ describe('event records and totals', () => {
     ];
     expect(sortEventsNewestFirst(events).map((e) => e.id)).toEqual(['same-day-later', 'new', 'old']);
     expect(events.map((e) => e.id)).toEqual(['old', 'new', 'same-day-later']);
+  });
+});
+
+describe('latest event focus', () => {
+  it('returns null when there are no events or none wrote a next action', () => {
+    expect(latestEventFocus([])).toBeNull();
+    expect(latestEventFocus([stored({ nextAction: '   ' })])).toBeNull();
+  });
+
+  it('takes the next action from the newest debrief that wrote one', () => {
+    const events = [
+      stored({ id: 'old', name: 'Old cup', date: '2026-11-02', nextAction: 'Earlier plan', createdAt: '2026-11-02T20:00:00.000Z' }),
+      stored({ id: 'new', name: 'Friday Night Brawl #12', date: '2026-12-20', nextAction: '  Practise ledge recovery  ', createdAt: '2026-12-20T20:00:00.000Z' }),
+      stored({ id: 'newer-empty', name: 'Newer, no action', date: '2026-12-22', nextAction: '', createdAt: '2026-12-22T20:00:00.000Z' }),
+    ];
+    expect(latestEventFocus(events)).toEqual({
+      eventId: 'new',
+      name: 'Friday Night Brawl #12',
+      date: '2026-12-20',
+      nextAction: 'Practise ledge recovery',
+    });
+    // Same-day events use the most recently written first, like the list.
+    const sameDay = [
+      stored({ id: 'first', date: '2026-12-20', nextAction: 'First', createdAt: '2026-12-20T20:00:00.000Z' }),
+      stored({ id: 'second', date: '2026-12-20', nextAction: 'Second', createdAt: '2026-12-20T22:00:00.000Z' }),
+    ];
+    expect(latestEventFocus(sameDay)?.nextAction).toBe('Second');
+    expect(sameDay.map((e) => e.id)).toEqual(['first', 'second']);
   });
 });

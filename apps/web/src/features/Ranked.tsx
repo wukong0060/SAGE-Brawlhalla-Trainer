@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   DIMENSION_LABELS,
   PLAY_MODE_LABELS,
+  latestEventFocus,
   openRankedSession,
   rankedRecord,
   rankedStatus,
@@ -10,12 +11,13 @@ import {
   validateIntention,
   validateRankedSetDraft,
   type EndReason,
+  type EventFocus,
   type PlayMode,
   type RankedSession,
 } from '@sage-forge/core';
 import { useForge } from '../state/store';
 import { Banner, Button, Card, EmptyState, Field, Pill, QualityPicker, Stat } from '../shared/ui';
-import { formatMinutes, formatPercent, shortDateTime } from '../shared/format';
+import { dateKeyLabel, formatMinutes, formatPercent, shortDateTime } from '../shared/format';
 import { EventsCard } from './EventsCard';
 
 const MODES = Object.keys(PLAY_MODE_LABELS) as PlayMode[];
@@ -26,7 +28,13 @@ const END_LABEL: Record<EndReason, string> = {
   'max-minutes': 'Reached the time limit',
 };
 
-function StartForm({ onStart }: { onStart: (mode: PlayMode, intention: string, rule: { maxSets: number; maxConsecutiveLosses: number; maxMinutes: number }) => void }) {
+function StartForm({
+  onStart,
+  focus,
+}: {
+  onStart: (mode: PlayMode, intention: string, rule: { maxSets: number; maxConsecutiveLosses: number; maxMinutes: number }) => void;
+  focus: EventFocus | null;
+}) {
   const [mode, setMode] = useState<PlayMode>('ranked-1v1');
   const [intention, setIntention] = useState('');
   const [maxSets, setMaxSets] = useState(5);
@@ -34,6 +42,7 @@ function StartForm({ onStart }: { onStart: (mode: PlayMode, intention: string, r
   const [maxMinutes, setMaxMinutes] = useState(45);
   const intentionErrors = validateIntention(intention);
   const rule = sanitizeStoppingRule({ maxSets, maxConsecutiveLosses: maxLosses, maxMinutes });
+  const focusText = focus ? focus.nextAction.slice(0, 160) : '';
 
   return (
     <div className="stack">
@@ -41,6 +50,20 @@ function StartForm({ onStart }: { onStart: (mode: PlayMode, intention: string, r
         Decide how the session ends <em>before</em> you queue. Forge watches the rule for you and flags when it has fired, using only the sets you log
         here.
       </p>
+      {focus && (
+        <div className="banner banner-info" role="note">
+          <div>
+            <div>
+              <strong>From your last event debrief</strong> ({focus.name}, {dateKeyLabel(focus.date)}): {focus.nextAction}
+            </div>
+            <div className="row" style={{ marginTop: 8 }}>
+              <Button variant="ghost" size="sm" disabled={intention.trim() === focusText} onClick={() => setIntention(focusText)}>
+                {intention.trim() === focusText ? 'Set as your intention' : 'Use as intention'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="field-row">
         <Field label="Mode" htmlFor="rk-mode">
           <select id="rk-mode" className="select" value={mode} onChange={(e) => setMode(e.target.value as PlayMode)}>
@@ -232,6 +255,7 @@ export function Ranked() {
   const { state, legends, startRankedSession } = useForge();
   const now = useMemo(() => new Date(), [state.updatedAt]);
   const open = openRankedSession(state.rankedSessions);
+  const focus = useMemo(() => latestEventFocus(state.events), [state.events]);
   const record = rankedRecord(state, now, 14);
   const finished = [...state.rankedSessions].filter((s) => s.endedAt !== null).sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1)).slice(0, 8);
   const legendName = (id: string | null) => (id ? legends.find((l) => l.id === id)?.name ?? id : '—');
@@ -243,6 +267,7 @@ export function Ranked() {
           <ActiveSession key={open.id} session={open} />
         ) : (
           <StartForm
+            focus={focus}
             onStart={(mode, intention, rule) => {
               startRankedSession(mode, intention, rule);
             }}

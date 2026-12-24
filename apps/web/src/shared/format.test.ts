@@ -3,6 +3,7 @@ import {
   clampText,
   dateKeyLabel,
   dateKeyWithWeekday,
+  formatBytes,
   formatMinutes,
   formatPercent,
   formatTimer,
@@ -39,6 +40,17 @@ describe('format helpers', () => {
     expect(pluralize(0, 'set')).toBe('0 sets');
     expect(pluralize(2, 'session')).toBe('2 sessions');
     expect(pluralize(2, 'loss', 'losses')).toBe('2 losses');
+  });
+
+  it('formats byte sizes', () => {
+    expect(formatBytes(0)).toBe('0 B');
+    expect(formatBytes(512)).toBe('512 B');
+    expect(formatBytes(1024)).toBe('1.0 KB');
+    expect(formatBytes(1536)).toBe('1.5 KB');
+    expect(formatBytes(10240)).toBe('10 KB');
+    expect(formatBytes(1024 * 1024)).toBe('1.0 MB');
+    expect(formatBytes(Number.NaN)).toBe('0 B');
+    expect(formatBytes(-50)).toBe('0 B');
   });
 
   it('labels date keys and relative days', () => {

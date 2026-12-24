@@ -6,13 +6,16 @@ import {
   MARKER_TAGS,
   classifyReplayFile,
   defaultIdFactory,
+  filterReplayNotes,
   markerAtLabel,
   parseMarkerTime,
   parseSidecar,
   validateReplayNoteDraft,
+  type Dimension,
   type MarkerDraft,
   type MarkerTag,
   type ReplayNote,
+  type ReplayNoteRange,
 } from '@sage-forge/core';
 import { useForge } from '../state/store';
 import { Button, Card, ConfirmButton, EmptyState, Field, Pill } from '../shared/ui';
@@ -40,6 +43,17 @@ export function Review() {
   const [markers, setMarkers] = useState<MarkerDraft[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [tagFilter, setTagFilter] = useState<Dimension | 'all'>('all');
+  const [rangeFilter, setRangeFilter] = useState<ReplayNoteRange>('all');
+  const now = useMemo(() => new Date(), [state.updatedAt]);
+  const filtered = useMemo(() => filterReplayNotes(notes, { query, tag: tagFilter, range: rangeFilter }, now), [notes, query, tagFilter, rangeFilter, now]);
+  const filtersActive = query.trim() !== '' || tagFilter !== 'all' || rangeFilter !== 'all';
+  const clearFilters = () => {
+    setQuery('');
+    setTagFilter('all');
+    setRangeFilter('all');
+  };
 
   const reset = () => {
     setEditing(null);
@@ -226,7 +240,11 @@ export function Review() {
         </div>
       </Card>
 
-      <Card className="span-5" eyebrow="Your notes" title={pluralize(notes.length, 'replay note')}>
+      <Card
+        className="span-5"
+        eyebrow="Your notes"
+        title={filtersActive ? `${filtered.length} of ${pluralize(notes.length, 'replay note')}` : pluralize(notes.length, 'replay note')}
+      >
         {notice && (
           <div className="banner banner-info" role="status" style={{ marginBottom: 12 }}>
             <div>{notice}</div>
@@ -235,8 +253,54 @@ export function Review() {
         {notes.length === 0 ? (
           <EmptyState title="No notes yet">Write your first note on the left, or import a .forge.json sidecar exported from another device.</EmptyState>
         ) : (
-          <ul className="list">
-            {notes.map((n) => (
+          <>
+            <div className="stack" style={{ gap: 8, marginBottom: 12 }}>
+              <Field label="Search notes" htmlFor="rv-search" hint="Matches title, file name, summary, next action and marker text.">
+                <input
+                  id="rv-search"
+                  className="input"
+                  type="search"
+                  maxLength={80}
+                  value={query}
+                  placeholder="e.g. spacing, recovery, match-0042"
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </Field>
+              <div className="field-row">
+                <Field label="Area" htmlFor="rv-filter-tag">
+                  <select id="rv-filter-tag" className="select" value={tagFilter} onChange={(e) => setTagFilter(e.target.value as Dimension | 'all')}>
+                    <option value="all">All areas</option>
+                    {DIMENSIONS.map((d) => (
+                      <option key={d} value={d}>
+                        {DIMENSION_LABELS[d]}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Last edited" htmlFor="rv-filter-range">
+                  <select id="rv-filter-range" className="select" value={rangeFilter} onChange={(e) => setRangeFilter(e.target.value as ReplayNoteRange)}>
+                    <option value="all">Any time</option>
+                    <option value="30d">Last 30 days</option>
+                    <option value="7d">Last 7 days</option>
+                  </select>
+                </Field>
+              </div>
+              {filtersActive && (
+                <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <span className="small muted" role="status">
+                    Showing {filtered.length} of {pluralize(notes.length, 'replay note')}.
+                  </span>
+                  <Button variant="quiet" size="sm" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                </div>
+              )}
+            </div>
+            {filtered.length === 0 ? (
+              <EmptyState title="No notes match these filters">Try a different word, area or time window.</EmptyState>
+            ) : (
+              <ul className="list">
+            {filtered.map((n) => (
               <li key={n.id} className="item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                 <div className="row-between">
                   <span className="item-title">{clampText(n.title, 70)}</span>
@@ -244,6 +308,11 @@ export function Review() {
                 </div>
                 {n.summary && <p className="small" style={{ color: 'var(--text-2)' }}>{clampText(n.summary, 160)}</p>}
                 <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  {n.tags.map((t) => (
+                    <Pill key={t} tone="accent">
+                      {DIMENSION_LABELS[t]}
+                    </Pill>
+                  ))}
                   {n.markers.map((m) => (
                     <Pill key={m.id}>
                       {m.atSec === null ? '—' : markerAtLabel(m.atSec)} · {MARKER_TAG_LABELS[m.tag]}
@@ -276,7 +345,9 @@ export function Review() {
                 </div>
               </li>
             ))}
-          </ul>
+              </ul>
+            )}
+          </>
         )}
 
         <hr className="divider" style={{ margin: '16px 0' }} />

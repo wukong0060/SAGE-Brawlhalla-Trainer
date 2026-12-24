@@ -4,6 +4,8 @@ import {
   BRAWLHALLA_DOCS_URL,
   BRAWLHALLA_MODE_LABELS,
   BRAWLHALLA_MODES,
+  CLEAR_SECTIONS,
+  CLEAR_SECTION_LABELS,
   GOAL_LABELS,
   buildAnalysisReport,
   buildDrillLogCsv,
@@ -15,9 +17,11 @@ import {
   parseBrawlhallaId,
   previewBackup,
   ratingDelta,
+  storageBytes,
   validateProfileDraft,
   type BackupSummary,
   type BrawlhallaMode,
+  type ClearableSection,
   type ExportFile,
   type Goal,
   type PersistedState,
@@ -28,7 +32,7 @@ import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Banner, Button, Card, ConfirmButton, Field, OptionButton, Pill } from '../shared/ui';
 import { LegendOption, RefreshLegendsButton, legendMatchesQuery, rosterStatusText } from '../shared/legend';
-import { downloadTextFile, pluralize, shortDateTime } from '../shared/format';
+import { downloadTextFile, formatBytes, pluralize, shortDateTime } from '../shared/format';
 import { THEMES, THEME_ORDER } from '../shared/theme';
 
 const PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Switch', 'Mobile', 'Other'];
@@ -74,6 +78,7 @@ export function Settings({ go }: { go: Go }) {
     rosterFetchedAt,
     exportBackup,
     restoreBackup,
+    clearSection,
     resetAllData,
   } = useForge();
   const profile = state.profile!;
@@ -94,6 +99,7 @@ export function Settings({ go }: { go: Go }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [pendingRestore, setPendingRestore] = useState<{ fileName: string; text: string; summary: BackupSummary } | null>(null);
+  const [sectionToClear, setSectionToClear] = useState<ClearableSection>('training');
   const fileRef = useRef<HTMLInputElement>(null);
   const errors = validateProfileDraft(draft);
   const errorFor = (field: string) => (showErrors ? errors.find((e) => e.field === field)?.message : undefined);
@@ -333,7 +339,9 @@ export function Settings({ go }: { go: Go }) {
             You can also download copies of your logs: a Markdown report, CSV tables of drill results, ranked sets and event debriefs, and a JSON Lines event
             log. They are created on this device and are meant for reading in other tools.
           </p>
-          <p className="small muted">Currently stored: {counts}.</p>
+          <p className="small muted">
+            Currently stored: {counts}. Stored size: {formatBytes(storageBytes(state))} (the JSON saved on this device).
+          </p>
           <p className="small muted">
             Restoring a backup first shows what the file contains — export date, app version and counts — and waits for you to confirm before anything
             on this device is replaced.
@@ -366,6 +374,38 @@ export function Settings({ go }: { go: Go }) {
             >
               Reset all data
             </ConfirmButton>
+          </div>
+          <div className="stack" style={{ gap: 8 }}>
+            <div className="label">Clear one part</div>
+            <p className="small muted" style={{ margin: 0 }}>
+              Removes only the part you choose and keeps your player card, settings and every other part. Export a backup first if you might want it back.
+            </p>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <select
+                id="st-clear-section"
+                className="select"
+                aria-label="Part to clear"
+                style={{ maxWidth: 300 }}
+                value={sectionToClear}
+                onChange={(e) => setSectionToClear(e.target.value as ClearableSection)}
+              >
+                {CLEAR_SECTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {CLEAR_SECTION_LABELS[s]}
+                  </option>
+                ))}
+              </select>
+              <ConfirmButton
+                key={sectionToClear}
+                confirmLabel={`Clear ${CLEAR_SECTION_LABELS[sectionToClear].toLowerCase()}? Click again`}
+                onConfirm={() => {
+                  clearSection(sectionToClear);
+                  setNotice(`Cleared ${CLEAR_SECTION_LABELS[sectionToClear].toLowerCase()}. Everything else was kept.`);
+                }}
+              >
+                Clear selected part
+              </ConfirmButton>
+            </div>
           </div>
           {pendingRestore && (
             <div className="banner banner-info" role="region" aria-label="Restore preview">

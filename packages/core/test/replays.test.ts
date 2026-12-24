@@ -5,6 +5,7 @@ import {
   buildSidecar,
   classifyReplayFile,
   isReplayFileName,
+  filterReplayNotes,
   markerAtLabel,
   parseMarkerTime,
   parseSidecar,
@@ -162,5 +163,62 @@ describe('forge sidecar', () => {
     const parsed = parseSidecar(JSON.stringify({ ...sidecar, extra: true, note: { ...note, futureField: 1 } }));
     expect(parsed.ok).toBe(true);
     if (parsed.ok) expect(parsed.value.note.markers).toHaveLength(2);
+  });
+});
+
+describe('replay note search and filters', () => {
+  const older: ReplayNote = {
+    ...note,
+    id: 'n2',
+    title: 'Recovery habits',
+    updatedAt: at(20, 12).toISOString(),
+    tags: ['recovery'],
+    replayFileName: 'match-0031.mp4',
+    summary: 'Wall hugs on the way back.',
+    markers: [],
+    nextAction: '',
+  };
+  const oldest: ReplayNote = {
+    ...note,
+    id: 'n3',
+    title: 'Neutral warm-up',
+    updatedAt: at(1, 10).toISOString(),
+    tags: ['neutral'],
+    replayFileName: 'match-0001.replay',
+    summary: '',
+    markers: [],
+    nextAction: '',
+  };
+  const notes = [note, older, oldest];
+  const now = at(31, 12);
+
+  it('matches every query word across title, file name, summary, next action and markers', () => {
+    expect(filterReplayNotes(notes, { query: 'spacing' }, now).map((n) => n.id)).toEqual(['n1']);
+    expect(filterReplayNotes(notes, { query: 'dodged  EDGE' }, now).map((n) => n.id)).toEqual(['n1']);
+    expect(filterReplayNotes(notes, { query: 'match-0031' }, now).map((n) => n.id)).toEqual(['n2']);
+    expect(filterReplayNotes(notes, { query: 'nt-mirror-gap' }, now).map((n) => n.id)).toEqual(['n1']);
+    expect(filterReplayNotes(notes, { query: 'recovery wall' }, now).map((n) => n.id)).toEqual(['n2']);
+    expect(filterReplayNotes(notes, { query: 'recovery nothing' }, now)).toEqual([]);
+    expect(filterReplayNotes(notes, { query: '   ' }, now).map((n) => n.id)).toEqual(['n1', 'n2', 'n3']);
+  });
+
+  it('narrows by area tag and recency window, alone and together', () => {
+    expect(filterReplayNotes(notes, { tag: 'neutral' }, now).map((n) => n.id)).toEqual(['n1', 'n3']);
+    expect(filterReplayNotes(notes, { tag: 'review' }, now).map((n) => n.id)).toEqual(['n1']);
+    expect(filterReplayNotes(notes, { tag: 'composure' }, now)).toEqual([]);
+    expect(filterReplayNotes(notes, { range: '7d' }, now).map((n) => n.id)).toEqual(['n1']);
+    expect(filterReplayNotes(notes, { range: '30d' }, now).map((n) => n.id)).toEqual(['n1', 'n2']);
+    expect(filterReplayNotes(notes, { tag: 'neutral', range: '7d' }, now).map((n) => n.id)).toEqual(['n1']);
+    expect(filterReplayNotes(notes, { tag: 'neutral', range: '30d', query: 'warm' }, now)).toEqual([]);
+    expect(filterReplayNotes(notes, { tag: 'all', range: 'all' }, now).map((n) => n.id)).toEqual(['n1', 'n2', 'n3']);
+  });
+
+  it('keeps order, leaves the input list alone and skips an unreadable date inside a window', () => {
+    const copy = [...notes];
+    expect(filterReplayNotes(notes, { query: 'match' }, now).map((n) => n.id)).toEqual(['n1', 'n2', 'n3']);
+    expect(notes).toEqual(copy);
+    const broken: ReplayNote = { ...note, id: 'n4', updatedAt: 'not a date' };
+    expect(filterReplayNotes([broken], { range: '30d' }, now)).toEqual([]);
+    expect(filterReplayNotes([broken], { range: 'all' }, now).map((n) => n.id)).toEqual(['n4']);
   });
 });

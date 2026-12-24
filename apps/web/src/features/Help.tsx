@@ -20,14 +20,14 @@ const QUICK_START: { title: string; text: string; go?: View }[] = [
 const VIEW_HELP: { id: View; name: string; what: string; how: string }[] = [
   { id: 'today', name: 'Home', what: 'Where you are today.', how: 'Shows today’s plan and focus, your synced ranked profile with the Elo trend graph, check-in reminders, and the last seven days.' },
   { id: 'train', name: 'Train', what: 'Drills, timers and the bot ladder.', how: 'Run a drill block with its timer, log reps or a self-rating, and work up the bot gates. Search the drills by title, summary or step, filter by area and tier, and use “Surprise me” to start a random drill from the matches. Results feed the plan and Progress.' },
-  { id: 'ranked', name: 'Ranked', what: 'Sessions, stopping rules and event debriefs.', how: 'Start a session with an intention and a rule (max sets, max consecutive losses, max minutes). Log each set after it is played. Below that, write up tournaments and events.' },
+  { id: 'ranked', name: 'Ranked', what: 'Sessions, stopping rules and event debriefs.', how: 'Start a session with an intention and a rule (max sets, max consecutive losses, max minutes). Log each set after it is played. If your newest event debrief wrote a next action, it appears above the intention field with a “Use as intention” button. Below that, write up tournaments and events.' },
   { id: 'tracker', name: 'Tracker', what: 'Brawlhalla player lookup, ladders and power rankings.', how: 'Look a player up in the public Brawlhalla v1 API by their numeric Brawlhalla ID (the API has no search by name), keep a short list of tracked players (up to 12) with a Refresh button and load their stats, fetch the top 100 of the 1v1, 2v2, 3v3 or solo 2v2 ladder for a region, filter the rows, export the table as CSV, and read power rankings built from the cached rows (including the main legends of the players you track). Every lookup runs only when you press its button.' },
-  { id: 'review', name: 'Review', what: 'Replay notes by file name.', how: 'A note holds the match title, the replay file name, what happened, markers and one next action. Export a note as a .forge.json sidecar or import one back.' },
+  { id: 'review', name: 'Review', what: 'Replay notes by file name.', how: 'A note holds the match title, the replay file name, what happened, markers and one next action. Search your notes by any word in the title, file name, summary, next action or marker, and filter by area or last edited (7 or 30 days). Export a note as a .forge.json sidecar or import one back.' },
   { id: 'replays', name: 'Replays', what: 'The video viewer.', how: 'Open an MP4, WebM, MKV or MOV from your device, or try the built-in sample clip. Set A and B to loop one exchange, add markers at the playhead.' },
   { id: 'progress', name: 'Progress', what: 'Goals, the weekly calendar and your trend.', how: 'Set goals for yourself, plan the week, tick off your own in-app reminders, see activity by day, the Elo graph, self-rated quality by area and milestones.' },
   { id: 'library', name: 'Library', what: 'What Forge knows, and how sure it is.', how: 'Short Q&A articles with provenance, the legend roster with official portraits, weapon icons and base stats, weapon tags, and the file-type reference. Open any legend for its card: save it as a PNG (portrait, weapons and stat bars), compare it with another legend, or press “Roll a legend” (optionally narrowed to one weapon) to pick one at random for a session.' },
   { id: 'help', name: 'Help', what: 'This page.', how: 'How the trainer works, the practice guides, shortcuts, privacy and answers to common questions.' },
-  { id: 'settings', name: 'Settings', what: 'Profile, sync, appearance and data.', how: 'Edit your profile and legends, connect a Brawlhalla id for stats sync, pick one of four themes (Midnight, Noir, Arena or the light Blueprint paper), turn on reduce motion, and export and restore your data. The “About this build” button opens the About page.' },
+  { id: 'settings', name: 'Settings', what: 'Profile, sync, appearance and data.', how: 'Edit your profile and legends, connect a Brawlhalla id for stats sync, pick one of four themes (Midnight, Noir, Arena or the light Blueprint paper), turn on reduce motion, and export and restore your data. The Data card shows how much space the saved state takes and can clear one part (for example replay notes) after a confirming click, keeping the rest. The “About this build” button opens the About page.' },
   { id: 'about', name: 'About', what: 'Version details and what this build does not do.', how: 'Reached from “About this build” in the sidebar or Settings. Shows the storage key and schema, the content version, what is bundled, credits, and the plain-language list of limits.' },
 ];
 
@@ -74,6 +74,10 @@ const FAQ: { q: string; a: string }[] = [
   {
     q: 'Can I move my data to another browser or computer?',
     a: 'Yes: Settings → Data → Export backup downloads one JSON file with a checksum. Choose it under Restore from file: Forge first shows a preview (export date, app version and counts of everything in the file) and replaces your data only when you confirm. The same screen exports a Markdown report and CSV logs if you want to read your history elsewhere.',
+  },
+  {
+    q: 'Can I clear one part of my data without resetting everything?',
+    a: 'Yes. Settings → Data → Clear one part empties just the section you choose (for example replay notes, reminders or tracked players) after a second confirming click. Your player card, settings and every other section are kept. The same card shows how much space the saved state takes; take a backup first if you might want the cleared part back.',
   },
   {
     q: 'Why does the Elo graph show a note instead of a line?',

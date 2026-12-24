@@ -12,6 +12,7 @@ import {
   buildReminder,
   buildSidecar,
   buildTrainingGoal,
+  clearSection as clearSectionState,
   createBackup,
   createEmptyState,
   createMemoryStore,
@@ -31,6 +32,7 @@ import {
   type AssessmentAnswers,
   type BrawlhallaMode,
   type BrawlhallaSync,
+  type ClearableSection,
   type Drill,
   type DrillOutcome,
   type DrillResult,
@@ -151,6 +153,8 @@ export interface ForgeStore {
   exportBackup: () => { fileName: string; text: string };
   exportSidecar: (note: ReplayNote) => { fileName: string; text: string };
   restoreBackup: (text: string) => { ok: true; warning: string | null } | { ok: false; error: string };
+  /** Empty one section; profile, settings and every other section are kept. */
+  clearSection: (section: ClearableSection) => void;
   resetAllData: () => void;
 }
 
@@ -549,6 +553,13 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
     return { ok: true as const, warning: result.warning };
   }, []);
 
+  const clearSection = useCallback(
+    (section: ClearableSection) => {
+      update((current) => clearSectionState(current, section));
+    },
+    [update],
+  );
+
   const resetAllData = useCallback(() => {
     skipNextSave.current = false;
     setState(createEmptyState(new Date()));
@@ -596,6 +607,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       exportBackup,
       exportSidecar,
       restoreBackup,
+      clearSection,
       resetAllData,
     }),
     [
@@ -638,6 +650,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       exportBackup,
       exportSidecar,
       restoreBackup,
+      clearSection,
       resetAllData,
     ],
   );

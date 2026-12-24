@@ -1,4 +1,4 @@
-import { isDimension, type MarkerTag, type PlayMode, type ReplayMarker, type ReplayNote } from './types';
+import { isDimension, type Dimension, type MarkerTag, type PlayMode, type ReplayMarker, type ReplayNote } from './types';
 
 /* ------------------------------------------------------------------ */
 /* Replay file classification                                          */
@@ -226,4 +226,48 @@ export function parseSidecar(input: string | unknown): Parsed<ReplaySidecar> {
     ok: true,
     value: { format: SIDECAR_FORMAT, version: raw.version, exportedAt: raw.exportedAt, note: note.value },
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Finding a note in a long list                                       */
+/* ------------------------------------------------------------------ */
+
+/** Recency window for replay notes, measured from `now` against the note's last edit. */
+export type ReplayNoteRange = 'all' | '7d' | '30d';
+
+export interface ReplayNoteFilter {
+  /** Free text; every word must match the title, file name, summary, next action or a marker. */
+  query?: string;
+  /** Only notes carrying this area tag. */
+  tag?: Dimension | 'all';
+  range?: ReplayNoteRange;
+}
+
+const NOTE_RANGE_DAYS: Record<Exclude<ReplayNoteRange, 'all'>, number> = { '7d': 7, '30d': 30 };
+
+function noteHaystack(note: ReplayNote): string {
+  return [note.title, note.replayFileName, note.summary, note.nextAction, ...note.markers.map((m) => m.text)].join('\n').toLowerCase();
+}
+
+/**
+ * Notes matching every word of the query and, when chosen, the area tag and recency window.
+ * Order is kept. `.bhreplay` / `.replay` files are matched by name only, as everywhere else.
+ */
+export function filterReplayNotes(notes: readonly ReplayNote[], filter: ReplayNoteFilter, now: Date): ReplayNote[] {
+  const words = (filter.query ?? '').toLowerCase().split(/\s+/).filter((w) => w !== '');
+  const tag = filter.tag && filter.tag !== 'all' ? filter.tag : null;
+  const range = filter.range && filter.range !== 'all' ? filter.range : null;
+  const cutoff = range ? now.getTime() - NOTE_RANGE_DAYS[range] * 86_400_000 : null;
+  return notes.filter((note) => {
+    if (tag && !note.tags.includes(tag)) return false;
+    if (cutoff !== null) {
+      const edited = Date.parse(note.updatedAt);
+      if (!Number.isFinite(edited) || edited < cutoff) return false;
+    }
+    if (words.length > 0) {
+      const haystack = noteHaystack(note);
+      if (!words.every((w) => haystack.includes(w))) return false;
+    }
+    return true;
+  });
 }

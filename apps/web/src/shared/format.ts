@@ -22,6 +22,15 @@ export function pluralize(count: number, singular: string, plural?: string): str
   return `${count} ${word}`;
 }
 
+/** "512 B", "1.4 KB", "2.1 MB" (1024-based; one decimal below 10). */
+export function formatBytes(bytes: number): string {
+  const n = Math.max(0, Number.isFinite(bytes) ? bytes : 0);
+  if (n < 1024) return `${Math.round(n)} B`;
+  const kb = n / 1024;
+  if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
+}
+
 function parts(key: string): [number, number, number] {
   const [y, m, d] = key.split('-').map(Number);
   return [y ?? 1970, m ?? 1, d ?? 1];

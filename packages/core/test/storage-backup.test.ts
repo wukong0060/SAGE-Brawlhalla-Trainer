@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   BACKUP_FORMAT,
+  CLEAR_SECTIONS,
+  CLEAR_SECTION_LABELS,
   STORAGE_KEY,
   backupFileName,
   backupToText,
+  clearSection,
   createBackup,
   createEmptyState,
   createMemoryStore,
@@ -14,7 +17,9 @@ import {
   restoreFromText,
   saveState,
   stateChecksum,
+  storageBytes,
   verifyBackup,
+  type ClearableSection,
   type PersistedState,
 } from '../src/index';
 import { NOW, at, baseState, result, withResults } from './helpers';
@@ -367,5 +372,104 @@ describe('backup', () => {
       expect(preview.summary.counts.sessions).toBe(1);
       expect(preview.summary.counts.drillResults).toBe(1);
     }
+  });
+
+  describe('stored size and clearing one section', () => {
+    function fullState(): PersistedState {
+      const nowIso = at(23).toISOString();
+      return {
+        ...previewableState(),
+        assessments: [
+          {
+            id: 'a1',
+            takenAt: nowIso,
+            answers: { q1: 3 },
+            scores: { movement: 3, recovery: 3, neutral: 3, composure: 3, review: 3, consistency: 3 },
+            priority: 'movement',
+            runnerUp: 'neutral',
+            order: ['movement', 'neutral', 'recovery', 'composure', 'review', 'consistency'],
+            focusNote: '',
+          },
+        ],
+        rankedSessions: [
+          {
+            id: 'rs1',
+            startedAt: nowIso,
+            endedAt: null,
+            mode: 'ranked-1v1',
+            intention: 'Play patient',
+            rule: { maxSets: 5, maxConsecutiveLosses: 2, maxMinutes: 45 },
+            endedReason: null,
+          },
+        ],
+        rankedSets: [
+          {
+            id: 'set1',
+            sessionId: 'rs1',
+            playedAt: nowIso,
+            result: 'win',
+            legendId: null,
+            opponentLegendId: null,
+            opponentTag: 'Opponent',
+            scoreLine: '3-1',
+            tilt: 4,
+            note: '',
+          },
+        ],
+        leaderboardSnapshots: [{ id: '1v1', bracket: '1v1', fetchedAt: nowIso, entries: [] }],
+      };
+    }
+
+    const SECTION_KEYS: Record<ClearableSection, readonly (keyof PersistedState)[]> = {
+      training: ['sessions'],
+      assessments: ['assessments'],
+      ranked: ['rankedSessions', 'rankedSets'],
+      'replay-notes': ['replayNotes'],
+      'bot-attempts': ['botAttempts'],
+      reminders: ['reminders'],
+      events: ['events'],
+      goals: ['goals'],
+      tracker: ['trackedPlayers', 'leaderboardSnapshots'],
+    };
+
+    it('measures the saved JSON in UTF-8 bytes', () => {
+      const empty = createEmptyState(NOW);
+      const sample = sampleState();
+      expect(storageBytes(empty)).toBeGreaterThan(100);
+      expect(storageBytes(sample)).toBeGreaterThan(storageBytes(empty));
+      // ASCII-only state: byte count equals the saved text length.
+      const store = createMemoryStore();
+      saveState(store, sample);
+      expect(storageBytes(sample)).toBe(store.getItem(STORAGE_KEY)!.length);
+      // Non-ASCII characters count as the bytes they take, not as characters.
+      const tag = (value: string): PersistedState => ({ ...empty, profile: { ...sample.profile!, tag: value } });
+      expect(storageBytes(tag('Bödvar'))).toBe(storageBytes(tag('Bodvar')) + 1);
+      const emoji = storageBytes(tag('Bodvar🙂')) - storageBytes(tag('Bodvar'));
+      expect(emoji).toBe(4);
+    });
+
+    it('has a label for every clearable section and only clears the chosen one', () => {
+      const full = fullState();
+      const before = JSON.parse(JSON.stringify(full)) as PersistedState;
+      expect(Object.keys(CLEAR_SECTION_LABELS).sort()).toEqual([...CLEAR_SECTIONS].sort());
+
+      for (const section of CLEAR_SECTIONS) {
+        for (const key of SECTION_KEYS[section]) {
+          expect((full[key] as unknown[]).length, `${section}.${String(key)} should start populated`).toBeGreaterThan(0);
+        }
+        const cleared = clearSection(full, section);
+        for (const key of SECTION_KEYS[section]) expect(cleared[key]).toEqual([]);
+        const emptied = new Set<string>(SECTION_KEYS[section]);
+        for (const [key, value] of Object.entries(full)) {
+          if (emptied.has(key)) continue;
+          expect(cleared[key as keyof PersistedState], `clearSection(${section}) touched ${key}`).toEqual(value);
+        }
+        expect(cleared.profile).toBe(full.profile);
+        expect(cleared.settings).toBe(full.settings);
+        expect(cleared.statsSyncs).toBe(full.statsSyncs);
+        expect(cleared.updatedAt).toBe(full.updatedAt);
+      }
+      expect(full).toEqual(before);
+    });
   });
 });

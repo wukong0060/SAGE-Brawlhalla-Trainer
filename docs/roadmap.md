@@ -10,28 +10,28 @@ are in [`docs/decisions/`](decisions/README.md).
 
 | Area | What is there | Checked by |
 | --- | --- | --- |
-| Local-first core | State schema v3, ordered migrations (v1 → v2 → v3), repair-on-load, blocked screen for newer or unreadable data, checksummed backup/restore, and a **restore preview** — the chosen file is verified and summarised (export date, app version, counts) and nothing is replaced until you confirm. | `storage-backup.test.ts`, `packages/core` `tsc`, live browser check |
+| Local-first core | State schema v3, ordered migrations (v1 → v2 → v3), repair-on-load, blocked screen for newer or unreadable data, checksummed backup/restore, and a **restore preview** — the chosen file is verified and summarised (export date, app version, counts) and nothing is replaced until you confirm. Settings → Data shows the stored size and can clear one section at a time behind a confirming click, keeping profile, settings and every other section. | `storage-backup.test.ts` (`storageBytes`, `clearSection`), `packages/core` `tsc`, live browser check |
 | First use | Onboarding (profile, goal, weekly target, up to three legends, optional preferred legend). | web `tsc`, preview walkthrough |
 | Home | Ranked mini-profile with synced Elo, tier banner, next-tier gap from labelled community cutoffs, and an **Elo trend line graph** built from saved syncs — segments are green when Elo rose and red when it dropped since the previous sync, grey on no change, with a "since first sync" summary and a **range selector** (7 days / 30 days / All, default All). Week plan and today's tasks. | `brawlhalla.test.ts` (`eloTrend` with and without a range window), live browser check with a synthetic 7-sync history |
 | Training | 20 authored drills with scoring, timers and a drill log; session logging; **search** by title, summary, step or success criteria (every word must match) plus area and tier filters; **Surprise me** starts a random drill from the filtered matches. | `drills.test.ts` (`filterDrills`), `plan.test.ts`, live browser check |
 | Guided assessment & planning | Self-assessment, dimension scores and a generated weekly plan. | `assessment.test.ts`, `plan.test.ts` |
-| Ranked | Ranked session and set logging, opponent observations, stopping rule. | `ranked.test.ts` |
+| Ranked | Ranked session and set logging, opponent observations, stopping rule. When the newest event debrief wrote a next action, the session start form shows it with a *Use as intention* button that fills the intention field. | `ranked.test.ts`, `events.test.ts` (`latestEventFocus`), live browser check |
 | Events & tournaments | Event debriefs (name, date, event type, format, placement, sets won/lost, what held up, what to fix, one next action) with totals and a history list on Ranked. Pure record keeping — no brackets or fetched results. | `events.test.ts`, preview form + saved debrief |
 | Goals & targets | Goals the player writes for themselves on Progress: five weekly counts (sessions, minutes, drills, ranked sets, replay notes) that reset every Monday, an area check-in score (1–5 in 0.5 steps) and a ranked rating, each with an optional deadline. Measured from logged data only; Forge never edits the plan because of a goal. | `goals.test.ts`, preview add-goal flow |
 | Calendar & reminders | Monday-first weekly calendar on Progress (7 day cells, planned sessions for today and later, logged time, ticks); reminders with date, time and one-off/weekly repeat; today's reminders on Home. **In-app only** — no notification permission, no background run, no system notifications. | `calendar.test.ts`, preview add-reminder flow |
-| Review | Replay notes by file name with markers, summary and next action; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). | `replays.test.ts`, `fixtures.test.ts` |
+| Review | Replay notes by file name with markers, summary, next action and area tags; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). The notes list has **search** (every word matches title, file name, summary, next action or marker text, case-insensitive) plus area and last-edited (7 / 30 days) filters, an "N of M" count, *Clear filters* and a no-match state. | `replays.test.ts` (`filterReplayNotes`), `fixtures.test.ts`, live browser check |
 | Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, content tests; in-app browser on 24 Dec 2026 (sample clip and local-file input): decode, play/pause, +1 frame, A–B loop wrap during live playback, −1 frame after pause, marker saved from the playhead — see ADR 0004 |
 | Progress | Elo trend graph (same green/red line as Home, with the same 7 days / 30 days / All range selector), rating stats, dimension progress and summary cards. | `progress.test.ts`, `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts`, live browser check |
 | Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. | `content.test.ts` |
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
-| Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena and the Help anchor checked in preview |
-| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 15-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.8`. | `content.test.ts` |
+| Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
+| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
+| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.9`. | `content.test.ts` |
 | Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (60 links in 18 Markdown files, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
 
-Current automated check: **273 tests in 21 files** (including
+Current automated check: **281 tests in 21 files** (including
 `packages/core/test/fixtures.test.ts`, `calendar.test.ts`, `events.test.ts`,
 `goals.test.ts`, `tracker.test.ts`, `legends.test.ts`), TypeScript checks for
 core and web, and a production Vite build. GitHub Actions `CI`
@@ -40,7 +40,7 @@ core and web, and a production Vite build. GitHub Actions `CI`
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.8`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.9`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -160,6 +160,19 @@ history: All drew 7 points (+130, 5 gains, 1 drop), 30 days drew 6 (+110,
 4 gains, 1 drop), 7 days drew 4 (+90, 3 gains, 0 drops) on both Home and
 Progress; with only two 40–60-day-old syncs, 7 days showed the note and All
 still drew the 2-point line.
+
+Session pass (24 Dec 2026, `3.0.0-remake.9`): Review gained search and area /
+last-edited filters for replay notes (register item R27; `filterReplayNotes` in
+core), Ranked's session start form now offers the newest event debrief's next
+action as the session intention (R18; `latestEventFocus`), and Settings → Data
+shows the stored size (R64; `storageBytes`) and can clear one of nine sections
+behind a confirming click (R66; `clearSection`). In the in-app browser with a
+synthetic state: search, multi-word marker + summary match, area and 7/30-day
+filters, no-match state and *Clear filters* behaved as described; *Use as
+intention* filled the intention and the started session carried it; clearing
+replay notes dropped the stored size from 2.2 KB to 1.2 KB while the event,
+ranked session, tracked player and player card stayed, and clearing event
+debriefs removed the Ranked banner and kept the rest.
 
 ## Deliberately out of scope
 

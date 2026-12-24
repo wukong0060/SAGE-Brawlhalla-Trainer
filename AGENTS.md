@@ -45,7 +45,7 @@ Brawlhalla public-API requests the player starts themselves.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (273 tests in 21 files) +
+- `npm run check` — typecheck (core + web) + Vitest (281 tests in 21 files) +
   production build. Must stay green.
 - `python3 services/sidecar-python/sidecar.py --manifest` — the stub prints its
   JSON capability manifest (stdlib only, never started by the app).

@@ -5,6 +5,65 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.9 — 2026-12-24
+
+### Added
+
+- **Replay-note search and filters** (register item R27) — Review's notes list
+  now has a search box plus area and last-edited filters. Every word of the
+  query must match the title, replay file name, summary, next action or a
+  marker's text (case-insensitive); the area filter keeps notes tagged with that
+  area, and *Last 7 days* / *Last 30 days* filter on when the note was last
+  edited. The card title reads "N of M replay notes" while a filter is active,
+  *Clear filters* resets all three, and a search with no matches shows a plain
+  empty state. Area tags now appear as pills on each note. `filterReplayNotes`
+  is pure core logic with unit tests; Help copy for Review updated.
+- **Next-session focus from the last event debrief** (register item R18) — when
+  the newest event debrief wrote a next action, Ranked's session start form
+  shows it in a banner naming the event and its date, with a *Use as intention*
+  button that fills the intention field (trimmed to the 160-character limit).
+  `latestEventFocus` in core picks the newest debrief that wrote one, with unit
+  tests.
+- **Stored size and per-section clear in Settings** (register items R64, R66) —
+  the Data card now shows how much space the saved state takes ("Stored size:
+  2.2 KB (the JSON saved on this device)") and adds *Clear one part*: pick one of
+  nine sections (training, check-ins, ranked sessions & sets, replay notes,
+  bot-gate attempts, reminders, event debriefs, goals, tracked players & ladder
+  cache) and confirm with a second click. Only that section is emptied; the
+  player card, settings and every other section stay. `storageBytes` and
+  `clearSection` are pure core helpers with unit tests, and `formatBytes` has
+  web unit tests.
+
+### Changed
+
+- Workspace manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
+  all read `3.0.0-remake.9`. Content data and schema v3 are unchanged.
+- `docs/roadmap.md`, `docs/recommendations.md` (R18, R27, R64, R66 shipped),
+  `README.md`, `AGENTS.md` and the Help copy describe the new controls; test
+  counts updated and the Help FAQ now has 16 questions.
+
+### Verification (this workspace, 2026-12-24)
+
+- `npm run check` — PASS: typecheck (core + web), 281 Vitest tests in 21 files,
+  production Vite build.
+- In-app browser against `npm run dev` with a synthetic state (3 replay notes,
+  1 event with a next action, 1 tracked player, 1 ranked session) — PASS:
+  Review search `spacing` → 1 of 3, multi-word `gap EDGE` (marker text +
+  summary) → 1 of 3, `zzz` → 0 with "No notes match these filters", *Clear
+  filters* restored 3; area Neutral → 2, Recovery + 7 days → 0 with the empty
+  state, Recovery + 30 days → 1. Ranked showed "From your last event debrief
+  (Friday Night Brawl #12, 22 Dec)" and *Use as intention* filled the intention
+  field (button then disabled as "Set as your intention"); starting the session
+  carried it as the active intention and ending it logged it in Recent
+  sessions. Settings showed "Stored size: 2.2 KB"; clearing Replay notes armed
+  as "Clear replay notes? Click again", and confirming emptied the notes while
+  the event, ranked session, tracked player, player card and settings stayed
+  (size 1.2 KB). Clearing Event debriefs removed the Ranked banner and kept the
+  rest. The 4-second auto-disarm itself was not waited out; arm and confirm
+  were clicked in one script.
+- Desktop shell runtime — NOT RUN locally (no Rust toolchain).
+- Relative links in Markdown — PASS: one-off script, see the roadmap.
+
 ## 3.0.0-remake.8 — 2026-12-24
 
 ### Added

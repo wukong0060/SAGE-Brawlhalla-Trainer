@@ -50,7 +50,7 @@ provenance field or uses a status outside the vocabulary.
 | Weapons | 14 (12 API-confirmed, 2 `community` tags) | `verified` / `community` | Icon glyphs for the 12 API-confirmed weapons are the official in-game artwork from the Brawlhalla Wiki (Fandom). | 2026-12-24 |
 | File-type registry | 113 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.8`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.9`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 
