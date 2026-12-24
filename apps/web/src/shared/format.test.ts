@@ -68,8 +68,8 @@ describe('format helpers', () => {
     expect(qualityLabel(3)).toBe('Solid');
     expect(qualityLabel(5)).toBe('Sharp');
     expect(qualityLabel(9)).toBe('Sharp');
-    expect(initials('nerfed wukong')).toBe('NW');
-    expect(initials('wukong')).toBe('W');
+    expect(initials('night warden')).toBe('NW');
+    expect(initials('warden')).toBe('W');
     expect(initials('   ')).toBe('?');
   });
 
