@@ -1,0 +1,33 @@
+{
+  "name": "brawlhalla-pro-coach",
+  "version": "17.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first Brawlhalla player-development, replay review and personal coaching workspace",
+  "scripts": {
+    "dev": "npm run build && node server.mjs",
+    "test": "node --test --test-concurrency=1",
+    "check": "node --check src/player-development.js && node --check src/app.js && node --check src/companion/knowledge.js && node --check src/companion/personality.js && node --check src/companion/memory.js && node --check src/companion/reminders.js && node --check src/companion/mascot.js && node --check src/companion/engine.js && node --check src/companion/ui.js && node --check src/competitive-data.js && node --check src/competitive-academy.js && node --check src/replay-intelligence.js && node --check src/replay-quality.js && node --check server.mjs && node --check src/match-notebook.js && node --check src/adaptive-coach.js && node --check src/practice-cycles.js && node --check src/coach-engine.js && node --check src/replay-adapter.js && node --check src/replay-viewer.js && node --check src/replay-binary.js && node --check src/replay-time.js && node --check src/coach-insights.js && node --check src/training-lab.js && node --check src/brawlhalla-training-environment.js && node --check src/movement-simulator.js && node --check src/movement-calibration.js && node --check src/movement-challenges.js && node --check src/contracts.js && node --check src/game-codex.js && node --check src/training-director.js && node --check src/analyst-bridge.js && node --check src/movement-simulator-ui.js && node --check src/study-room.js && node --check src/knowledge-base.js && node --check src/knowledge-intelligence.js && node --check src/learning-workflow.js && node --check src/study-organization.js && node --check src/match-intelligence.js && node --check src/feature-flags.js && node --check src/notifications.js && node --check src/scenario-recording.js && node --check src/technique-library.js && node --check src/movement-programmes.js && node --check src/codex-change-queue.js && node --check src/movement-debug.js && npm test",
+    "build": "node build.mjs && vite build",
+    "test:sample": "node --test tests/replay-sample.test.js",
+    "check:budget": "npm run build && node scripts/perf_budget.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "fengari": "0.1.5",
+    "fengari-web": "0.1.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}
