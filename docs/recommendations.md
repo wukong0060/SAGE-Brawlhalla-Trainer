@@ -116,7 +116,7 @@ notification model is revisited in a new ADR.
 | ID | Recommendation | Why it helps | Size | Boundary / note |
 | --- | --- | --- | --- | --- |
 | R61 | Automatic rolling backup file on export (keeps last 3 in the chosen folder) | Protects against clearing site data | M | Only where the File System Access API is available; otherwise manual |
-| R62 | Backup preview before restore: counts of drills, sets, notes, reminders, events | Restoring is less blind | S | Uses existing checksum envelope |
+| R62 | Backup preview before restore: counts of drills, sets, notes, reminders, events — **Shipped**: `previewBackup` in core verifies and migrates the file without applying it; Settings shows export date, app version and counts (plus a migration note for older schemas) and restores only after *Restore this backup* is pressed | Restoring is less blind | S | Uses existing checksum envelope |
 | R63 | "Export everything as a folder" (backup JSON + CSVs + report) | One archive to take away | M | Export only |
 | R64 | Storage usage indicator in Settings | Shows how much of the localStorage quota is used | S | — |
 | R65 | Data repair log viewer (what was repaired on last load) | Transparency when repair-on-load fires | S | — |

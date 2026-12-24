@@ -74,11 +74,11 @@ export type RestoreResult =
   | { ok: true; state: PersistedState; migrated: boolean; warning: string | null }
   | { ok: false; error: string };
 
-/**
- * Parse, verify and migrate a backup text.
- * Restoring replaces the current state, so callers should confirm with the user first.
- */
-export function restoreFromText(text: string, now: Date): RestoreResult {
+type ParsedBackup =
+  | { ok: true; envelope: BackupEnvelope; state: PersistedState; migrated: boolean; warning: string | null }
+  | { ok: false; error: string };
+
+function parseBackup(text: string, now: Date): ParsedBackup {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text) as unknown;
@@ -89,7 +89,84 @@ export function restoreFromText(text: string, now: Date): RestoreResult {
   if (!verified.ok) return verified;
   const migrated = migrateState(verified.envelope.state, now);
   if (!migrated.ok) return { ok: false, error: migrated.error };
-  return { ok: true, state: migrated.state, migrated: migrated.migrated, warning: migrated.warning };
+  return { ok: true, envelope: verified.envelope, state: migrated.state, migrated: migrated.migrated, warning: migrated.warning };
+}
+
+/**
+ * Parse, verify and migrate a backup text.
+ * Restoring replaces the current state, so callers should confirm with the user first.
+ */
+export function restoreFromText(text: string, now: Date): RestoreResult {
+  const parsed = parseBackup(text, now);
+  if (!parsed.ok) return parsed;
+  return { ok: true, state: parsed.state, migrated: parsed.migrated, warning: parsed.warning };
+}
+
+/** Counts of everything a backup file would bring back, taken from the migrated state. */
+export interface BackupCounts {
+  sessions: number;
+  drillResults: number;
+  assessments: number;
+  rankedSessions: number;
+  rankedSets: number;
+  replayNotes: number;
+  botAttempts: number;
+  reminders: number;
+  events: number;
+  goals: number;
+  trackedPlayers: number;
+  statsSyncs: number;
+}
+
+export interface BackupSummary {
+  /** Export timestamp recorded in the file, or null if it is missing. */
+  exportedAt: string | null;
+  appVersion: string | null;
+  backupVersion: number;
+  /** Schema version the file was written in, before any migration. */
+  schemaVersion: number;
+  /** True when restoring will migrate an older schema to the current one. */
+  migrated: boolean;
+  /** Repair notice raised while migrating the backup state, if any. */
+  warning: string | null;
+  counts: BackupCounts;
+}
+
+export type BackupPreview = { ok: true; summary: BackupSummary } | { ok: false; error: string };
+
+/**
+ * Verify, migrate and count a backup text without applying it.
+ * Shows the same errors restoreFromText would raise, so a preview that succeeds is safe to offer for restore.
+ */
+export function previewBackup(text: string, now: Date): BackupPreview {
+  const parsed = parseBackup(text, now);
+  if (!parsed.ok) return parsed;
+  const { envelope, state } = parsed;
+  return {
+    ok: true,
+    summary: {
+      exportedAt: typeof envelope.exportedAt === 'string' ? envelope.exportedAt : null,
+      appVersion: typeof envelope.app?.version === 'string' ? envelope.app.version : null,
+      backupVersion: envelope.backupVersion,
+      schemaVersion: typeof envelope.schemaVersion === 'number' ? envelope.schemaVersion : state.schemaVersion,
+      migrated: parsed.migrated,
+      warning: parsed.warning,
+      counts: {
+        sessions: state.sessions.length,
+        drillResults: state.sessions.reduce((n, s) => n + s.results.length, 0),
+        assessments: state.assessments.length,
+        rankedSessions: state.rankedSessions.length,
+        rankedSets: state.rankedSets.length,
+        replayNotes: state.replayNotes.length,
+        botAttempts: state.botAttempts.length,
+        reminders: state.reminders.length,
+        events: state.events.length,
+        goals: state.goals.length,
+        trackedPlayers: state.trackedPlayers.length,
+        statsSyncs: state.statsSyncs.length,
+      },
+    },
+  };
 }
 
 export function backupFileName(now: Date): string {

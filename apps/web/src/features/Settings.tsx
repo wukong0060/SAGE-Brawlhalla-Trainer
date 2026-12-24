@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BRAWLHALLA_ATTRIBUTION,
   BRAWLHALLA_DOCS_URL,
@@ -13,8 +13,10 @@ import {
   isSafeExternalUrl,
   latestSync,
   parseBrawlhallaId,
+  previewBackup,
   ratingDelta,
   validateProfileDraft,
+  type BackupSummary,
   type BrawlhallaMode,
   type ExportFile,
   type Goal,
@@ -26,11 +28,35 @@ import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Banner, Button, Card, ConfirmButton, Field, OptionButton, Pill } from '../shared/ui';
 import { LegendOption, RefreshLegendsButton, legendMatchesQuery, rosterStatusText } from '../shared/legend';
-import { downloadTextFile, shortDateTime } from '../shared/format';
+import { downloadTextFile, pluralize, shortDateTime } from '../shared/format';
 import { THEMES, THEME_ORDER } from '../shared/theme';
 
 const PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Switch', 'Mobile', 'Other'];
 const GOALS = Object.keys(GOAL_LABELS) as Goal[];
+
+function backupExportLine(summary: BackupSummary): string {
+  const when = summary.exportedAt ? shortDateTime(summary.exportedAt) : '—';
+  const parts = [when === '—' ? 'Export date not recorded' : `Exported ${when}`];
+  if (summary.appVersion) parts.push(`SAGE FORGE ${summary.appVersion}`);
+  return parts.join(' · ');
+}
+
+function backupCountsLine(counts: BackupSummary['counts']): string {
+  return [
+    pluralize(counts.sessions, 'training session'),
+    pluralize(counts.drillResults, 'drill result'),
+    pluralize(counts.assessments, 'check-in'),
+    pluralize(counts.rankedSessions, 'ranked session'),
+    pluralize(counts.rankedSets, 'ranked set'),
+    pluralize(counts.replayNotes, 'replay note'),
+    pluralize(counts.botAttempts, 'bot attempt'),
+    pluralize(counts.reminders, 'reminder'),
+    pluralize(counts.events, 'event debrief'),
+    pluralize(counts.goals, 'goal'),
+    pluralize(counts.trackedPlayers, 'tracked player'),
+    pluralize(counts.statsSyncs, 'stats sync'),
+  ].join(' · ');
+}
 
 export function Settings({ go }: { go: Go }) {
   const {
@@ -67,10 +93,17 @@ export function Settings({ go }: { go: Go }) {
   const [showErrors, setShowErrors] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<{ fileName: string; text: string; summary: BackupSummary } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const errors = validateProfileDraft(draft);
   const errorFor = (field: string) => (showErrors ? errors.find((e) => e.field === field)?.message : undefined);
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(snapshot), [draft, snapshot]);
+
+  // Keep the form in step when the stored profile changes underneath it (restore or reset).
+  useEffect(() => {
+    setDraft(snapshot);
+    setShowErrors(false);
+  }, [snapshot]);
 
   const [legendQuery, setLegendQuery] = useState('');
   const filteredLegends = legends.filter((l) => legendMatchesQuery(l, legendQuery));
@@ -106,14 +139,28 @@ export function Settings({ go }: { go: Go }) {
     setNotice(`${label} downloaded as ${out.fileName}.`);
   };
 
-  const doRestore = async (file: File) => {
+  const doPreviewRestore = async (file: File) => {
     setRestoreError(null);
+    setNotice(null);
     const text = await file.text();
-    const result = restoreBackup(text);
+    const preview = previewBackup(text, new Date());
+    if (!preview.ok) {
+      setPendingRestore(null);
+      setRestoreError(preview.error);
+      return;
+    }
+    setPendingRestore({ fileName: file.name, text, summary: preview.summary });
+  };
+
+  const confirmRestore = () => {
+    if (!pendingRestore) return;
+    const result = restoreBackup(pendingRestore.text);
+    setPendingRestore(null);
     if (!result.ok) {
       setRestoreError(result.error);
       return;
     }
+    setRestoreError(null);
     setNotice(result.warning ? `Backup restored. ${result.warning}` : 'Backup restored.');
   };
 
@@ -287,6 +334,10 @@ export function Settings({ go }: { go: Go }) {
             log. They are created on this device and are meant for reading in other tools.
           </p>
           <p className="small muted">Currently stored: {counts}.</p>
+          <p className="small muted">
+            Restoring a backup first shows what the file contains — export date, app version and counts — and waits for you to confirm before anything
+            on this device is replaced.
+          </p>
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <Button variant="primary" size="sm" onClick={doExport}>
               Export backup
@@ -302,7 +353,7 @@ export function Settings({ go }: { go: Go }) {
               style={{ display: 'none' }}
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) void doRestore(file);
+                if (file) void doPreviewRestore(file);
                 e.target.value = '';
               }}
             />
@@ -316,6 +367,39 @@ export function Settings({ go }: { go: Go }) {
               Reset all data
             </ConfirmButton>
           </div>
+          {pendingRestore && (
+            <div className="banner banner-info" role="region" aria-label="Restore preview">
+              <div className="stack" style={{ gap: 6 }}>
+                <div>
+                  <strong>Restore preview:</strong> {pendingRestore.fileName}
+                </div>
+                <div className="small">{backupExportLine(pendingRestore.summary)}</div>
+                <div className="small">{backupCountsLine(pendingRestore.summary.counts)}</div>
+                {pendingRestore.summary.migrated && (
+                  <div className="small muted">
+                    Written with schema v{pendingRestore.summary.schemaVersion}; restoring will migrate it to the current schema.
+                  </div>
+                )}
+                {pendingRestore.summary.warning && <div className="small">{pendingRestore.summary.warning}</div>}
+                <div className="small muted">Nothing has changed yet. Restoring replaces the data currently stored on this device.</div>
+                <div className="row" style={{ flexWrap: 'wrap' }}>
+                  <Button variant="danger" size="sm" onClick={confirmRestore}>
+                    Restore this backup
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    onClick={() => {
+                      setPendingRestore(null);
+                      setRestoreError(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="row" style={{ flexWrap: 'wrap' }} aria-label="Read-only exports">
             <Button
               variant="ghost"

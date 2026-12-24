@@ -73,7 +73,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Can I move my data to another browser or computer?',
-    a: 'Yes: Settings → Data → Export backup downloads one JSON file with a checksum. Restore it with Import backup. The same screen exports a Markdown report and CSV logs if you want to read your history elsewhere.',
+    a: 'Yes: Settings → Data → Export backup downloads one JSON file with a checksum. Choose it under Restore from file: Forge first shows a preview (export date, app version and counts of everything in the file) and replaces your data only when you confirm. The same screen exports a Markdown report and CSV logs if you want to read your history elsewhere.',
   },
   {
     q: 'Why does the Elo graph show a note instead of a line?',

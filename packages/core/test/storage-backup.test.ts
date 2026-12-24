@@ -10,6 +10,7 @@ import {
   fnv1a,
   loadState,
   migrateState,
+  previewBackup,
   restoreFromText,
   saveState,
   stateChecksum,
@@ -223,5 +224,148 @@ describe('backup', () => {
 
   it('names the backup file by local date', () => {
     expect(backupFileName(at(24))).toBe('sage-forge-backup-2026-12-24.json');
+  });
+
+  function previewableState(): PersistedState {
+    const nowIso = at(23).toISOString();
+    return {
+      ...withResults(baseState(), [
+        result({ id: 'r1', drillId: 'mv-dash-lines', dimension: 'movement', at: at(23), quality: 4 }),
+        result({ id: 'r2', drillId: 'mv-dash-lines', dimension: 'movement', at: at(23), quality: 3 }),
+      ]),
+      replayNotes: [
+        {
+          id: 'n1',
+          title: 'Sample note',
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          legendId: null,
+          mode: 'ranked-1v1',
+          outcome: 'unknown',
+          replayFileName: 'sample.mp4',
+          tags: [],
+          summary: '',
+          markers: [],
+          nextAction: '',
+          linkedSetId: null,
+        },
+      ],
+      reminders: [{ id: 'rm1', date: '2026-12-24', time: '18:00', label: 'Warm-up', repeat: 'none', doneAt: null }],
+      events: [
+        {
+          id: 'e1',
+          name: 'Crew battle',
+          date: '2026-12-24',
+          game: 'brawlhalla-1v1',
+          format: '',
+          placement: '',
+          wins: 1,
+          losses: 1,
+          wentWell: '',
+          toFix: '',
+          nextAction: '',
+          createdAt: nowIso,
+        },
+      ],
+      goals: [{ id: 'g1', metric: 'sessions-week', target: 3, dimension: null, deadline: null, createdAt: nowIso }],
+      botAttempts: [{ id: 'b1', tierId: 't1', at: nowIso, passed: true, note: '' }],
+      trackedPlayers: [{ id: 'tp1', brawlhallaId: 1234567, name: 'OtherPlayer', addedAt: nowIso, snapshot: null, snapshotAt: null }],
+      statsSyncs: [
+        {
+          id: 'sy1',
+          at: nowIso,
+          snapshot: {
+            brawlhallaId: 7654321,
+            name: 'TestPlayer',
+            mode: 'ranked_1v1',
+            games: 10,
+            wins: 5,
+            rating: 1200,
+            peakRating: 1250,
+            tier: 'Gold',
+            region: 'US-E',
+            globalRank: null,
+            level: null,
+            legends: [],
+          },
+        },
+      ],
+    };
+  }
+
+  it('previews a backup with export details and counts before restoring', () => {
+    const text = backupToText(createBackup(previewableState(), at(24), '3.0.0-remake.7'));
+    expect(previewBackup(text, NOW)).toEqual({
+      ok: true,
+      summary: {
+        exportedAt: at(24).toISOString(),
+        appVersion: '3.0.0-remake.7',
+        backupVersion: 1,
+        schemaVersion: 3,
+        migrated: false,
+        warning: null,
+        counts: {
+          sessions: 2,
+          drillResults: 2,
+          assessments: 0,
+          rankedSessions: 0,
+          rankedSets: 0,
+          replayNotes: 1,
+          botAttempts: 1,
+          reminders: 1,
+          events: 1,
+          goals: 1,
+          trackedPlayers: 1,
+          statsSyncs: 1,
+        },
+      },
+    });
+  });
+
+  it('previews the same errors a restore would hit', () => {
+    const text = backupToText(createBackup(previewableState(), at(24)));
+    const tampered = text.replace('Sample note', 'Edited note');
+    expect(tampered).not.toBe(text);
+    expect(previewBackup(tampered, NOW)).toMatchObject({ ok: false, error: expect.stringMatching(/checksum mismatch/i) });
+    expect(previewBackup('not json', NOW)).toMatchObject({ ok: false, error: expect.stringMatching(/not valid json/i) });
+    const backup = createBackup(previewableState(), at(24)) as unknown as Record<string, unknown>;
+    expect(previewBackup(JSON.stringify({ ...backup, backupVersion: 2 }), NOW)).toMatchObject({ ok: false });
+    const futureState = { ...(backup.state as Record<string, unknown>), schemaVersion: 99 };
+    expect(previewBackup(JSON.stringify({ ...backup, state: futureState, checksum: stateChecksum(futureState) }), NOW)).toMatchObject({ ok: false });
+  });
+
+  it('previews an older-schema backup as migrated, with the schema it was written in', () => {
+    const legacy = { schemaVersion: 1, sessions: [], replayNotes: [], settings: { reduceMotion: true } };
+    const text = JSON.stringify({
+      format: BACKUP_FORMAT,
+      backupVersion: 1,
+      schemaVersion: 1,
+      app: { name: 'SAGE FORGE', version: '3.0.0-remake.1' },
+      exportedAt: at(20).toISOString(),
+      checksum: stateChecksum(legacy),
+      state: legacy,
+    });
+    const preview = previewBackup(text, NOW);
+    expect(preview.ok).toBe(true);
+    if (preview.ok) {
+      expect(preview.summary.schemaVersion).toBe(1);
+      expect(preview.summary.migrated).toBe(true);
+      expect(preview.summary.warning).toBeNull();
+      expect(preview.summary.counts.sessions).toBe(0);
+    }
+  });
+
+  it('previews a backup that carries no export details', () => {
+    const state = sampleState();
+    const envelope = { format: BACKUP_FORMAT, backupVersion: 1, schemaVersion: 3, checksum: stateChecksum(state), state };
+    const preview = previewBackup(JSON.stringify(envelope), NOW);
+    expect(preview.ok).toBe(true);
+    if (preview.ok) {
+      expect(preview.summary.exportedAt).toBeNull();
+      expect(preview.summary.appVersion).toBeNull();
+      expect(preview.summary.schemaVersion).toBe(3);
+      expect(preview.summary.counts.sessions).toBe(1);
+      expect(preview.summary.counts.drillResults).toBe(1);
+    }
   });
 });

@@ -44,7 +44,7 @@ window itself has not been launched yet).
 
 | Command | What it runs |
 | --- | --- |
-| `npm run check` | TypeScript checks for core and web, 268 Vitest tests in 21 files, and the production Vite build. |
+| `npm run check` | TypeScript checks for core and web, 272 Vitest tests in 21 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
 | `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
@@ -260,8 +260,11 @@ overlay hitboxes or analyse audio.
 One localStorage key, `sage-forge.state` (schema v3). Migrations run on load
 (v1 → v2 stats sync, v2 → v3 legend roster cache); damaged fields are repaired
 and reported. Backups are a single JSON file with a checksum (Settings → Data).
-Reminders, event debriefs and goals are stored in the same envelope; they were
-added without a schema bump (missing → `[]` silently, non-array → repaired).
+Before anything is replaced, *Restore from file* shows a preview of the chosen
+backup — export date, app version and counts — and restores only after you
+confirm; an older-schema file says it will be migrated. Reminders, event
+debriefs and goals are stored in the same envelope; they were added without a
+schema bump (missing → `[]` silently, non-array → repaired).
 
 ## Versioning
 
@@ -269,7 +272,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.6`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.7`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

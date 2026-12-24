@@ -10,7 +10,7 @@ are in [`docs/decisions/`](decisions/README.md).
 
 | Area | What is there | Checked by |
 | --- | --- | --- |
-| Local-first core | State schema v3, ordered migrations (v1 → v2 → v3), repair-on-load, blocked screen for newer or unreadable data, checksummed backup/restore. | `storage-backup.test.ts`, `packages/core` `tsc` |
+| Local-first core | State schema v3, ordered migrations (v1 → v2 → v3), repair-on-load, blocked screen for newer or unreadable data, checksummed backup/restore, and a **restore preview** — the chosen file is verified and summarised (export date, app version, counts) and nothing is replaced until you confirm. | `storage-backup.test.ts`, `packages/core` `tsc`, live browser check |
 | First use | Onboarding (profile, goal, weekly target, up to three legends, optional preferred legend). | web `tsc`, preview walkthrough |
 | Home | Ranked mini-profile with synced Elo, tier banner, next-tier gap from labelled community cutoffs, and an **Elo trend line graph** built from saved syncs — segments are green when Elo rose and red when it dropped since the previous sync, grey on no change, with a "since first sync" summary. Week plan and today's tasks. | `brawlhalla.test.ts` (`eloTrend`), preview with a synthetic 8-sync history |
 | Training | 20 authored drills with scoring, timers and a drill log; session logging; **search** by title, summary, step or success criteria (every word must match) plus area and tier filters; **Surprise me** starts a random drill from the filtered matches. | `drills.test.ts` (`filterDrills`), `plan.test.ts`, live browser check |
@@ -25,13 +25,13 @@ are in [`docs/decisions/`](decisions/README.md).
 | Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. | `content.test.ts` |
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
-| Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore, reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena and the Help anchor checked in preview |
+| Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena and the Help anchor checked in preview |
 | Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 15-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.6`. | `content.test.ts` |
+| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.7`. | `content.test.ts` |
 | Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (60 links in 18 Markdown files, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
 
-Current automated check: **268 tests in 21 files** (including
+Current automated check: **272 tests in 21 files** (including
 `packages/core/test/fixtures.test.ts`, `calendar.test.ts`, `events.test.ts`,
 `goals.test.ts`, `tracker.test.ts`, `legends.test.ts`), TypeScript checks for
 core and web, and a production Vite build. GitHub Actions `CI`
@@ -40,7 +40,7 @@ core and web, and a production Vite build. GitHub Actions `CI`
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.6`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.7`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -140,6 +140,15 @@ the matches (register item R08; `filterDrills` in core), and the Replay viewer
 browser check was finished in the in-app browser — A–B loop wrap during live
 playback, −1 frame step after a pause, a marker saved from the playhead, and a
 local file-input open (ADR 0004 second verification record).
+
+Data-safety pass (24 Dec 2026, `3.0.0-remake.7`): restore now previews a backup
+before anything is replaced (register item R62; new `previewBackup` in core and
+a confirm step in Settings → Data), and the Settings player-card form re-syncs
+when a restore changes the stored profile. In the in-app browser: valid backup
+previewed with export date, app version and counts, Cancel kept data, confirm
+replaced it, a v1 backup showed a migration note, tampered and newer-schema
+files were rejected without a preview, and the player card updated to the
+restored tag.
 
 ## Deliberately out of scope
 

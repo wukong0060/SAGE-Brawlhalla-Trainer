@@ -5,6 +5,47 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.7 — 2026-12-24
+
+### Added
+
+- **Backup preview before restore** (register item R62) — choosing a backup
+  under Settings → Data → *Restore from file* first verifies it and shows a
+  preview: file name, export date, app version and counts of training sessions,
+  drill results, check-ins, ranked sessions, ranked sets, replay notes, bot
+  attempts, reminders, event debriefs, goals, tracked players and stats syncs.
+  Older-schema files say they will be migrated; damaged, tampered or
+  newer-version files show the same error a restore would raise and no preview.
+  Nothing is replaced until *Restore this backup* is pressed; *Cancel* leaves
+  the stored data untouched. `previewBackup` in core shares its parsing with
+  `restoreFromText` and is covered by unit tests.
+- **History on the restore card** — the Settings player-card form now re-syncs
+  when a restore changes the stored profile, so the old draft cannot overwrite
+  restored values.
+
+### Changed
+
+- Workspace manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
+  all read `3.0.0-remake.7`. Content data and schema v3 are unchanged.
+- `docs/roadmap.md`, `docs/recommendations.md` (R62 shipped), `README.md`,
+  Help FAQ and the Settings copy describe the preview flow; `README.md` and
+  `AGENTS.md` test counts updated.
+
+### Verification (this workspace, 2026-12-24)
+
+- `npm run check` — PASS: typecheck (core + web), 272 Vitest tests in 21 files,
+  production Vite build.
+- In-app browser against `npm run dev` (Settings → Data, synthetic backup built
+  from the stored state) — PASS for: valid backup shows export date, version and
+  counts while stored data is unchanged; *Cancel* closes the preview with data
+  untouched; *Restore this backup* replaces the state, shows the restored notice
+  and updates the player-card tag; a tampered file and a schema-99 file fail
+  with their error and no preview; a schema-v1 file shows the migration note
+  with zero counts. The native OS file picker itself was not driven (the file
+  was assigned programmatically to the input).
+- Desktop shell runtime — NOT RUN locally (no Rust toolchain).
+- Relative links in Markdown — PASS: one-off script, see the roadmap.
+
 ## 3.0.0-remake.6 — 2026-12-24
 
 ### Added
