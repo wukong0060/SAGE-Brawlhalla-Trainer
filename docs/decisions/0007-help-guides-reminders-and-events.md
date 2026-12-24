@@ -76,6 +76,19 @@ background and nothing that can fire when the app is closed.
   are in backups and the JSON event log); see
   [`docs/recommendations.md`](../recommendations.md) R20 and R48.
 
+## Update (2026-12-24)
+
+Help now carries four practice guides in the same typed format (register item
+R52): the two community guides named above plus *Screen and controls: set up
+your practice space* (`community` — in-game menus as documented on the Brawlhalla
+Wiki on 24 Dec 2026 plus community preferences, with a `patchScope` that says to
+check the current menu) and *Session structure: how long to practise and how to
+progress* (`authored` — Forge's own method, patch-independent). The decision that
+guides are content with provenance is unchanged; the guide tests now accept
+`authored` or `community` (never `verified`). The "community material" wording
+in the decision and in "What this does not promise" describes the two guides
+adopted at the time and is kept as written.
+
 ## Follow-ups
 
 * See `docs/recommendations.md` items R31–R40 (planning and habits) and

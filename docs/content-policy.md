@@ -46,11 +46,12 @@ provenance field or uses a status outside the vocabulary.
 | Drills | 20 | `authored` | Training design, patch-independent. No legend-specific drill text, no weapon-use instructions. | — |
 | Bot gates | 5 tiers | `authored` | Practice tasks; descriptions avoid exact menu labels. | — |
 | Library articles | 8 | `authored` | Questions and method ("how to check"), no frame numbers or true-combo claims. | — |
+| Practice guides | 4 (3 `community`, 1 `authored`) | `community` / `authored` | *Training mode* and *Replay review* are generalised from Brawl Academy community guides; *Screen and controls* documents in-game menus from the Brawlhalla Wiki Settings/Controls pages (read 2026-12-24) plus community preferences and says to check the current menu; *Session structure* is Forge-authored training method. No weapon-use, legend-specific or frame-data claims. | 2026-12-24 |
 | Legends | 49 | `verified` | Brawlhalla Developer API static legend list: names, weapon pairs, base stats (strength / dexterity / defense / speed, 0–10). `RANDOM` is excluded. | 2026-12-24 |
 | Weapons | 14 (12 API-confirmed, 2 `community` tags) | `verified` / `community` | Icon glyphs for the 12 API-confirmed weapons are the official in-game artwork from the Brawlhalla Wiki (Fandom). | 2026-12-24 |
 | File-type registry | 113 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.10`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.11`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 

@@ -101,7 +101,7 @@ notification model is revisited in a new ADR.
 | ID | Recommendation | Why it helps | Size | Boundary / note |
 | --- | --- | --- | --- | --- |
 | R51 | Two general practice guides in Help (training mode, replay review) — **Shipped** | Community methodology is readable inside the app | M | Marked `community`; legends, weapon examples and frame numbers generalised out |
-| R52 | More practice guides in the same format (e.g. "Building a warm-up", "Reviewing a loss") | The guide library grows without new code | M | Same content-policy checks; provenance on every guide |
+| R52 | More practice guides in the same format (e.g. "Building a warm-up", "Reviewing a loss") — **Shipped (in part)**: two more guides in Help — *Screen and controls: set up your practice space* (`community`, built from the research survey of in-game menus and community advice, with "check your current menu") and *Session structure: how long to practise and how to progress* (`authored` method: session lengths, deliberate-practice cycle, progression gates) | The guide library grows without new code | M | Same content-policy checks; provenance on every guide; guide tests now accept `authored` or `community`, never `verified` |
 | R53 | Library search across articles, guides and file types | Finding a concept beats scrolling | S | — |
 | R54 | "Try it in Train" links from guides to a matching drill | A guide ends in a session, not a closed tab | S | — |
 | R55 | Patch notes digest: one line per patch for roster changes that affect base stats | Stat changes are visible when they happen | M | Manual, dated entries with a source link; no scraped pages |

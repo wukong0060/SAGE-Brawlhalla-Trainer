@@ -69,7 +69,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'What happens after a balance patch?',
-    a: 'Refresh the legend roster (Library or Settings → Refresh legends) to pull the latest names, weapon pairs and base stats from the Brawlhalla API. Drills, bot gates and the guides are written to be patch-independent, and the game’s own replays can stop working after an update — review and export them before it lands.',
+    a: 'Refresh the legend roster (Library or Settings → Refresh legends) to pull the latest names, weapon pairs and base stats from the Brawlhalla API. Drills, bot gates and most guides are written to be patch-independent; the screen-and-controls guide follows the in-game menu as documented on the wiki and tells you to check your current menu, and the game’s own replays can stop working after an update — review and export them before it lands.',
   },
   {
     q: 'Can I move my data to another browser or computer?',
@@ -529,7 +529,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
           <Card title="Artwork and content provenance">
             <p className="guide-p">
               Legend portraits, weapon icons and rank banners are Brawlhalla game art, © Blue Mammoth Games, bundled for identification only. Drills, bot
-              gates and library articles say whether they are Forge-authored or community knowledge and what is not verified.
+              gates, library articles and practice guides say whether they are Forge-authored or community knowledge and what is not verified.
             </p>
             <p className="guide-p">The Library lists every file type Forge recognises, so “recognised” is never confused with “supported”.</p>
           </Card>
@@ -579,9 +579,10 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
           <span className="eyebrow">Practice guides</span>
           <h3 id="help-guides-h">Learning to practise and review on purpose</h3>
           <p className="muted help-section-lead">
-            {counts.guides} community guides · {counts.sections} sections. Written for players who want a method, not a list of tricks: they cover how to use
-            the game’s own training mode and replay viewer well. They are community knowledge, not verified by Forge, and they contain no weapon combos or
-            legend-specific instructions by design.
+            {counts.guides} guides · {counts.sections} sections. Written for players who want a method, not a list of tricks: how to use the game’s own
+            training mode and replay viewer well, how to set up your screen and controls, and how to shape a practice session. Each guide carries its own
+            badge — community knowledge or Forge-authored method — and none is verified by Forge. There are no weapon combos or legend-specific
+            instructions by design.
           </p>
         </div>
         <div className="guide-stack">
@@ -630,6 +631,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
         <div className="help-two-col">
           <Card title="Recently added">
             <ul className="guide-list">
+              <li>Two more practice guides: <em>Screen and controls: set up your practice space</em> (camera, visibility, presets, toggles and display options, marked as community knowledge with “check your current menu”) and <em>Session structure: how long to practise and how to progress</em> (Forge-authored method: session lengths, the deliberate-practice cycle and progression gates).</li>
               <li>Legend cards in the Library: open a legend for a game-style card with its official portrait, weapon icons and stat bars, <strong>Save card as PNG</strong> to download it as an image (drawn on your device, no network), compare two legends’ base stats and shared weapons, and <strong>Roll a legend</strong> — optionally limited to one weapon — to pick one at random for today’s session.</li>
               <li>Train drill picker: search drills by title, summary or step, filter by area and tier, and “Surprise me” starts a random drill from the matching set.</li>
               <li>Tracker, a new view between Ranked and Review: look up a Brawlhalla player by their numeric ID (the v1 API has no search by name — ID numbers are shown on the ladders), keep up to 12 tracked players with a rating comparison against your own synced rating, cache the top 100 of the 1v1, 2v2, 3v3 or solo 2v2 ladder for a chosen region with region, name and minimum-games filters, export the filtered table as CSV, and read power rankings built from it (best win rates, regional leaders, the main legends of the players you track, and where your rating would land among the cached rows — labelled as not your real ladder place).</li>
@@ -640,7 +642,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
               <li>Goals and targets in Progress: weekly counts, an area check-in score or a ranked rating, measured from what you already log.</li>
               <li>Weekly calendar on Progress, with in-app reminders you tick off (never system notifications).</li>
               <li>Tournament and event debriefs in Ranked, with a running record across events.</li>
-              <li>This Help section: the training loop, a plain-language glossary, more answers, and both Brawl Academy guides laid out to read comfortably.</li>
+              <li>This Help section: the training loop, a plain-language glossary, more answers, and all four practice guides laid out to read comfortably.</li>
               <li>A–B loop and a bundled sample clip in the Replay viewer.</li>
             </ul>
           </Card>

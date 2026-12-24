@@ -5,6 +5,60 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.11 — 2026-12-24
+
+### Added
+
+- **Two more practice guides in Help** (register item R52), in the same typed
+  format in `packages/content/data/guides.json`:
+  - *Screen and controls: set up your practice space* (`community`) — the five
+    camera modes and the community pick, visibility settings, default control
+    presets, gameplay toggles, display/launch options worth testing, and a
+    composite starting point. Built from the Brawlhalla Wiki Settings and
+    Controls pages (read 24 Dec 2026) and community posts; says "check your
+    current menu", states that no measured pro-pick data exists, and lists no
+    launch option that disables anti-cheat.
+  - *Session structure: how long to practise and how to progress* (`authored`) —
+    session lengths for about 20 / 35 / 60 minutes, the deliberate-practice
+    cycle (define, isolate, execute, measure, adjust, transfer), four
+    progression gates, five training targets and a worked 35-minute example.
+    Forge's own words, method-level only: no numeric balance or design values
+    from the Wukong manual, no legend- or weapon-specific text.
+
+### Changed
+
+- Guide tests in `packages/content/test/content.test.ts` now accept `authored` or
+  `community` for a guide (never `verified`), assert the setup guide's source,
+  menu caveat and "no measured data" limitation, and keep the weapon/legend
+  example ban.
+- Help copy: the guides intro reads badges per guide instead of calling all of
+  them community; the balance-patch FAQ separates patch-independent content from
+  the menu-based setup guide; "Recently added" lists the two guides. About
+  shows the guide count from content.
+- `CONTENT_PATCH_SCOPE` and the content-policy bundle table now list practice
+  guides; `docs/roadmap.md`, `docs/recommendations.md` (R52 in part),
+  `docs/decisions/0007` (dated update note) and `README.md` updated.
+- Workspace manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
+  all read `3.0.0-remake.11`. Schema v3 unchanged.
+
+### Verification (this workspace, 2026-12-24)
+
+- `npm run check` — PASS: typecheck (core + web), 281 Vitest tests in 21 files,
+  production Vite build.
+- In-app browser against `npm run dev` — PASS: Help rendered 4 guide articles
+  and 27 sections ("4 guides · 27 sections"); the new cards showed badges
+  "Community knowledge" (Screen and controls, 7 sections, 4 tables) and
+  "Forge-authored" (Session structure, 6 sections, 2 tables); section anchor
+  targets, the updated patch FAQ answer and the "Recently added" entries were
+  present; About showed "4 Guides". Screenshot NOT RUN (tab hidden, no visible
+  surface). The 8-column presets table scrolls horizontally inside its wrapper
+  (617 px content in a 606 px box, `overflow-x: auto`).
+- Relative links — PASS: one-off script, 113 relative links in 32 Markdown
+  files, 0 broken.
+- `git diff --check` — PASS.
+- Desktop shell runtime — NOT RUN locally (no Rust toolchain); CI runs
+  `cargo check` only.
+
 ## 3.0.0-remake.10 — 2026-12-24
 
 ### Added

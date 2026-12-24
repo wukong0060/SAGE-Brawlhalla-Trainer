@@ -28,7 +28,7 @@ window itself has not been launched yet).
 | Path | What it is |
 | --- | --- |
 | `packages/core` | Pure TypeScript domain logic: state + schema migrations, drills, planning, ranked logging, coach insights, progress math, Brawlhalla API parsing, rank tiers, backup/restore. No DOM, no network. |
-| `packages/content` | Versioned content with provenance on every entry: drills, bot gates, library articles, legend roster, weapons. |
+| `packages/content` | Versioned content with provenance on every entry: drills, bot gates, library articles, practice guides, legend roster, weapons. |
 | `apps/web` | React + Vite UI (Home, Train, Ranked, Tracker, Review, Replays, Progress, Library, Help, Settings, About). |
 | `apps/desktop` | Tauri 2 shell around the same web build (status in [`apps/desktop/README.md`](apps/desktop/README.md)). |
 | `services/sidecar-python` | Design stub of the optional Python sidecar: prints a JSON capability manifest, no dependencies, never started by the app. |
@@ -226,11 +226,16 @@ overlay hitboxes or analyse audio.
   them from what you already log; it never edits your plan because of a goal,
   and a missed deadline marks the goal rather than deleting it.
 * **Practice guides** live in Help and ship as typed content
-  (`packages/content/data/guides.json`), not as UI copy: *Training mode: how to
-  practise with purpose* and *Replay review: getting more from every set*, seven
-  sections each. They are generalised from community texts and marked
-  `community` — legend-specific examples, weapon combos and frame numbers were
-  deliberately left out.
+  (`packages/content/data/guides.json`), not as UI copy — four guides, each with
+  its own provenance badge: *Training mode: how to practise with purpose* and
+  *Replay review: turn a match into a next action* (generalised from Brawl
+  Academy community texts), *Screen and controls: set up your practice space*
+  (`community`; menu facts from the Brawlhalla Wiki read 24 Dec 2026 plus
+  community posts, with "check your current menu" and no measured pro-pick
+  statistics claimed) and *Session structure: how long to practise and how to
+  progress* (`authored`; Forge's own session-length, deliberate-practice and
+  progression-gate method). Legend-specific examples, weapon combos and frame
+  numbers were deliberately left out.
 * **Weekly calendar & reminders** (Progress → *Weekly calendar*, plus today's
   reminders on Home): Monday-first week, planned sessions for today and later,
   logged time, and reminders with a date, a time and optional weekly repeat.
@@ -292,7 +297,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.10`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.11`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

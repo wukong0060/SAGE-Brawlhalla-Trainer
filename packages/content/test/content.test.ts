@@ -469,7 +469,7 @@ describe('rank banners (real in-game ranked banners)', () => {
 
 describe('help guides', () => {
   it('are well-formed, structured readings with provenance', () => {
-    expect(GUIDES.length).toBeGreaterThanOrEqual(2);
+    expect(GUIDES.length).toBeGreaterThanOrEqual(4);
     expect(new Set(GUIDES.map((g) => g.id)).size).toBe(GUIDES.length);
     for (const guide of GUIDES) {
       checkProvenance(guide.title, guide.provenance, guide.id);
@@ -493,14 +493,23 @@ describe('help guides', () => {
     }
     expect(getGuide('guide-training-mode')).toBeDefined();
     expect(getGuide('guide-replay-review')).toBeDefined();
+    expect(getGuide('guide-setup-and-controls')).toBeDefined();
+    expect(getGuide('guide-session-structure')).toBeDefined();
     expect(getGuide('missing')).toBeUndefined();
   });
 
-  it('mark every guide as community knowledge and keep weapon-use examples out of the prose', () => {
+  it('mark each guide as authored method or community knowledge — never verified — and keep weapon-use examples out of the prose', () => {
     for (const guide of GUIDES) {
-      expect(guide.provenance.status, guide.id).toBe('community');
+      expect(['authored', 'community'], guide.id).toContain(guide.provenance.status);
       expect(guide.provenance.retrievedAt, guide.id).toBeNull();
     }
+    // The menu-based guide is community knowledge and says to check the current menu; the method guide is Forge-authored.
+    const setup = getGuide('guide-setup-and-controls')!;
+    expect(setup.provenance.status).toBe('community');
+    expect(setup.source).toContain('Brawlhalla Wiki');
+    expect(setup.provenance.patchScope.toLowerCase()).toContain('check your current');
+    expect(setup.provenance.limitations.toLowerCase()).toContain('no measured data');
+    expect(getGuide('guide-session-structure')!.provenance.status).toBe('authored');
     // Content boundary: no weapon-use instructions or legend-specific drill text in guides.
     const text = JSON.stringify(GUIDES);
     expect(text).not.toMatch(/Blasters|dLight|nLight|Mirage|Val\b/);

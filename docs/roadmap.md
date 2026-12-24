@@ -26,8 +26,8 @@ are in [`docs/decisions/`](decisions/README.md).
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
-| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and two community practice guides (training mode, replay review — 7 sections each) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 2 practice guides (`community`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.10`. | `content.test.ts` |
+| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and four practice guides (training mode, replay review, screen and controls, session structure — 7, 7, 7 and 6 sections) rendered from typed content. | `content.test.ts`, preview |
+| Content | 20 drills, 5 bot gates, 8 library articles, 4 practice guides (3 `community`, 1 `authored`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.11`. | `content.test.ts` |
 | Docs | Seven ADRs, content policy, a 100-item [recommendations register](recommendations.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; relative links checked by a one-off script on 24 Dec 2026 (113 links in 32 Markdown files, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
 
@@ -40,7 +40,7 @@ core and web, and a production Vite build. GitHub Actions `CI`
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.10`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.11`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -186,6 +186,21 @@ Numeric balance and design values were left in their official or owner-supplied
 sources and recorded as direction only. No code, tests, content data, state
 schema or UI changed. `AGENTS.md` and the README docs index now point at the
 archive and say it is not adopted content.
+
+Content pass (24 Dec 2026, `3.0.0-remake.11`): the first content taken from the
+research archive (register item R52). Help gained two practice guides in the
+same typed format: *Screen and controls: set up your practice space*
+(`community` — camera, visibility, default presets, gameplay toggles, display
+options and a composite starting point, built from the wiki read on 24 Dec 2026
+and community posts, with "check your current menu" and no measured pro-pick
+statistics claimed) and *Session structure: how long to practise and how to
+progress* (`authored` — session lengths, the deliberate-practice cycle,
+progression gates and a worked example, written in Forge's own words from
+method-level ideas only). The guide tests now accept `authored` or `community`
+(never `verified`), assert the setup guide's menu caveat and ban weapon/legend
+examples as before. Numeric balance and design values from the research were
+not used, and the Wukong manual's `[DESIGN]` Spear sheet stays out. Content
+data changed, so `CONTENT_VERSION` moved with the release version.
 
 ## Deliberately out of scope
 

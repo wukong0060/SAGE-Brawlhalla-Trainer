@@ -385,6 +385,471 @@
           ]
         }
       ]
+    },
+    {
+      "id": "guide-setup-and-controls",
+      "title": "Screen and controls: set up your practice space",
+      "summary": "What each camera and visibility option does, how the default control presets map to actions, which toggles the community usually changes, the display options worth trying, and a sensible starting point to test in the training room.",
+      "minutes": 10,
+      "source": "Compiled from the Brawlhalla Wiki pages Settings (last edited 7 Dec 2025) and Controls (last edited 11 Mar 2024), a community-maintained reference to the official menus read on 24 Dec 2026, plus community posts and videos.",
+      "provenance": {
+        "origin": "Forge research notes on camera, visibility, controls and display settings (24 Dec 2026), based on the Brawlhalla Wiki Settings and Controls pages and community discussions.",
+        "status": "community",
+        "patchScope": "Menu and option names reflect the wiki as read on 24 Dec 2026 (after Patch 11.02 and the mid-December hotfix). Options and labels can change between patches — check your current in-game menu.",
+        "evidence": "Menu facts come from the wiki documenting the official menu; preference advice comes from community threads and videos and is opinion, not measurement. Forge has not tested these settings in-game.",
+        "confidence": "medium",
+        "limitations": "Community knowledge, not verified by Forge. No measured data exists on what pros pick or bind. Camera and bindings are feel, so change one setting at a time and judge it in the training room; on some platforms options are missing or renamed.",
+        "retrievedAt": null
+      },
+      "sections": [
+        {
+          "id": "sc-camera",
+          "heading": "Camera mode: the five choices",
+          "lead": "Camera Mode under Preferences decides how much of the stage you see and when the view moves. There are five options.",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": [
+                "Option",
+                "What it does"
+              ],
+              "rows": [
+                [
+                  "Default",
+                  "Identical to Classic. It is the PC default and is not present on some consoles, so it is effectively redundant."
+                ],
+                [
+                  "Action",
+                  "Like Classic, but zooms in slightly closer when players are close and has more screen shake on impact."
+                ],
+                [
+                  "Classic",
+                  "Moves to keep all players and weapon throws visible; briefly shows weapon and item spawns, then ignores them; slight screen shake on damage; will not zoom in past a medium separation."
+                ],
+                [
+                  "Fixed",
+                  "Stays zoomed out showing the entire map; never moves."
+                ],
+                [
+                  "Close",
+                  "Zooms in extremely close when players are close together; does not follow weapon throws or spawns (an off-screen indicator instead); the default on mobile and console."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Community consensus, as far as it goes: most pros are said to use Action or Close, and the most-quoted line is \"just don't use Default\". That is a single community impression, not measured data — no pro-pick statistics exist. Action is the safest \"pro\" default because it keeps the spawn information of Classic with a tighter close-range view; Close gives the biggest zoom on the fight at the cost of spawn and throw visibility; Fixed is a niche steady view. Pick one, play with it for a week, and stop changing it."
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "Know where Classic and Fixed are",
+              "text": "After Patch 11.02 a camera-behaviour bug was hotfixed, and the workaround given at the time was to switch to Classic or Fixed camera. Whatever your main is, find those two in your menu so a future bug does not take your settings with it."
+            }
+          ]
+        },
+        {
+          "id": "sc-visibility",
+          "heading": "Visibility options that matter as much as the camera",
+          "lead": "Once the camera is settled, the visual-noise settings decide how quickly you can tell players apart from the stage.",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": [
+                "Setting",
+                "Options",
+                "What it does"
+              ],
+              "rows": [
+                [
+                  "Background",
+                  "Default, Simple Backgrounds, Blur Background (Low / Medium / High)",
+                  "Added to help distinguish players from the background. Simple also stops animated backgrounds. Community picks are Simple or Blur to cut visual noise."
+                ],
+                [
+                  "Name / Icon Size",
+                  "Default, Big, Big Icons, Big Names",
+                  "A visibility aid. There are no official performance claims attached to it."
+                ],
+                [
+                  "Player Names",
+                  "All, Only you, Your team, Never, HUD Only",
+                  "Decides whose names are drawn on screen."
+                ],
+                [
+                  "Team Icons",
+                  "All, Only you, Your team, Mixed, Damage, Never",
+                  "Aid for reading 2v2 situations; \"Damage\" colours the icons by damage."
+                ],
+                [
+                  "Combat Broadcast",
+                  "Toggle",
+                  "A KO display toggle. Turning it off is the community norm for less clutter."
+                ],
+                [
+                  "Spectate Delay",
+                  "Quality, Speed, Custom",
+                  "Affects spectating only, not your own play."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sc-presets",
+          "heading": "Default control presets",
+          "lead": "The game ships ready-made layouts. If you only change your bindings once, start from the closest preset instead of a blank map.",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": [
+                "Preset",
+                "Jump",
+                "Move",
+                "Drop",
+                "Quick attack",
+                "Heavy attack",
+                "Grab / throw",
+                "Dodge / dash"
+              ],
+              "rows": [
+                [
+                  "Keyboard A",
+                  "Up arrow",
+                  "Left / Right arrows",
+                  "Down arrow",
+                  "C",
+                  "X",
+                  "V",
+                  "Z"
+                ],
+                [
+                  "Keyboard B",
+                  "W",
+                  "A / D",
+                  "S",
+                  "J",
+                  "K",
+                  "H",
+                  "L"
+                ],
+                [
+                  "Keyboard + Mouse",
+                  "W / Space",
+                  "A / D",
+                  "S",
+                  "Left button",
+                  "Right button",
+                  "Middle button",
+                  "Shift"
+                ],
+                [
+                  "Xbox",
+                  "A",
+                  "Left stick",
+                  "Down",
+                  "X",
+                  "B or Y",
+                  "LB / RB",
+                  "LT / RT"
+                ],
+                [
+                  "Switch",
+                  "B",
+                  "Left stick",
+                  "Down",
+                  "Y",
+                  "A / X",
+                  "L / R",
+                  "ZL / ZR"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Preset labels are shown here as the wiki documents them. If your menu names a button differently, trust the menu — it reflects your platform and current patch, and this guide does not."
+            }
+          ]
+        },
+        {
+          "id": "sc-toggles",
+          "heading": "Gameplay toggles: what the community changes",
+          "lead": "These are the toggles that come up most often in community setup advice, and how far the evidence for each one actually goes.",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Improved Sticks — the one option with an official paper trail: a Patch 4.00 controller note said a diagonal at the edge of the stick used to be read as neutral, and the change did not affect players with the option disabled. Community reports say new accounts get it enabled. The widely repeated deadzone percentage claim is community-reported and unverified — treat it as a hypothesis to test, not a fact.",
+                "Pick Up With Quick Attack — community consensus is off, so that a quick attack pressed near a weapon attacks instead of grabbing it.",
+                "Tap / Press Up to Jump — community consensus is off, so up and down stay clean for aiming and dropping through platforms.",
+                "Dodge / dash placement — common advice is a dedicated finger: a shoulder button on a controller, or a key under a pinky or index finger on a keyboard. Do not put Jump on the same input as Aim Up.",
+                "D-pad versus stick — a preference. Fighting-game backgrounds favour the D-pad; others stay on the stick. Test both for a week each before deciding.",
+                "Vibration — many controller players turn it off. Preference only."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sc-display",
+          "heading": "Display, performance and launch options",
+          "lead": "These settings come from a Steam community guide on reducing lag, not from an official performance document. Treat them as things to test one at a time.",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": [
+                "Option",
+                "What the community guide says it does"
+              ],
+              "rows": [
+                [
+                  "-setfps N",
+                  "Play at a chosen FPS up to the monitor refresh instead of the default 60 — set it to your monitor's refresh rate."
+                ],
+                [
+                  "-triplebuffer",
+                  "Pre-renders an extra frame: smoother, but costs one frame of input lag; it turns off V-Sync and allows FPS above the refresh rate."
+                ],
+                [
+                  "-nonetworknext",
+                  "Disables Network Next, a routing system the guide says is on by default. Described as a preference."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Other community tips include setting Brawlhalla to Prefer maximum performance in NVIDIA Control Panel, enabling hardware-accelerated GPU scheduling and variable refresh rate (or picking the high-performance GPU for Brawlhalla) in Windows graphics settings, and closing background programs. None of these has an official performance claim behind it; test them on your own machine."
+            },
+            {
+              "kind": "callout",
+              "tone": "important",
+              "title": "Ignore any launch option that disables anti-cheat",
+              "text": "One launch option circulating in community guides turns Easy Anti-Cheat off. It is not a legitimate recommendation: PC custom tournaments require EAC, and Forge's rules forbid anti-cheat bypass. This guide does not list it and Forge does not support it."
+            }
+          ]
+        },
+        {
+          "id": "sc-starting-point",
+          "heading": "A defensible starting setup to test",
+          "lead": "If you want a place to start rather than a pile of options, this is the composite Forge would suggest trying — and then judging for yourself.",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                "Camera: Action. It is the closest to Classic framing that reacts when players close.",
+                "Background: Simple.",
+                "Pick Up With Quick Attack: off.",
+                "Tap Up to Jump: off.",
+                "Put Dodge / dash on its own finger — a shoulder button on controller, or a key under a pinky or index finger on keyboard.",
+                "Add -setfps set to your monitor's refresh rate to the launch options; try -triplebuffer only while you are testing whether you like it.",
+                "Change one thing at a time and judge it in the training room. Camera and bindings are feel, not facts."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "A starting point, not a census",
+              "text": "This setup is Forge's reading of the evidence above, not what pros actually use in measurable numbers. If a setting makes you play worse after a week of honest testing, change it back."
+            }
+          ]
+        },
+        {
+          "id": "sc-forge",
+          "heading": "How Forge fits in",
+          "lead": "Forge cannot read or change your game settings, and it will not pretend to.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Forge does not launch Brawlhalla, read its settings files or inspect its menu. If you change a camera mode or binding, write down the date and what you changed in a note in Review or Train, then look back at your drill ratings and ranked sets after a week or two. That record is the only \"settings advice\" Forge can honestly give: your own before and after."
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "Check your current menu",
+              "text": "Option names and locations are documented by the community on the Brawlhalla Wiki and can change between patches. If this guide and your game disagree, your game is right."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guide-session-structure",
+      "title": "Session structure: how long to practise and how to progress",
+      "summary": "A practical way to shape a practice session: pick a length that fits the day, follow a repeatable cycle from defining a goal to checking whether it transferred, and move through progression gates instead of guessing when to move on.",
+      "minutes": 8,
+      "source": "Forge-authored training method, written for Forge. Method-level ideas adapted from a training manual supplied by the project owner (24 Dec 2026) and general deliberate-practice practice.",
+      "provenance": {
+        "origin": "Forge-authored training design (v3 remake, 24 Dec 2026), written in Forge's own words from method-level ideas in an owner-supplied training manual and general deliberate-practice practice.",
+        "status": "authored",
+        "patchScope": "Patch-independent training method. It describes no game mechanics, frame data, balance values or legend- or weapon-specific text.",
+        "evidence": "Authored training design for Forge: a suggested routine that is true by construction as a plan, not a measured claim about the game or about how fast anyone improves.",
+        "confidence": "medium",
+        "limitations": "A suggested method, not a guarantee of improvement and not game instruction. Session lengths are starting suggestions only; adapt them to your time and energy. It contains no weapon, legend or frame advice.",
+        "retrievedAt": null
+      },
+      "sections": [
+        {
+          "id": "ss-length",
+          "heading": "Pick a session length that fits the day",
+          "lead": "A session should match the time you actually have. A short focused session logged honestly is worth more than a long one you abandon.",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": [
+                "Time available",
+                "A shape that fits it",
+                "What to leave out"
+              ],
+              "rows": [
+                [
+                  "About 20 minutes",
+                  "One focus. A quick low-effort warm-up, one drill aimed at the focus, and two minutes writing down how it went.",
+                  "Variety. Resist adding a second drill."
+                ],
+                [
+                  "About 35 minutes",
+                  "Warm-up, two drill blocks on the same focus, a short pause between them, and a review note.",
+                  "New topics mid-session — write them down for next time instead."
+                ],
+                [
+                  "About 60 minutes",
+                  "Warm-up, three blocks with breaks, a little time adapting the drill to a harder condition, and a review with one next action.",
+                  "Filling every minute. Breaks are part of the structure."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "These lengths are suggestions, not quotas. Forge's weekly target counts sessions, not minutes, so a 20-minute day and a 60-minute day both count as showing up."
+            }
+          ]
+        },
+        {
+          "id": "ss-cycle",
+          "heading": "The deliberate-practice cycle",
+          "lead": "Whatever the length, a focused block follows the same six steps. The cycle is what makes it practice rather than just playing.",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                "Define — decide exactly what one thing this block is for, in a sentence you could say out loud (\"land the recovery cleanly when I am far from the stage\").",
+                "Isolate — strip the situation down to the part you are practising, so you get many attempts at the thing that is hard.",
+                "Execute — do the attempts with full attention. Slow or simple is fine; careless is not.",
+                "Measure — check against a result you can see: reps completed, your own 1–5 rating, or a pass/fail criterion. This is what the drill's scoring rule is for.",
+                "Adjust — after the attempts, ask what one change would make the next set better. Change one thing, not three.",
+                "Transfer — take the change into a less controlled setting (a match, a harder variation) and see whether it holds. A skill is only learned when it survives there."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ss-gates",
+          "heading": "Progression gates: when to move on",
+          "lead": "It is easy to grind a drill long after it stopped being useful, or to move on before a skill is stable. Four gates give you a stopping rule.",
+          "blocks": [
+            {
+              "kind": "list",
+              "ordered": true,
+              "items": [
+                "Understand — you can explain what the skill is, when it applies and when it does not. If you cannot say why you are doing the drill, go back to the Library or your notes first.",
+                "Repeat — you can do it reliably in the isolated setting. A useful test is doing it well in two separate sessions, not just once on a good day.",
+                "Adapt — you can still do it when one condition changes: faster, slower, from a different position, or with a distraction. This is where most of the learning happens.",
+                "Transfer — the skill shows up without you thinking about it in match play or ranked sets. Only then should the drill become a short warm-up rather than the main block."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Gates are guidelines, not certificates",
+              "text": "If a gate feels shaky in a real match, that is information, not failure — drop back a gate for a session or two. Forge does not check gates for you; you judge them against your drill ratings and your own honest read."
+            }
+          ]
+        },
+        {
+          "id": "ss-targets",
+          "heading": "Five things a session can train",
+          "lead": "When \"what should I practise?\" has no obvious answer, pick the target that matches what felt weakest this week.",
+          "blocks": [
+            {
+              "kind": "table",
+              "columns": [
+                "Target",
+                "What it means",
+                "How a session trains it"
+              ],
+              "rows": [
+                [
+                  "Control",
+                  "Doing the movement or action you intended, on purpose.",
+                  "Isolated repetition with a clear success criterion; slow first, then at speed."
+                ],
+                [
+                  "Awareness",
+                  "Noticing what is actually happening — your position, your opponent's, what is available.",
+                  "Pause-and-describe drills; reviewing notes or footage and naming what you saw before judging it."
+                ],
+                [
+                  "Decision",
+                  "Choosing the right option under time pressure.",
+                  "Limiting options and forcing a choice; reviewing one decision per session instead of everything at once."
+                ],
+                [
+                  "Conversion",
+                  "Turning a good opening into a finished result.",
+                  "Practising the second and third steps of a situation, not only the first hit."
+                ],
+                [
+                  "Consistency",
+                  "Doing it again tomorrow, and under fatigue or pressure.",
+                  "Realistic session lengths, a stopping rule, and logging even the messy days."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Forge's check-in areas overlap with these targets but are not the same list. Use whichever language helps you aim the session; the check-in only exists to help you choose a focus, not to grade you."
+            }
+          ]
+        },
+        {
+          "id": "ss-reflect",
+          "heading": "Recover and review",
+          "lead": "The session is not over when the last rep ends. Two minutes of writing is what carries the learning into next time.",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Write one line about what happened: what you worked on and how it went, in plain language. \"Felt off today\" is a useful data point too.",
+                "Write one thing to change next time — not a list. In Forge, that can live in a drill note, a replay note's next action, or a ranked session intention.",
+                "Stop on time. A stopping rule for practice works like the one for ranked: decide it before you start and let it end the session while things are still going well.",
+                "Log it honestly. A 1–5 rating or a pass/fail is your call, not a measurement — Forge only averages what you record."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ss-example",
+          "heading": "A worked example: a 35-minute day",
+          "lead": "Here is the whole guide in one session. The drill names are placeholders; pick whatever matches your focus.",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                "Minutes 0–5: a low-tier warm-up drill you already know well. The aim is to wake up, not to improve anything.",
+                "Minutes 5–15: the main block. One drill for your focus area. Define the one thing in a sentence, run attempts, and rate the block honestly.",
+                "Minutes 15–20: break. Stand up, then write one line about what the first block showed.",
+                "Minutes 20–30: the same drill under one changed condition — faster, from a different starting position, or with fewer pauses. That is the Adapt gate.",
+                "Minutes 30–35: write the review. What happened, what one change to try next time, and when you will next practise it."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "note",
+              "title": "Where this lives in Forge",
+              "text": "The check-in picks your focus area, the daily plan suggests short drill blocks, Train times and logs each block, and Review keeps the next action. Forge does not measure whether a skill transferred — only your match notes and your own read can tell you that. See \"Training mode: how to practise with purpose\" for how to use the game's training room itself."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
