@@ -1,8 +1,9 @@
 # Content authoring checklist
 
 For anyone adding or changing bundled content in `packages/content`: a drill, a
-practice guide, a Library article, a bot-ladder tier, a file-type or
-signature entry, or a roster row. It turns [the content policy](content-policy.md)
+practice guide, a Library article, a bot-ladder tier, a guide-directory link, a
+file-type or signature entry, or a roster row. It turns
+[the content policy](content-policy.md)
 into steps you can tick off. The policy is the rule; this page is the routine.
 Boundaries that change along the way are recorded in
 [`docs/decisions/`](decisions/README.md).
@@ -115,6 +116,22 @@ pass.
       synthetic bytes and a note saying what is not read; video frames, pixel
       data and audio samples are never decoded.
 
+### Community guide directory (`packages/content/data/guide-directory.json`)
+
+- [ ] Links only: `https:` URL, unique `id` (`dir-…`) and URL, `creator`,
+      `source` (from the fixed list), `level`, at least one `topic`,
+      `patchFragility` (`low` / `medium` / `high`), `lastChecked` equal to the
+      shared policy's retrieval date, and a one-line `note` saying what it is.
+- [ ] A `steamId` only on `steam-guide` entries, and it matches the URL.
+- [ ] Status is `community`, never `verified`. Forge does not host, embed or
+      verify the link; nothing is fetched until the player presses it.
+- [ ] Leave out weapon-specific combo guides, tier lists, cheat/boost guides,
+      paid coaching listings, short-form clips, stats aggregators and guides
+      that mark themselves outdated. No weapon-use wording, frame numbers or
+      combo claims in titles, notes or creator names.
+- [ ] If the sweep date moves, update `retrievedAt` and every `lastChecked`
+      together; the test fails otherwise.
+
 ### Roster (legends and weapons)
 
 - [ ] Do not hand-edit fetched values. Update with `scripts/verify-roster.mjs`
@@ -138,9 +155,11 @@ pass.
       `CONTENT_PATCH_SCOPE` if the bundle-level statement changed.
 - [ ] `npm run check` — content tests, core tests, typecheck and build must be
       green.
-- [ ] `node scripts/write-file-types-doc.mjs --check` and
-      `node scripts/write-signatures-doc.mjs --check` when the registries were
-      touched.
+- [ ] `node scripts/write-file-types-doc.mjs --check`,
+      `node scripts/write-signatures-doc.mjs --check` and
+      `node scripts/write-status-doc.mjs --check` — when the registries or a
+      register row were touched; `content.test.ts` also fails when
+      [`docs/status.md`](status.md) or the backlog counts are out of step.
 - [ ] Add a dated entry to [`CHANGELOG.md`](../CHANGELOG.md) if the change is
       part of a release.
 - [ ] Update [`docs/content-policy.md`](content-policy.md) ("What is bundled")

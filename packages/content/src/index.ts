@@ -7,6 +7,11 @@ import type {
   FileSupport,
   FileTypeCategory,
   FileTypeRecord,
+  GuideDirectoryEntry,
+  GuideDirectoryLevel,
+  GuideDirectorySource,
+  GuideDirectoryTopic,
+  GuideFragility,
   HelpGuide,
   LegendRecord,
   LibraryEntry,
@@ -20,12 +25,13 @@ import rawBotLadder from '../data/bot-ladder.json';
 import rawDrills from '../data/drills.json';
 import rawFileSignatures from '../data/file-signatures.json';
 import rawFileTypes from '../data/file-types.json';
+import rawGuideDirectory from '../data/guide-directory.json';
 import rawGuides from '../data/guides.json';
 import rawLegends from '../data/legends.json';
 import rawLibrary from '../data/library.json';
 import rawWeapons from '../data/weapons.json';
 
-export const CONTENT_VERSION = '3.0.0-remake.15';
+export const CONTENT_VERSION = '3.0.0-remake.16';
 
 /** Attach the shared roster provenance object to each roster row. */
 function withProvenance<T extends { id: string; name: string }>(rows: T[], provenance: Provenance): (T & { provenance: Provenance })[] {
@@ -84,6 +90,81 @@ export const GUIDES: readonly HelpGuide[] = rawGuides.guides as unknown as HelpG
 
 export function getGuide(id: string): HelpGuide | undefined {
   return GUIDES.find((g) => g.id === id);
+}
+
+/* ------------------------------------------------------------------ */
+/* Community guide directory (links only; research archive)            */
+/* ------------------------------------------------------------------ */
+
+export const GUIDE_DIRECTORY_POLICY: Provenance = rawGuideDirectory.policy as Provenance;
+
+/** Public resources listed as reference links only — never lessons, never fetched on load. */
+export const GUIDE_DIRECTORY: readonly GuideDirectoryEntry[] = (rawGuideDirectory.entries as unknown as GuideDirectoryEntry[]).map((e) => ({
+  id: e.id,
+  title: e.title,
+  creator: e.creator,
+  source: e.source,
+  url: e.url,
+  ...(e.steamId ? { steamId: e.steamId } : {}),
+  level: e.level,
+  topics: [...e.topics],
+  patchFragility: e.patchFragility,
+  lastChecked: e.lastChecked,
+  note: e.note,
+  provenance: GUIDE_DIRECTORY_POLICY,
+}));
+
+export function getGuideDirectoryEntry(id: string): GuideDirectoryEntry | undefined {
+  return GUIDE_DIRECTORY.find((e) => e.id === id);
+}
+
+export const GUIDE_DIRECTORY_SOURCE_LABELS: Record<GuideDirectorySource, string> = {
+  'official-wiki': 'Official wiki',
+  'community-wiki': 'Community wiki',
+  'official-site': 'Official site',
+  'steam-guide': 'Steam guide',
+  'forum-thread': 'Forum thread',
+  'reddit-thread': 'Reddit thread',
+  'youtube-video': 'Video',
+  'youtube-playlist': 'Video playlist',
+  article: 'Article',
+  community: 'Community site',
+  reference: 'Reference site',
+  vod: 'VOD archive',
+  tournament: 'Tournament page',
+};
+
+export const GUIDE_DIRECTORY_TOPICS: readonly { id: GuideDirectoryTopic; label: string }[] = [
+  { id: 'fundamentals', label: 'Fundamentals & improvement' },
+  { id: 'movement', label: 'Movement' },
+  { id: 'neutral', label: 'Neutral & spacing' },
+  { id: 'defence', label: 'Defence & reads' },
+  { id: 'advantage', label: 'Advantage & edge-guarding' },
+  { id: 'training-method', label: 'Training method' },
+  { id: 'review', label: 'Review & pro study' },
+  { id: 'settings', label: 'Settings & controls' },
+  { id: 'terminology', label: 'Terminology' },
+  { id: 'teams', label: '2v2 & team play' },
+  { id: 'community', label: 'Communities & coaching' },
+  { id: 'tournament', label: 'Tournaments & VODs' },
+  { id: 'reference', label: 'Reference & patch notes' },
+];
+
+export const GUIDE_DIRECTORY_LEVEL_LABELS: Record<GuideDirectoryLevel, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+  'all-levels': 'All levels',
+};
+
+export const GUIDE_FRAGILITY_LABELS: Record<GuideFragility, string> = {
+  low: 'Ages slowly',
+  medium: 'Partly ages with patches',
+  high: 'Patch-fragile',
+};
+
+export function guideDirectoryTopicLabel(id: GuideDirectoryTopic): string {
+  return GUIDE_DIRECTORY_TOPICS.find((t) => t.id === id)?.label ?? id;
 }
 
 /* ------------------------------------------------------------------ */
@@ -219,7 +300,7 @@ export const SIGNATURE_FAMILIES: readonly { id: SignatureFamily; label: string }
 export const FILE_SIGNATURES: readonly FileSignatureSpec[] = rawFileSignatures.signatures as unknown as FileSignatureSpec[];
 
 export const CONTENT_PATCH_SCOPE =
-  'Authored training design (patch-independent). Legend roster, weapon pairs and base stats (strength/dexterity/defense/speed) taken from the Brawlhalla Developer API static legend list on 2026-12-24 (49 legends). Portraits are official artwork from cms.brawlhalla.com/legends, weapon icons are the official in-game glyphs from the Brawlhalla Wiki (Fandom), both retrieved 2026-12-24. Brawlhalla art © Blue Mammoth Games. The file-type registry is an authored capability policy: it states which formats this build reads, writes, plays in the Replay viewer, or refuses. The Replay viewer plays ordinary local video files (MP4/WebM, plus MOV/MKV when the built-in media player supports the codec); it does not decode .bhreplay or .replay files. Practice guides are community knowledge or authored method: the screen-and-controls guide documents the in-game menus as shown on the Brawlhalla Wiki on 2026-12-24 and tells the reader to check the current menu; the session-structure guide and the observation-procedure guide are Forge-authored and patch-independent.';
+  'Authored training design (patch-independent). Legend roster, weapon pairs and base stats (strength/dexterity/defense/speed) taken from the Brawlhalla Developer API static legend list on 2026-12-24 (49 legends). Portraits are official artwork from cms.brawlhalla.com/legends, weapon icons are the official in-game glyphs from the Brawlhalla Wiki (Fandom), both retrieved 2026-12-24. Brawlhalla art © Blue Mammoth Games. The file-type registry is an authored capability policy: it states which formats this build reads, writes, plays in the Replay viewer, or refuses. The Replay viewer plays ordinary local video files (MP4/WebM, plus MOV/MKV when the built-in media player supports the codec); it does not decode .bhreplay or .replay files. Practice guides are community knowledge or authored method: the screen-and-controls guide documents the in-game menus as shown on the Brawlhalla Wiki on 2026-12-24 and tells the reader to check the current menu; the session-structure guide and the observation-procedure guide are Forge-authored and patch-independent. The community guide directory is community knowledge: reference links to public resources with a creator, level, topics, an estimated patch-fragility and the date the link was last checked (2026-12-24); Forge does not host, endorse or verify them and fetches nothing until a link is pressed.';
 
 export function getContent(): ContentBundle {
   return {
@@ -231,6 +312,7 @@ export function getContent(): ContentBundle {
     botTiers: [...BOT_TIERS],
     library: [...LIBRARY],
     guides: [...GUIDES],
+    guideDirectory: [...GUIDE_DIRECTORY],
   };
 }
 
@@ -285,11 +367,11 @@ export function statusLabel(status: Provenance['status']): string {
 /* Library search across articles, guides and file types (R53)          */
 /* ------------------------------------------------------------------ */
 
-export type ContentSearchKind = 'guide' | 'library' | 'file-type';
+export type ContentSearchKind = 'guide' | 'library' | 'file-type' | 'directory';
 
 export interface ContentSearchResult {
   kind: ContentSearchKind;
-  /** Guide id, library entry id or file-type extension. */
+  /** Guide id, library entry id, file-type extension or directory entry id. */
   id: string;
   title: string;
   /** One-line context (source, category or support level). */
@@ -366,6 +448,26 @@ export function searchContent(query: string, limit = 30): ContentSearchResult[] 
       title: `.${type.ext} — ${type.label}`,
       subtitle: `File type · ${FILE_SUPPORT_LABELS[type.support]}`,
       detail: type.note,
+    });
+  }
+  for (const entry of GUIDE_DIRECTORY) {
+    const haystack = [
+      entry.title,
+      entry.creator,
+      entry.note,
+      GUIDE_DIRECTORY_SOURCE_LABELS[entry.source],
+      GUIDE_DIRECTORY_LEVEL_LABELS[entry.level],
+      ...entry.topics.map(guideDirectoryTopicLabel),
+    ]
+      .join('\n')
+      .toLowerCase();
+    if (!matches(haystack)) continue;
+    out.push({
+      kind: 'directory',
+      id: entry.id,
+      title: entry.title,
+      subtitle: `Guide directory · ${GUIDE_DIRECTORY_SOURCE_LABELS[entry.source]} · ${GUIDE_DIRECTORY_LEVEL_LABELS[entry.level]}`,
+      detail: `${entry.note} — link last checked ${entry.lastChecked}.`,
     });
   }
   return out.slice(0, Math.max(0, limit));

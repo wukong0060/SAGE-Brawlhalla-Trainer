@@ -913,6 +913,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
         <div className="help-two-col">
           <Card title="Recently added">
             <ul className="guide-list">
+              <li><strong>3.0.0-remake.16:</strong> a community guide directory in the Library: 62 public guides, videos, wikis, threads and tournament pages as reference links only, each tagged with its creator, source, level, topics, an estimated patch-fragility and the date the link was last checked. Forge hosts and verifies none of them and fetches nothing until you press a link, which opens in a new tab. “Search everything” now finds directory links too.</li>
               <li><strong>3.0.0-remake.15:</strong> drill variants and rotation mode, session templates, repeat last session, a synthesised timer chime (off by default), difficulty-ramp suggestions and the guided first-three-sessions walkthrough on Train and Home.</li>
               <li>Ranked: pre-ranked checklist, stopping-rule warning, opponent style tags, session duration, Elo milestone markers drawn from synced snapshots only, a season archive and a crew / scrim log.</li>
               <li>Replays &amp; review: marker timestamp ranges, one-click loop of a marker range, suggested tag chips, a review streak, a shortcut sheet inside the viewer, compare-with-previous-review, and one-click “add to next day” for drill suggestions.</li>

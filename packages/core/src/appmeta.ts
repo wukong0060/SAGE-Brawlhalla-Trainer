@@ -16,6 +16,14 @@ export interface WhatsNew {
  */
 export const WHATS_NEW: readonly WhatsNew[] = [
   {
+    version: '3.0.0-remake.16',
+    items: [
+      'Library: a community guide directory — 62 public guides, videos, wikis, threads and tournament pages as links only, with creator, level, topics, patch-fragility and the date each link was last checked.',
+      'Directory links open in a new tab only when you press them; Forge does not host, embed or verify them and fetches nothing on its own.',
+      '“Search everything” in the Library now finds directory links alongside articles, practice guides and file types.',
+    ],
+  },
+  {
     version: '3.0.0-remake.15',
     items: [
       'Train: drill variants, rotation mode, session templates, bot-gate pass dates and a synthesised timer chime you can switch on.',

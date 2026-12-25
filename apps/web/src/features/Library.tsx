@@ -11,6 +11,7 @@ import { LegendPortrait, LegendStatBars, RefreshLegendsButton, legendMatchesQuer
 import { WEAPON_ICON_NOTE, WeaponList } from '../shared/weapon';
 import { LegendShowcase } from '../shared/LegendShowcase';
 import { FileTypesCard } from '../shared/fileTypes';
+import { GuideDirectoryCard } from '../shared/guideDirectory';
 
 const CATEGORY_LABELS: Record<LibraryEntry['category'], string> = {
   mechanics: 'Mechanics',
@@ -47,6 +48,8 @@ export function Library({ go }: { go: Go }) {
       setCategory('all');
       setQuery(r.title);
       setAllQuery('');
+    } else if (r.kind === 'directory') {
+      document.getElementById('lib-directory')?.scrollIntoView({ block: 'start', behavior: 'auto' });
     } else {
       document.getElementById('lib-filetypes')?.scrollIntoView({ block: 'start', behavior: 'auto' });
     }
@@ -91,7 +94,7 @@ export function Library({ go }: { go: Go }) {
           <Pill className="pill-long">Verified — checked against a named source (legend roster, weapons and base stats: Brawlhalla API)</Pill>
         </div>
         <div style={{ marginTop: 14, maxWidth: 560 }}>
-          <Field label="Search everything" htmlFor="lib-all-q" hint="Articles, practice guides and file types in one list. Runs on this device only.">
+          <Field label="Search everything" htmlFor="lib-all-q" hint="Articles, practice guides, directory links and file types in one list. Runs on this device only.">
             <input
               id="lib-all-q"
               className="input"
@@ -99,13 +102,13 @@ export function Library({ go }: { go: Go }) {
               value={allQuery}
               maxLength={60}
               autoComplete="off"
-              placeholder="e.g. stopping rule, warm-up, mp4"
+              placeholder="e.g. stopping rule, warm-up, mp4, spacing"
               onChange={(e) => setAllQuery(e.target.value)}
             />
           </Field>
         </div>
         {allQuery.trim() !== '' && (
-          <div className="lib-search-results" role="region" aria-label="Search results across the Library, guides and file types">
+          <div className="lib-search-results" role="region" aria-label="Search results across the Library, guides, directory and file types">
             <p className="small muted" style={{ marginBottom: 4 }}>
               {allResults.length === 0 ? `No matches for “${allQuery.trim()}”.` : `${allResults.length} ${pluralize(allResults.length, 'result')} for “${allQuery.trim()}”`}
             </p>
@@ -123,7 +126,7 @@ export function Library({ go }: { go: Go }) {
                       </div>
                     </div>
                     <Button variant="ghost" size="sm" onClick={() => openResult(r)}>
-                      {r.kind === 'guide' ? 'Open in Help' : r.kind === 'library' ? 'Show article' : 'File types'}
+                      {r.kind === 'guide' ? 'Open in Help' : r.kind === 'library' ? 'Show article' : r.kind === 'directory' ? 'Guide directory' : 'File types'}
                     </Button>
                   </li>
                 ))}
@@ -267,6 +270,10 @@ export function Library({ go }: { go: Go }) {
           </p>
         )}
       </Card>
+
+      <div id="lib-directory" style={{ scrollMarginTop: 20 }} className="span-12">
+        <GuideDirectoryCard />
+      </div>
 
       <div id="lib-filetypes" style={{ scrollMarginTop: 20 }} className="span-12">
         <FileTypesCard />

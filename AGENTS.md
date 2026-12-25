@@ -15,6 +15,12 @@ Brawlhalla public-API requests the player starts themselves.
   and research. Reference only: each plan carries a status; what is built is
   recorded there and in ADRs 0008–0010, the rest still conflicts with ADR
   0004/0005/0006, and nothing there is adopted content or an instruction.
+- `docs/inventory-triage.md` — where every line of the planning inventory is
+  classified (shipped / built unverified / register row / owner-gated / closed
+  by rule / proposal / paper only).
+- `docs/proposals/` — draft ADR amendments. Drafts only: nothing there is
+  adopted, and none of it may be built until an ADR replaces or narrows the
+  rule it names.
 
 ## Non-negotiables
 
@@ -49,6 +55,11 @@ Brawlhalla public-API requests the player starts themselves.
   shebang scripts by name, reads header fields for 13 formats only, and does not
   change any registry level. Change the table, never the rule: `refuse-run`
   formats stay refused, and formats without magic bytes are not guessed.
+- The community guide directory (`packages/content/data/guide-directory.json`)
+  is links only and `community` status, never `verified`: Forge does not host,
+  embed, proxy or verify the links, nothing is fetched until the player presses
+  one, and no weapon-use wording, frame numbers or combo claims may enter its
+  entries.
 - The web shell's service worker caches the app's own same-origin shell only
   (ADR 0010): never intercept or cache `api.brawlhalla.com`, and never add push,
   background sync, periodic sync or analytics code.
@@ -76,12 +87,14 @@ Brawlhalla public-API requests the player starts themselves.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (480 tests in 32 files) +
+- `npm run check` — typecheck (core + web) + Vitest (487 tests in 32 files) +
   production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
   has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
-- `node scripts/write-file-types-doc.mjs --check` and
-  `node scripts/write-signatures-doc.mjs --check` — the generated registry and
-  signature pages match their tables (also enforced by `content.test.ts`).
+- `node scripts/write-file-types-doc.mjs --check`,
+  `node scripts/write-signatures-doc.mjs --check` and
+  `node scripts/write-status-doc.mjs --check` — the generated registry,
+  signature and register-status pages match their tables (also enforced by
+  `content.test.ts`).
 - `python3 services/sidecar-python/sidecar.py --manifest` — the stub prints its
   JSON capability manifest (stdlib only, never started by the app).
 - `python services/sidecar-python/extractor.py --selftest` — the extractor

@@ -23,25 +23,25 @@ are in [`docs/decisions/`](decisions/README.md).
 | Review | Replay notes by file name with markers, summary, next action and area tags; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). *Export all notes* writes one `sage-forge-replay-notes` v2 bundle (up to 2000 notes; v1 still imports); the import field accepts several `.forge.json` files at once — single-note sidecars or a bundle — keeping existing notes, replacing a note with the same id and listing per-file errors. The notes list has **search** (every word matches title, file name, summary, next action or marker text, case-insensitive) plus area and last-edited (7 / 30 days) filters, an "N of M" count, *Clear filters* and a no-match state. Markers take an optional **end time** ("0:42–0:51") and the sidecar and notes bundle are **version 2** — v1 files still import (R21); suggested **tag chips** sit beside the tag field (R22); the *From your notes* drill suggestions can **add a drill to a day's plan** in one press (R23 remainder); a note can be **compared with the previous review** of the same replay file name (R30). | `replays.test.ts` (`filterReplayNotes`, `markerRangeLabel`, `previousNoteForFile`, `compareNotes`), `fixtures.test.ts`, `release15.test.ts`, live browser check |
 | Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. One click **loops the selected marker range** (R24, session-only), a **shortcut sheet** opens inside the view (R28) and the **review streak** counts weeks with at least one note (R26). | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, `habits.test.ts` (`reviewStreak`), `release15.test.ts`, content tests; in-app browser on 24 Dec 2026 (sample clip and local-file input): decode, play/pause, +1 frame, A–B loop wrap during live playback, −1 frame after pause, marker saved from the playhead — see ADR 0004 |
 | Progress | Elo trend graph (same green/red line as Home, with the same 7 days / 30 days / All range selector), rating stats, dimension progress and summary cards. **Patterns in your log**: the player's own logged drills and ranked sets grouped by local time of day (counts and win rate per bucket), and a comparison of ranked sets per week in weeks with logged drills against weeks with ranked sets only — shown only with at least two of each week type in the last eight, and labelled as a hint from the log, not evidence of cause. **Week by week** compares this week with the last (R43, `compareWeeks`); **small multiples** draw one 14-day self-rated quality line per area (R41, `allDimensionTrends`); the rhythm strip and Elo graph have data-table fallbacks (R74); inline `?` links open the matching Help section (R93). | `progress.test.ts`, `habits.test.ts` (`timeOfDayPatterns`, `practiceOutcomeHint`, `compareWeeks`, `allDimensionTrends`), `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts`, `release15.test.ts`, live browser check |
-| Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. **Search everything** looks across articles, guides and file types (R53, `searchContent` in content); entry cards carry **provenance badges** (R59). | `content.test.ts`, `release15.test.ts` |
+| Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. **Search everything** looks across articles, guides, directory links and file types (R53, `searchContent` in content); entry cards carry **provenance badges** (R59). **Community guide directory** (`.16`): 62 public guides, videos, wikis, threads and tournament pages as links only — creator, source, level, topics, an estimated patch-fragility and the date each link was last checked, with topic, level and text filters; Forge hosts, embeds and verifies none of them and opens a link in a new tab only when the player presses it. | `content.test.ts`, `release15.test.ts` |
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets, event debriefs, reminders and goals; JSON Lines event log; `.ics` calendar, one-way with no alarms), backup/restore with a confirm-first preview that shows the checksum (also named in the export confirmation), **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, **font size** (Compact / Comfortable / Large, R71), theme picker (Midnight default / Noir / Arena / Blueprint paper / **Contrast**, R72), **plain-language mode** (R78), **larger tap targets** (R80), the **chime** toggle (R07, R40), **keyboard shortcut remapping** with reset to defaults (R90), *Export everything* (R63), the **repair log** (R65) and the *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`, `release15.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
 | Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Lab, Tracker and About), Replay viewer limits, data & privacy with a table of **every explicit-press network request Forge can make** (R97), a **43-term glossary** (R57), shortcuts including the **global shortcuts and the `?` overlay** (R99), a 16-question FAQ with a note linking to the repository's issue form (R95), "what's planned" with the `.15` entry, and **seven practice guides** (training mode, replay review, screen and controls, session structure, observation procedure, building a warm-up, reviewing a loss — 7, 7, 7, 6, 6, 4 and 5 sections) rendered from typed content; each guide prints (**Print this guide**, R79) and sections with matching drills offer **Try it in Train** buttons (R54). A *Search this page* box filters the page, every guide section and the FAQ on-device (every typed word must match); matches show a snippet and a jump link that opens the section or FAQ answer. First-visit **tours** (R96) and the **`?` shortcut sheet** open over any view, ignoring keys typed into fields. | `content.test.ts`, `release15.test.ts`, preview |
 | Offline shell (web) | Production build ships `manifest.webmanifest`, authored shield icons (`public/icons/`, generated by `scripts/gen-app-icon.mjs` plus a hand-written SVG) and a shell-only service worker (`public/sw.js`, registered only in production over http(s)): same-origin GET shell responses are cached with a network-first navigation fallback, older `sage-forge-shell-*` caches are removed on activate, `api.brawlhalla.com` is never intercepted or cached, and there is no push, sync or analytics code (ADR 0010). Not yet exercised in a browser run. | production build; `sw.js` reviewed by hand |
-| Content | 26 drills (20 standard plus three `warm-up` and three `short` variants), 5 bot gates, 8 library articles, 7 practice guides (4 `community`, 3 `authored`), 49 legends, 14 weapons, 114 file types and a 40-signature inspection table (34 `inspect-header`, 6 `refuse-run`) in 10 families — each with provenance. Content version `3.0.0-remake.15`. | `content.test.ts`, `release15.test.ts` |
-| Docs | Eleven ADRs, content policy, [content authoring checklist](content-authoring-checklist.md), [Forge simulator notes](FORGE_SIMULATOR.md), [Bifrost integration notes](BIFROST_INTEGRATION.md), [measurement pipeline notes](MEASUREMENT_PIPELINE.md), a [file-type capability page](file-types.md) and a [file-signature inspection page](file-signatures.md) generated from their tables by `scripts/write-file-types-doc.mjs` and `scripts/write-signatures-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [remaining backlog](remaining-backlog.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated pages checked by `content.test.ts`; relative link check run on 25 Dec 2026 (43 Markdown files, 212 relative links, 0 broken) |
+| Content | 26 drills (20 standard plus three `warm-up` and three `short` variants), 5 bot gates, 8 library articles, 7 practice guides (4 `community`, 3 `authored`), 49 legends, 14 weapons, 62 guide-directory links (`community`, links only), 114 file types and a 40-signature inspection table (34 `inspect-header`, 6 `refuse-run`) in 10 families — each with provenance. Content version `3.0.0-remake.16`. | `content.test.ts`, `release15.test.ts` |
+| Docs | Eleven ADRs, content policy, [content authoring checklist](content-authoring-checklist.md), [Forge simulator notes](FORGE_SIMULATOR.md), [Bifrost integration notes](BIFROST_INTEGRATION.md), [measurement pipeline notes](MEASUREMENT_PIPELINE.md), a [file-type capability page](file-types.md) and a [file-signature inspection page](file-signatures.md) generated from their tables by `scripts/write-file-types-doc.mjs` and `scripts/write-signatures-doc.mjs`, a [generated status page](status.md) rendered from the recommendations register by `scripts/write-status-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [remaining backlog](remaining-backlog.md), a five-layer [inventory triage](inventory-triage.md), five [draft ADR amendment proposals](proposals/README.md) (not adopted — owner review only), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated pages checked by `content.test.ts`; relative link check run on 25 Dec 2026 (51 Markdown files, 282 relative links, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest, plus one by-hand measurement-extractor prototype (`extractor.py`, ADR 0009): colour-mask box fitting, centroid tracking and a self-check over synthetic PPM frames, with a stubbed damage-readout OCR step and no dependencies. Never started by the app. Synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts`; `python services/sidecar-python/extractor.py --selftest` (8 checks, synthetic 64×48 PPM frames) |
 
-Current automated check: **480 tests in 32 files** (436 before `3.0.0-remake.15`
-plus the new `release15.test.ts` and added tests in the existing core test files), TypeScript
+Current automated check: **487 tests in 32 files** (480 before `3.0.0-remake.16`,
+plus the guide-directory, generated-status and backlog-consistency tests), TypeScript
 checks for core and web, and a production Vite build. GitHub Actions `CI`
 (`.github/workflows/ci.yml`) runs the same check on Node 20 (job `web`) and
 `cargo check` for the Tauri shell on Ubuntu (job `desktop`); first green run
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.15`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.16`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Five themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -159,11 +159,15 @@ Ordered roughly by value for a player.
    manual step. Record the outcome in `apps/desktop/README.md`.
 2. **Patch-versioned knowledge.** The roster and base stats can follow patches
    through the legend roster refresh; drills, bot gates and library entries are
-   deliberately patch-independent and have no patch-tagged variants yet.
+   deliberately patch-independent and have no patch-tagged variants yet. Needs
+   the owner's source decision (R55) — drafted in
+   [`docs/proposals/patch-versioned-knowledge.md`](proposals/patch-versioned-knowledge.md).
 3. **Optional local helper (Python sidecar).** `sidecar.py` is still a stub
    manifest; `extractor.py` is a by-hand prototype over synthetic PPM frames
    (ADR 0009). Not started by the app, no dependencies. Anything more — a vision
-   package, damage OCR, video frame decoding — needs a written proposal first.
+   package, damage OCR, video frame decoding — needs a written proposal first
+   ([`docs/proposals/observation-pipeline.md`](proposals/observation-pipeline.md),
+   [`shared-formats-and-file-hub.md`](proposals/shared-formats-and-file-hub.md)).
    Logic stays in core (ADR 0002).
 4. **Work through the [recommendations register](recommendations.md) and the
    [remaining backlog](remaining-backlog.md).** The register holds 100 candidate
@@ -171,7 +175,11 @@ Ordered roughly by value for a player.
    (12) or closed by rule (the buildable-now list is empty after
    `3.0.0-remake.15`), and lists what the owner needs
    to provide (real Bifrost and AVI files, a capture decision, a dependency
-   decision, a Rust machine). Pick by value, not by order.
+   decision, a Rust machine). Pick by value, not by order. The
+   [generated status page](status.md) shows the counts at a glance,
+   [`docs/inventory-triage.md`](inventory-triage.md) maps the five-layer backlog
+   row by row, and [`docs/proposals/`](proposals/README.md) holds the draft ADR
+   amendments for everything that is closed or owner-gated today (none adopted).
 
 Done since the last revision of this page: the weekly calendar and in-app
 reminders, the tournament/event debriefs, the Help view with two community
@@ -399,6 +407,31 @@ not available) — PASS for the `.15` paths listed under "Built, but not
 verified" above, with 0 console errors after reload and 0 `fetch`/`xhr`
 requests; the chime audio, print dialog, video playback and file pickers were
 NOT RUN there.
+
+Release pass (25 Dec 2026, `3.0.0-remake.16`): the planning backlog from the
+five-layer inventory, acted on where it fits the remake's rules. No ADR boundary
+moved and no register row changed (still 87 shipped, 1 in part, 12 open).
+Shipped: the **community guide directory** — 62 public guides, videos, wikis,
+threads and tournament pages in `packages/content/data/guide-directory.json`
+(`community`, links only) with creator, source, level, topics, patch-fragility
+and last-checked date; a Library card (`GuideDirectoryCard`) with topic, level
+and text filters, fragility pills and external links that open in a new tab only
+on a press; and `searchContent` support (kind `directory`). `ContentBundle`
+gained `guideDirectory`; `CONTENT_VERSION` moved with the content. The
+**generated status page**: [`docs/status.md`](status.md) is rendered from
+`docs/recommendations.md` by `scripts/write-status-doc.mjs` (`--check` exits 1
+when stale) and `content.test.ts` fails when the page, the register rows or the
+counts and section tables in `docs/remaining-backlog.md` and the roadmap
+disagree. Written from the inventory: [`docs/inventory-triage.md`](inventory-triage.md)
+(classifies every named item in layers A–E against the repo) and five draft ADR
+amendment proposals in [`docs/proposals/`](proposals/README.md) — observation
+pipeline, desktop capabilities, patch-versioned knowledge, shared formats and
+file hub, external feeds — marked not adopted, owner review only. Docs updated:
+CHANGELOG, README, AGENTS.md, content policy, authoring checklist, research and
+plans READMEs, backlog, roadmap. Verification: `npm run check` green with 487
+tests in 32 files; the three generated-page checks pass; `extractor.py --selftest`
+8/8; `sidecar.py --manifest` prints; link check 51 Markdown files,
+282 relative links, 0 broken; `git diff --check` clean; in-app browser run on the production preview (hidden tab, DOM-driven): first-run gate completed with a synthetic profile; Library showed the directory card with 62 links; topic and level filters narrowed it (movement 7, beginner 22, movement + beginner 5, back to all 62); *Search everything* returned directory entries and its button scrolled to the card; links are `https:` with `target="_blank"` and `rel="noopener noreferrer"`; no external resource requests and no console errors. Pointer clicks, opening a native new tab and screenshots were NOT RUN.
 
 ## Deliberately out of scope
 

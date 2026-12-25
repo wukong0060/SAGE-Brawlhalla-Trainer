@@ -5,7 +5,7 @@
 import type { LeaderboardSnapshot, TrackedPlayer } from './tracker';
 
 export const APP_NAME = 'SAGE FORGE';
-export const APP_VERSION = '3.0.0-remake.15';
+export const APP_VERSION = '3.0.0-remake.16';
 
 /** Bump when the shape of PersistedState changes; add a migration in storage.ts. */
 export const SCHEMA_VERSION = 3;
@@ -235,6 +235,7 @@ export interface ContentBundle {
   botTiers: BotTier[];
   library: LibraryEntry[];
   guides: HelpGuide[];
+  guideDirectory: GuideDirectoryEntry[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -626,6 +627,69 @@ export interface HelpGuide {
   source: string;
   provenance: Provenance;
   sections: GuideSection[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Guide directory — reference links to public resources (content)     */
+/* ------------------------------------------------------------------ */
+
+export type GuideDirectorySource =
+  | 'official-wiki'
+  | 'community-wiki'
+  | 'official-site'
+  | 'steam-guide'
+  | 'forum-thread'
+  | 'reddit-thread'
+  | 'youtube-video'
+  | 'youtube-playlist'
+  | 'article'
+  | 'community'
+  | 'reference'
+  | 'vod'
+  | 'tournament';
+
+export type GuideDirectoryTopic =
+  | 'fundamentals'
+  | 'movement'
+  | 'neutral'
+  | 'defence'
+  | 'advantage'
+  | 'training-method'
+  | 'review'
+  | 'settings'
+  | 'terminology'
+  | 'teams'
+  | 'community'
+  | 'tournament'
+  | 'reference';
+
+export type GuideDirectoryLevel = 'beginner' | 'intermediate' | 'advanced' | 'all-levels';
+
+/** How fast the resource is expected to age with patches: Forge's estimate, not a guarantee. */
+export type GuideFragility = 'low' | 'medium' | 'high';
+
+/**
+ * One entry in the community guide directory: a link, who made it, what kind
+ * of resource it is and how patch-fragile it is expected to be. Reference
+ * links only — never bundled lessons, and nothing is fetched until the player
+ * presses the link.
+ */
+export interface GuideDirectoryEntry {
+  id: string;
+  title: string;
+  creator: string;
+  source: GuideDirectorySource;
+  url: string;
+  /** Present on Steam guides: the numeric id in the URL. */
+  steamId?: string;
+  level: GuideDirectoryLevel;
+  topics: GuideDirectoryTopic[];
+  patchFragility: GuideFragility;
+  /** ISO date (YYYY-MM-DD) the link was last checked. */
+  lastChecked: string;
+  /** One honest line: what the resource is, and what it is not. */
+  note: string;
+  provenance: Provenance;
 }
 
 /* ------------------------------------------------------------------ */

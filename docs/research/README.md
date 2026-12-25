@@ -58,7 +58,11 @@ content are in the [content policy](../content-policy.md) and the
   source and a `patchScope`, phrased as "check your current menu".
 - **Guide directory entries** (link, creator, type, level, last-checked,
   patch-fragility) as reference links, not as lessons and never with
-  weapon-combo or frame claims.
+  weapon-combo or frame claims. The curated output of
+  [guides-catalogue.md](guides-catalogue.md) shipped as
+  [`packages/content/data/guide-directory.json`](../../packages/content/data/guide-directory.json)
+  in `3.0.0-remake.16` — 62 link-only entries shown in the Library, still
+  `community` and never verified.
 - **Never** as verified facts: tier lists, pro settings percentages, frame
   numbers, combo lists, "true combo" claims, anything `[DESIGN]` (Wukong's
   11.02 Spear test sheet), anything `[INFERENCE]` presented as consensus.

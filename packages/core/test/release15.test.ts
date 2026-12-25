@@ -841,11 +841,12 @@ describe('print builders and export-everything (R60, R63, R79)', () => {
 
 describe('what’s-new card and keyboard shortcuts (R90, R92, R99)', () => {
   it('shows the what’s-new entry for the current version until dismissed', () => {
-    expect(APP_VERSION).toBe('3.0.0-remake.15');
+    expect(APP_VERSION).toBe('3.0.0-remake.16');
     expect(WHATS_NEW[0]!.version).toBe(APP_VERSION);
     expect(whatsNewFor(null)?.version).toBe(APP_VERSION);
     expect(whatsNewFor(APP_VERSION)).toBeNull();
-    expect(whatsNewFor('3.0.0-remake.14')?.version).toBe(APP_VERSION);
+    expect(whatsNewFor('3.0.0-remake.15')?.version).toBe(APP_VERSION);
+    expect(whatsNewFor('3.0.0-remake.15')?.items.length).toBeGreaterThan(0);
   });
 
   it('resolves shortcut overrides and finds the pressed shortcut', () => {

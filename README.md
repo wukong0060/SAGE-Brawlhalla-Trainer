@@ -2,11 +2,11 @@
 
 **Local-first Brawlhalla training, match review, and player development.**
 
-[![CI](https://img.shields.io/badge/CI-checks_documented-blue)](#quality-and-verification) ![Version](https://img.shields.io/badge/version-3.0.0--remake.15-orange) ![Storage](https://img.shields.io/badge/storage-local--first-green)
+[![CI](https://img.shields.io/badge/CI-checks_documented-blue)](#quality-and-verification) ![Version](https://img.shields.io/badge/version-3.0.0--remake.16-orange) ![Storage](https://img.shields.io/badge/storage-local--first-green)
 
 SAGE FORGE helps players plan practice, log ranked matches, review recordings, follow their progress, and turn observations into next steps. The current release runs locally, needs no SAGE FORGE account, and has no analytics or cloud synchronization.
 
-> **Current release:** `3.0.0-remake.15`. **Future direction:** a companion that can launch the **official Brawlhalla client** for Training Mode, with optional evidence-based coaching and professional gameplay study. These future capabilities are **not shipped**.
+> **Current release:** `3.0.0-remake.16`. **Future direction:** a companion that can launch the **official Brawlhalla client** for Training Mode, with optional evidence-based coaching and professional gameplay study. These future capabilities are **not shipped**.
 
 ## Quick start
 
@@ -31,7 +31,7 @@ The Tauri 2 desktop shell lives in `apps/desktop`. Its Rust code passes `cargo c
 | **Ranked** | Session and set logs, opponent notes, stopping rules, scrims, season archives and event debriefs. |
 | **Review & Replays** | Timestamped replay notes, search, marker ranges, sidecar imports/exports, and local video playback with loops and frame stepping. |
 | **Tracker** | Manual public-API player lookup, tracked players, leaderboard snapshots and CSV export. |
-| **Library** | Legend roster, weapon tags, portraits, comparison cards, articles and provenance-labelled guides. |
+| **Library** | Legend roster, weapon tags, portraits, comparison cards, articles, provenance-labelled guides and a 62-link community guide directory (links only). |
 | **Lab (legacy prototype)** | An original 60 Hz Forge simulator, dummy tools, notation trials, Bifrost export readers and bounded file-header inspection. **Not the Brawlhalla game.** |
 | **Planning** | Weekly calendar, in-app reminders, printable practice sheets, goals and read-only week-plan sharing. |
 | **Settings** | Five themes, accessibility options, local backups, restore preview, section clearing and data exports. |
@@ -74,7 +74,7 @@ The existing Forge simulator will remain labelled as a legacy prototype until an
 | Path | Purpose |
 | --- | --- |
 | `packages/core` | Pure TypeScript state, migrations, planning, ranked data, reports, statistics, simulator and import contracts. |
-| `packages/content` | Versioned drills, guides, roster and provenance metadata. |
+| `packages/content` | Versioned drills, guides, roster, guide-directory links and provenance metadata. |
 | `apps/web` | React + Vite interface and installable web shell. |
 | `apps/desktop` | Tauri 2 desktop wrapper; runtime verification pending. |
 | `services/sidecar-python` | Optional sidecar design stub and synthetic-frame measurement prototype; not launched by the app. |
@@ -104,7 +104,7 @@ Bundled legend portraits, weapon icons and rank banners are Brawlhalla game artw
 
 ## Quality and verification
 
-The documented `3.0.0-remake.15` baseline is **480 Vitest tests in 32 files**, TypeScript checks for core and web, and a production Vite build. GitHub Actions also runs `cargo check` for the desktop shell. The first documented green CI run was **24 December 2026** (`51596359394`). These figures describe the supplied release ledger, not a new verification run.
+The documented `3.0.0-remake.16` baseline is **487 Vitest tests in 32 files**, TypeScript checks for core and web, and a production Vite build. GitHub Actions also runs `cargo check` for the desktop shell. The first documented green CI run was **24 December 2026** (`51596359394`). These figures describe the release ledger in [`docs/roadmap.md`](docs/roadmap.md), not a new verification run.
 
 ```bash
 npm run check
@@ -128,10 +128,13 @@ python3 services/sidecar-python/extractor.py --selftest
 | [`docs/content-policy.md`](docs/content-policy.md) | Evidence vocabulary and content rules. |
 | [`docs/recommendations.md`](docs/recommendations.md) | Feature candidates and status. |
 | [`docs/remaining-backlog.md`](docs/remaining-backlog.md) | Owner-gated and closed work. |
+| [`docs/status.md`](docs/status.md) | Register status by area, generated from `docs/recommendations.md`. |
+| [`docs/inventory-triage.md`](docs/inventory-triage.md) | Classification of every planning-inventory line. |
+| [`docs/proposals/`](docs/proposals/README.md) | Draft ADR amendment proposals — not adopted. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Version history. |
 | [`AGENTS.md`](AGENTS.md) | Contributor and agent instructions. |
 
-Generated references: [`docs/file-types.md`](docs/file-types.md) and [`docs/file-signatures.md`](docs/file-signatures.md) must be regenerated from their data tables rather than edited by hand.
+Generated references: [`docs/file-types.md`](docs/file-types.md), [`docs/file-signatures.md`](docs/file-signatures.md) and [`docs/status.md`](docs/status.md) must be regenerated from their data tables rather than edited by hand.
 
 ## Themes and accessibility
 
@@ -139,7 +142,7 @@ Five themes ship: **Midnight**, **Noir**, **Arena**, **Blueprint paper**, and **
 
 ## Versioning and contributing
 
-Workspace, application, content and Tauri versions are aligned at `3.0.0-remake.15`. The state schema and export formats have separate version numbers and change only with tested migrations or format updates.
+Workspace, application, content and Tauri versions are aligned at `3.0.0-remake.16`. The state schema and export formats have separate version numbers and change only with tested migrations or format updates.
 
 Before contributing, read [`AGENTS.md`](AGENTS.md), preserve provenance and privacy boundaries, and run `npm run check`. New official-client integration work must be documented in superseding ADRs **before** old restrictions are described as removed.
 

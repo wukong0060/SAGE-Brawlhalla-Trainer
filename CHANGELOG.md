@@ -5,6 +5,66 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.16 — 2026-12-25
+
+The compatible-now part of the planning inventory: a community guide directory
+as reference links only, a generated register status page, an exhaustive
+inventory triage and five draft ADR amendment proposals. No boundary moved, no
+register row changed (still 87 shipped, 1 in part and 12 open), no state-schema
+change, no new dependency, no new network request.
+
+### Added
+
+- **Community guide directory** (Library → *Guide directory*):
+  `packages/content/data/guide-directory.json` holds 62 public links — guides,
+  videos, wikis, threads, tools and tournament pages — with creator, source
+  type, level, topics, an estimated patch fragility and `lastChecked`. Status is
+  `community`, links are `https:` only and open in a new tab on the player's
+  press; Forge does not host, embed, endorse or verify them and nothing is
+  fetched until a link is pressed. The card filters by topic and level;
+  *Search everything* finds directory entries from the bundled text alone;
+  About shows the link count. Tests in `content.test.ts` cover ids, URLs,
+  Steam-guide ids, the shared check date, labels, provenance and banned wording
+  (weapon-use terms, frame counts, combo/tier-list/cheat wording).
+- **Generated register status page**: `scripts/status-doc.mjs` (pure parser and
+  renderer), `scripts/status-doc.d.mts`, `scripts/write-status-doc.mjs`
+  (`--check` fails when stale) and `docs/status.md` — counts by area with the
+  12 open and 1 partial item listed. `content.test.ts` fails when the page
+  drifts from `docs/recommendations.md` or when the backlog counts and the
+  register disagree.
+- **Inventory triage**: `docs/inventory-triage.md` classifies every line of the
+  five-layer planning inventory as shipped, built unverified, register row,
+  owner-gated, closed by rule, proposal or paper only, and corrects stale
+  "in part" claims in the roadmap (only R81 and R88 remain partial or open
+  among them).
+- **Draft ADR amendment proposals** in `docs/proposals/` (README plus five
+  drafts — observation pipeline, desktop capabilities, patch-versioned
+  knowledge, shared formats and file hub, external feeds). **Drafts only**:
+  nothing there is adopted and none of it may be built until an ADR replaces or
+  narrows the rule it names.
+
+### Changed
+
+- `CONTENT_VERSION` and the workspace version move to `3.0.0-remake.16`
+  (`APP_VERSION`, manifests, Tauri package, service-worker cache name, Help
+  release notes, What's new card).
+- `docs/content-policy.md`, `docs/content-authoring-checklist.md`,
+  `docs/research/README.md`, `docs/plans/README.md`, `docs/roadmap.md`,
+  `docs/recommendations.md`, `docs/remaining-backlog.md`, `README.md` and
+  `AGENTS.md` describe the directory, the generated status page, the triage and
+  the proposals, and the checks list gains `write-status-doc.mjs --check`.
+- Tests: 487 tests in 32 files (480 before), adding the guide-directory,
+  generated-status and backlog-consistency tests.
+
+### Verification
+
+`npm run check` green (typecheck core and web, 487 tests in 32 files,
+production build). The three generated-page checks
+(`write-file-types-doc.mjs --check`, `write-signatures-doc.mjs --check`,
+`write-status-doc.mjs --check`) pass. `extractor.py --selftest` 8/8;
+`sidecar.py --manifest` prints. Link check: 51 Markdown files,
+282 relative links, 0 broken. `git diff --check` clean. In-app browser on the production preview (hidden tab, DOM-driven): first-run gate completed with a synthetic profile; Library showed the directory card with 62 links; topic and level filters narrowed it (movement 7, beginner 22, movement + beginner 5, back to all 62); *Search everything* returned directory entries and its button scrolled to the card; links are `https:` with `target="_blank"` and `rel="noopener noreferrer"`; no external resource requests and no console errors. Pointer clicks, opening a native new tab and screenshots were NOT RUN.
+
 ## 3.0.0-remake.15 — 2026-12-25
 
 The buildable-now batch: every item in section A of the remaining backlog — 56

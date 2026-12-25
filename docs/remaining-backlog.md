@@ -1,6 +1,7 @@
 # Remaining backlog — every open item, classified
 
-Written on 25 Dec 2026, after `3.0.0-remake.15`. It answers one question
+Written on 25 Dec 2026, after `3.0.0-remake.15` and re-checked for
+`3.0.0-remake.16` (no count changed). It answers one question
 honestly: **what is left, and what does it wait on?** The source list is the
 100-item [recommendations register](recommendations.md) plus the ideas still
 sitting in the [plans archive](plans/README.md) and
@@ -51,6 +52,14 @@ migration tests and backup compatibility as ADR 0001 requires. Shipped there:
 - Print: `R60`, `R79`
 - Accessibility, themes & controls: `R71`–`R78`, `R80`
 - Navigation, help & workflow: `R90`, `R92`, `R95`–`R97`, `R99`, and the `R93` remainder
+
+`3.0.0-remake.16` added nothing to this section and changed no row: it shipped
+the community guide directory (links only, `community`), the generated register
+status page [`status.md`](status.md), the exhaustive
+[inventory triage](inventory-triage.md) and five draft ADR amendment
+[proposals](proposals/README.md) that put the owner decisions in sections C and
+D into question form. Drafts are not approvals; every line below stays as
+classified.
 
 Nothing new is buildable in the web app without an owner decision or a new ADR;
 see sections C and D.
@@ -131,6 +140,14 @@ exist before it could be discussed.
     change queue with a written `testProcedure`.
 
 ## E. What the owner needs to provide to unlock section C and D
+
+Draft proposals answering several lines below are in
+[`docs/proposals/`](proposals/README.md) — none is adopted and each names the
+ADR it would have to replace or narrow: capture/OCR (`observation-pipeline.md`),
+desktop plugins (`desktop-capabilities.md`), the patch-notes source (R55,
+`patch-versioned-knowledge.md`), shared formats and a real sidecar
+(`shared-formats-and-file-hub.md`) and an explicit-press tournament feed
+(`external-feeds.md`).
 
 1. **Real, owner-provided files** to re-run the Lab readers against: a Bifrost
    stats export, notes JSON, frame log and a real AVI from a capture. Every

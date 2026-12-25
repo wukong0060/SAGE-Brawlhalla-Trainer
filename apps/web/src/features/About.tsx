@@ -7,7 +7,7 @@ import {
   STORAGE_KEY,
   isSafeExternalUrl,
 } from '@sage-forge/core';
-import { BOT_TIERS, CONTENT_VERSION, DRILLS, FILE_TYPES, GUIDES, LEGENDS, LIBRARY, WEAPONS } from '@sage-forge/content';
+import { BOT_TIERS, CONTENT_VERSION, DRILLS, FILE_TYPES, GUIDE_DIRECTORY, GUIDES, LEGENDS, LIBRARY, WEAPONS } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Button, Card, Pill, Stat } from '../shared/ui';
@@ -107,6 +107,7 @@ export function About({ go }: { go: Go }) {
           <Stat label="Bot tiers" value={BOT_TIERS.length} />
           <Stat label="Guides" value={GUIDES.length} />
           <Stat label="Library entries" value={LIBRARY.length} />
+          <Stat label="Directory links" value={GUIDE_DIRECTORY.length} hint="links only" />
           <Stat label="Replay file types" value={FILE_TYPES.length} />
           <Stat label="Tracked players" value={state.trackedPlayers.length} hint="on this device" />
         </div>

@@ -12,6 +12,12 @@ import {
   FILE_SIGNATURES,
   FILE_SUPPORT_LABELS,
   GUIDES,
+  GUIDE_DIRECTORY,
+  GUIDE_DIRECTORY_LEVEL_LABELS,
+  GUIDE_DIRECTORY_POLICY,
+  GUIDE_DIRECTORY_SOURCE_LABELS,
+  GUIDE_DIRECTORY_TOPICS,
+  GUIDE_FRAGILITY_LABELS,
   SIGNATURE_FAMILIES,
   SIGNATURE_POLICY,
   LEGENDS,
@@ -24,11 +30,14 @@ import {
   getDrill,
   getFileType,
   getGuide,
+  getGuideDirectoryEntry,
   getLegendByBrawlhallaId,
   getWeapon,
+  guideDirectoryTopicLabel,
   isBlockedFileName,
   legendWeaponLine,
   minutesByDrill,
+  searchContent,
   statusLabel,
   viewerSupportForName,
 } from '../src/index';
@@ -56,6 +65,8 @@ describe('content bundle', () => {
     expect(bundle.weapons).toEqual([...WEAPONS]);
     expect(bundle.botTiers).toEqual([...BOT_TIERS]);
     expect(bundle.library).toEqual([...LIBRARY]);
+    expect(bundle.guides).toEqual([...GUIDES]);
+    expect(bundle.guideDirectory).toEqual([...GUIDE_DIRECTORY]);
     expect(bundle.patchScope.length).toBeGreaterThan(10);
   });
 });
@@ -564,6 +575,141 @@ describe('library', () => {
       expect(entry.whatIsUnverified.length, entry.id).toBeGreaterThan(10);
       for (const id of entry.relatedDrillIds) expect(getDrill(id), `${entry.id} → ${id}`).toBeDefined();
     }
+  });
+});
+
+describe('community guide directory (links only, research archive)', () => {
+  it('lists public links only: unique ids and urls, https only, a Steam id only on Steam guides', () => {
+    expect(GUIDE_DIRECTORY.length).toBeGreaterThanOrEqual(50);
+    expect(new Set(GUIDE_DIRECTORY.map((e) => e.id)).size).toBe(GUIDE_DIRECTORY.length);
+    expect(new Set(GUIDE_DIRECTORY.map((e) => e.url)).size).toBe(GUIDE_DIRECTORY.length);
+    for (const e of GUIDE_DIRECTORY) {
+      expect(e.id, e.id).toMatch(/^dir-[a-z0-9-]+$/);
+      const url = new URL(e.url);
+      expect(url.protocol, e.id).toBe('https:');
+      expect(e.title.length, e.id).toBeGreaterThan(5);
+      expect(e.creator.length, e.id).toBeGreaterThan(1);
+      expect(e.note.length, e.id).toBeGreaterThan(12);
+      expect(e.lastChecked, e.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (e.source === 'steam-guide') {
+        expect(e.steamId, e.id).toMatch(/^\d+$/);
+        expect(e.url, e.id).toContain(`steamcommunity.com/sharedfiles/filedetails/?id=${e.steamId}`);
+      } else {
+        expect(e.steamId, e.id).toBeUndefined();
+      }
+    }
+    expect(GUIDE_DIRECTORY.filter((e) => e.source === 'steam-guide').length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('tags every entry with a known source, level, fragility, topic list and the sweep date', () => {
+    const sources = Object.keys(GUIDE_DIRECTORY_SOURCE_LABELS);
+    const levels = Object.keys(GUIDE_DIRECTORY_LEVEL_LABELS);
+    const fragilities = Object.keys(GUIDE_FRAGILITY_LABELS);
+    const topics = GUIDE_DIRECTORY_TOPICS.map((t) => t.id);
+    for (const e of GUIDE_DIRECTORY) {
+      expect(sources, e.id).toContain(e.source);
+      expect(levels, e.id).toContain(e.level);
+      expect(fragilities, e.id).toContain(e.patchFragility);
+      expect(e.topics.length, e.id).toBeGreaterThan(0);
+      expect(new Set(e.topics).size, e.id).toBe(e.topics.length);
+      for (const topic of e.topics) expect(topics, `${e.id}: ${topic}`).toContain(topic);
+    }
+    // Every label map covers its whole union and every topic is used at least once.
+    expect(GUIDE_DIRECTORY_SOURCE_LABELS['official-wiki']).toBe('Official wiki');
+    expect(GUIDE_DIRECTORY_LEVEL_LABELS['all-levels']).toBe('All levels');
+    expect(GUIDE_FRAGILITY_LABELS.high).toBe('Patch-fragile');
+    for (const topic of GUIDE_DIRECTORY_TOPICS) {
+      expect(topic.label.length, topic.id).toBeGreaterThan(2);
+      expect(GUIDE_DIRECTORY.some((e) => e.topics.includes(topic.id)), topic.id).toBe(true);
+      expect(guideDirectoryTopicLabel(topic.id)).toBe(topic.label);
+    }
+    expect(guideDirectoryTopicLabel('missing' as never)).toBe('missing');
+    for (const source of sources) {
+      expect(GUIDE_DIRECTORY.some((e) => e.source === (source as typeof GUIDE_DIRECTORY[number]['source'])), source).toBe(true);
+    }
+    const retrieved = GUIDE_DIRECTORY_POLICY.retrievedAt?.slice(0, 10);
+    expect(retrieved).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const e of GUIDE_DIRECTORY) expect(e.lastChecked, e.id).toBe(retrieved);
+  });
+
+  it('carries community provenance saying Forge does not host, verify or fetch the links', () => {
+    checkProvenance('directory policy', GUIDE_DIRECTORY_POLICY, 'directory-policy');
+    expect(GUIDE_DIRECTORY_POLICY.status).toBe('community');
+    expect(GUIDE_DIRECTORY_POLICY.retrievedAt).not.toBeNull();
+    expect(GUIDE_DIRECTORY_POLICY.limitations.toLowerCase()).toMatch(/does not host, endorse/);
+    expect(GUIDE_DIRECTORY_POLICY.limitations.toLowerCase()).toMatch(/nothing is fetched/);
+    for (const e of GUIDE_DIRECTORY) {
+      expect(e.provenance, e.id).toBe(GUIDE_DIRECTORY_POLICY);
+      expect(e.provenance.status, e.id).not.toBe('verified');
+    }
+    expect(getGuideDirectoryEntry('dir-spacing')).toBeDefined();
+    expect(getGuideDirectoryEntry('missing')).toBeUndefined();
+  });
+
+  it('stays out of weapon-use, tier-list and cheating territory', () => {
+    const text = JSON.stringify(GUIDE_DIRECTORY);
+    expect(text).not.toMatch(/Blasters|dLight|nLight|Mirage|Val\b/);
+    expect(text).not.toMatch(/\b\d+\s*frames?\b/i);
+    expect(text).not.toMatch(/combo|tier[\s-]?list|cheat|hack|boost/i);
+    expect(CONTENT_VERSION).toMatch(/^3\.0\.0-remake\.\d+$/);
+  });
+
+  it('is searched alongside guides, articles and file types', () => {
+    const spacing = searchContent('spacing');
+    expect(spacing.some((r) => r.kind === 'directory' && r.id === 'dir-spacing')).toBe(true);
+    const hit = spacing.find((r) => r.id === 'dir-spacing')!;
+    expect(hit.subtitle).toMatch(/^Guide directory · .+ · .+$/);
+    expect(hit.detail).toContain('link last checked 2026-12-24');
+    const byCreator = searchContent('mind the gap');
+    expect(byCreator.some((r) => r.kind === 'directory' && r.id === 'dir-roadmap-to-diamond')).toBe(true);
+    const wiki = searchContent('wiki terminology');
+    expect(wiki.some((r) => r.kind === 'directory' && r.id === 'dir-wiki-terminology')).toBe(true);
+    expect(searchContent('zzzznotathing').some((r) => r.kind === 'directory')).toBe(false);
+  });
+});
+
+describe('generated status page', () => {
+  const readDoc = (rel: string) => readFileSync(new URL(`../../../docs/${rel}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
+  it('keeps docs/status.md in step with the recommendations register', async () => {
+    const { parseRegister, registerCounts, renderStatusDoc } = await import('../../../scripts/status-doc.mjs');
+    const register = readDoc('recommendations.md');
+    const parsed = parseRegister(register);
+    expect(parsed.areas).toHaveLength(10);
+    expect(parsed.rows).toHaveLength(100);
+    const counts = registerCounts(parsed.rows);
+    expect(counts.total).toBe(100);
+    expect(counts.shipped.length + counts.partial.length + counts.open.length).toBe(100);
+    const page = readDoc('status.md');
+    expect(page).toBe(renderStatusDoc(register));
+    expect(page).toContain(`**${counts.total} candidate additions** in **${parsed.areas.length} areas**`);
+    expect(page).toContain(`**${counts.shipped.length} shipped**, **${counts.partial.length} shipped in part** and **${counts.open.length} open**`);
+    for (const row of counts.open) expect(page, row.id).toContain(`| ${row.id} |`);
+    for (const row of counts.partial) expect(page, row.id).toContain(`| ${row.id} |`);
+    // R81 is the only partly-shipped row; R88 records "in part" in its note and stays open.
+    expect(counts.partial.map((r) => r.id)).toEqual(['R81']);
+    expect(counts.open.map((r) => r.id)).toContain('R88');
+    expect(counts.open.map((r) => r.id)).not.toContain('R81');
+  });
+
+  it('agrees with the counts and lists in docs/remaining-backlog.md and docs/roadmap.md', async () => {
+    const { parseRegister, registerCounts } = await import('../../../scripts/status-doc.mjs');
+    const counts = registerCounts(parseRegister(readDoc('recommendations.md')).rows);
+    const backlog = readDoc('remaining-backlog.md');
+    expect(backlog).toContain(`| Register items shipped in full | ${counts.shipped.length} |`);
+    expect(backlog).toContain(`| Register items shipped in part (remainder owner-gated) | ${counts.partial.length} (${counts.partial.map((r) => r.id).join(', ')}) |`);
+    expect(backlog).toContain(`| Register items open | ${counts.open.length} |`);
+    expect(backlog).toContain(`## C. Register items blocked on an owner decision, credential or machine (${counts.open.length})`);
+
+    const sectionC = backlog.split(/^## C\. /m)[1]?.split(/^## D\. /m)[0] ?? '';
+    const backlogOpen = [...sectionC.matchAll(/^\|\s*(R\d{2,3})\s*\|/gm)].map((m) => m[1]);
+    expect(backlogOpen.sort()).toEqual(counts.open.map((r) => r.id).sort());
+    const sectionB = backlog.split(/^## B\. /m)[1]?.split(/^## C\. /m)[0] ?? '';
+    const backlogPartial = [...sectionB.matchAll(/^\|\s*(R\d{2,3})\s*\|/gm)].map((m) => m[1]);
+    expect(backlogPartial.sort()).toEqual(counts.partial.map((r) => r.id).sort());
+
+    const roadmap = readDoc('roadmap.md');
+    expect(roadmap).toMatch(new RegExp(`owner-gated\\s+\\(${counts.open.length}\\) or closed by rule`));
   });
 });
 

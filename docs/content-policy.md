@@ -51,8 +51,9 @@ provenance field or uses a status outside the vocabulary.
 | Weapons | 14 (12 API-confirmed, 2 `community` tags) | `verified` / `community` | Icon glyphs for the 12 API-confirmed weapons are the official in-game artwork from the Brawlhalla Wiki (Fandom). | 2026-12-24 |
 | File-type registry | 114 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
 | File-signature table | 40 signatures in 10 families (34 `inspect-header`, 6 `refuse-run`) | `authored` | Forge-authored inspection table (ADR 0010): magic bytes, container framing and text heuristics from the public format specifications. Never changes a file-type registry level. | — |
+| Guide directory | 62 public links | `community` | Links only, curated from the research sweeps recorded in [`docs/research/guides-catalogue.md`](research/guides-catalogue.md): title, creator, source type, level, topics, an estimated patch-fragility and the date the link was last checked. Forge does not host, embed, endorse or verify them, and the app fetches nothing until a link is pressed. | 2026-12-24 |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.15`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.16`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 
@@ -112,6 +113,26 @@ Brawlhalla's terms first.
   generated from the table by `scripts/write-signatures-doc.mjs`; `content.test.ts`
   fails if the page and the table disagree. Do not edit it by hand.
 
+## Guide directory policy (links only)
+
+- The community guide directory (`packages/content/data/guide-directory.json`)
+  is **research as links, not lessons**. An entry records a public resource —
+  title, creator, source type, level, topics, an estimated `patchFragility`
+  (`low` / `medium` / `high`) and `lastChecked` — plus one line saying what it
+  is. Its status is `community`, never `verified`.
+- Every URL is `https:`. A `steamId` is recorded only on Steam guides and must
+  match the URL. Nothing is fetched, embedded, proxied or cached by Forge; a
+  link opens in a new tab only when the player presses it, and Search everything
+  matches directory entries from the bundled text alone.
+- Kept out by curation: weapon-specific combo guides, tier lists, cheat or
+  boost guides, paid coaching listings, short-form clips, stats aggregators
+  (terms/privacy) and guides that mark themselves outdated. The list stays free
+  of weapon-use wording, frame numbers and combo claims (`content.test.ts`).
+- `lastChecked` must equal the shared provenance `retrievedAt` date; a new
+  sweep adds new entries or updates the date and re-checks the links.
+- The directory joins Library search as kind `directory` and shows its
+  fragility, topics and check date beside each link.
+
 ## Hard boundaries
 
 - **No weapon-use instructions.** Weapons appear only as roster tags (icon,
@@ -154,3 +175,7 @@ The step-by-step routine, with tick boxes per content type, is
    counts and assertions in `packages/content/test/content.test.ts`, the ADR
    (0005 or 0010) and regenerate the page with the matching `scripts/write-*-doc.mjs`
    script.
+6. If the change moves a register row or a backlog count, run
+   `node scripts/write-status-doc.mjs` and keep `docs/remaining-backlog.md` in
+   step — `content.test.ts` fails when the generated [`status.md`](status.md),
+   the register and the backlog disagree.

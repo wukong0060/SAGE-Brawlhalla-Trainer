@@ -226,3 +226,12 @@ Still open: platform installer builds (R88, in part), the desktop storage check
 (R89) and the owner-gated desktop plugins (R70, R82–R86) — the full classified
 list of every remaining item is in
 [`docs/remaining-backlog.md`](remaining-backlog.md).
+
+`3.0.0-remake.16` was a documentation-and-content pass with **no register row
+changed**: the 62 links of the community guide directory shipped in the Library
+(links only, `community`), [`docs/status.md`](status.md) is now generated from
+this register by `scripts/write-status-doc.mjs` and checked against the backlog,
+[`docs/inventory-triage.md`](inventory-triage.md) classifies every line of the
+planning inventory, and five draft ADR amendments sit in
+[`docs/proposals/`](proposals/README.md) (not adopted; nothing there may be
+built until an ADR exists). Counts stay at 87 shipped, 1 in part and 12 open.
