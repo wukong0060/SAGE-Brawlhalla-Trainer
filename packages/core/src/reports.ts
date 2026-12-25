@@ -90,11 +90,13 @@ export function buildDrillLogCsv(state: PersistedState, now: Date): ExportFile {
 
 export function rankedSetRows(state: PersistedState): (string | number | null)[][] {
   const modeBySession = new Map(state.rankedSessions.map((s) => [s.id, s.mode]));
+  // Column `archetype` was added in 3.0.0-remake.15 (R14); existing columns keep their order.
   const rows: (string | number | null)[][] = [
-    ['played_at', 'session_id', 'session_mode', 'result', 'legend_id', 'opponent_legend_id', 'opponent_tag', 'score_line', 'focus', 'note'],
+    ['played_at', 'session_id', 'session_mode', 'result', 'legend_id', 'opponent_legend_id', 'opponent_tag', 'score_line', 'focus', 'note', 'archetype'],
   ];
   for (const set of [...state.rankedSets].sort((a, b) => byTime(a.playedAt, b.playedAt))) {
-    rows.push([set.playedAt, set.sessionId, modeBySession.get(set.sessionId) ?? '', set.result, set.legendId, set.opponentLegendId, set.opponentTag, set.scoreLine, set.tilt, set.note]);
+    const archetype = Array.isArray(set.archetype) && set.archetype.length > 0 ? set.archetype.join('; ') : '';
+    rows.push([set.playedAt, set.sessionId, modeBySession.get(set.sessionId) ?? '', set.result, set.legendId, set.opponentLegendId, set.opponentTag, set.scoreLine, set.tilt, set.note, archetype]);
   }
   return rows;
 }
@@ -141,10 +143,11 @@ export function buildEventsCsv(state: PersistedState, now: Date): ExportFile {
 }
 
 export function reminderRows(state: PersistedState): (string | number | null)[][] {
-  const rows: (string | number | null)[][] = [['date', 'time', 'label', 'repeat', 'done', 'done_at']];
+  // Column `drill_id` was added in 3.0.0-remake.15 (R36); existing columns keep their order.
+  const rows: (string | number | null)[][] = [['date', 'time', 'label', 'repeat', 'done', 'done_at', 'drill_id']];
   const sorted = [...state.reminders].sort((a, b) => byTime(a.date, b.date) || byTime(a.time, b.time) || byTime(a.id, b.id));
   for (const r of sorted) {
-    rows.push([r.date, r.time, r.label, REMINDER_REPEAT_LABELS[r.repeat], r.doneAt ? 'yes' : 'no', r.doneAt ?? '']);
+    rows.push([r.date, r.time, r.label, REMINDER_REPEAT_LABELS[r.repeat], r.doneAt ? 'yes' : 'no', r.doneAt ?? '', r.drillId ?? '']);
   }
   return rows;
 }

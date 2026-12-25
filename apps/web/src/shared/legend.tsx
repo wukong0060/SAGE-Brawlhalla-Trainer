@@ -11,7 +11,7 @@ import { getWeapon } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import { Button, OptionButton } from './ui';
 import { IconRefresh } from './icons';
-import { shortDateTime } from './format';
+import { pluralize, shortDateTime } from './format';
 import { WeaponList } from './weapon';
 
 const STAT_SHORT: Record<LegendStatKey, string> = {
@@ -156,7 +156,21 @@ export function RefreshLegendsButton() {
     const result = await refreshLegends();
     setBusy(false);
     if (result.ok) {
-      setStatus({ tone: 'ok', text: `Roster updated from the API: ${result.count} legends, stats and weapons refreshed.` });
+      const diff = result.diff;
+      if (!diff.compared) {
+        setStatus({ tone: 'ok', text: `Roster updated from the API: ${result.count} legends. This is the first refresh, so there is no earlier live roster to compare.` });
+      } else if (!diff.hasChanges) {
+        setStatus({ tone: 'ok', text: `Roster updated from the API: ${result.count} legends. Compared with the previous refresh: no names, weapons or base stats changed.` });
+      } else {
+        const bits: string[] = [];
+        if (diff.added.length > 0) bits.push(`added ${diff.added.join(', ')}`);
+        if (diff.removed.length > 0) bits.push(`removed ${diff.removed.join(', ')}`);
+        if (diff.changed.length > 0) {
+          const shown = diff.changed.slice(0, 5).map((c) => `${c.name}: ${c.summary}`);
+          bits.push(`${pluralize(diff.changed.length, 'legend')} changed — ${shown.join('; ')}${diff.changed.length > 5 ? `; +${diff.changed.length - 5} more` : ''}`);
+        }
+        setStatus({ tone: 'ok', text: `Roster updated from the API: ${result.count} legends. Changes since the last refresh: ${bits.join(' · ')}.` });
+      }
     } else {
       setStatus({ tone: 'error', text: `${result.error} The roster already on this device was kept.` });
     }

@@ -6,7 +6,11 @@ import {
   BRAWLHALLA_MODES,
   CLEAR_SECTIONS,
   CLEAR_SECTION_LABELS,
+  FONT_SIZES,
+  FONT_SIZE_LABELS,
   GOAL_LABELS,
+  SHORTCUT_DEFS,
+  resolveShortcuts,
   buildAnalysisReport,
   buildCalendarIcs,
   buildDrillLogCsv,
@@ -21,6 +25,7 @@ import {
   previewBackup,
   ratingDelta,
   stateChecksum,
+  trendGlyph,
   storageBytes,
   validateProfileDraft,
   type BackupSummary,
@@ -38,8 +43,21 @@ import { Banner, Button, Card, ConfirmButton, Field, OptionButton, Pill } from '
 import { LegendOption, RefreshLegendsButton, legendMatchesQuery, rosterStatusText } from '../shared/legend';
 import { downloadTextFile, formatBytes, pluralize, shortDateTime } from '../shared/format';
 import { THEMES, THEME_ORDER } from '../shared/theme';
+import { HelpLink } from '../shared/helpLink';
 
 const PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Switch', 'Mobile', 'Other'];
+
+function Toggle({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="row settings-toggle" style={{ cursor: 'pointer', alignItems: 'flex-start' }}>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, accentColor: 'var(--accent)' }} />
+      <span>
+        {label}
+        <div className="small muted">{hint}</div>
+      </span>
+    </label>
+  );
+}
 const GOALS = Object.keys(GOAL_LABELS) as Goal[];
 
 function backupExportLine(summary: BackupSummary): string {
@@ -81,10 +99,18 @@ export function Settings({ go }: { go: Go }) {
     clearStatsSyncs,
     legends,
     rosterFetchedAt,
+    bootRepairs,
     exportBackup,
+    exportEverything,
     restoreBackup,
     clearSection,
     resetAllData,
+    setFontSize,
+    setPlainLanguage,
+    setLargeTargets,
+    setChime,
+    setShortcut,
+    resetShortcuts,
   } = useForge();
   const profile = state.profile!;
   const snapshot: ProfileDraft = useMemo(
@@ -142,6 +168,36 @@ export function Settings({ go }: { go: Go }) {
     downloadTextFile(out.fileName, out.text);
     setNotice(`Backup downloaded as ${out.fileName}. Checksum ${stateChecksum(state)} — the same value is recorded in the file and shown in the restore preview.`);
   };
+
+  /** One press starts every export in turn; each file is built on this device and saved by the browser. */
+  const doExportEverything = () => {
+    const files = exportEverything();
+    files.forEach((f, i) => {
+      window.setTimeout(() => downloadTextFile(f.fileName, f.text, f.mime), i * 300);
+    });
+    setNotice(`Exporting ${pluralize(files.length, 'file')} one after another: backup, logs, report and calendar. Your browser may ask once for permission to download several files.`);
+  };
+
+  /* ---- Shortcut remapping (R90) ---- */
+  const resolvedShortcuts = useMemo(() => resolveShortcuts(state.settings.shortcuts), [state.settings.shortcuts]);
+  const [capturing, setCapturing] = useState<string | null>(null);
+  useEffect(() => {
+    if (!capturing) return;
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') {
+        setCapturing(null);
+        return;
+      }
+      if (/^[a-z0-9?]$/i.test(e.key)) {
+        setShortcut(capturing, e.key.toLowerCase());
+        setCapturing(null);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [capturing, setShortcut]);
 
   /** Read-only exports (Markdown, CSV, JSON Lines). They are never imported back. */
   const doExportFormat = (label: string, build: (state: PersistedState, now: Date) => ExportFile) => {
@@ -334,7 +390,7 @@ export function Settings({ go }: { go: Go }) {
         </div>
       </Card>
 
-      <Card className="span-5" eyebrow="Data" title="Backup, restore, reset">
+      <Card className="span-5" eyebrow="Data" title="Backup, restore, reset" action={<HelpLink go={go} anchor="help-data" label="About data and privacy" />}>
         <div className="stack">
           <p className="small muted">
             Everything lives in this browser or app window on this device. A backup is a single JSON file with a checksum. The checksum detects accidental
@@ -355,6 +411,9 @@ export function Settings({ go }: { go: Go }) {
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <Button variant="primary" size="sm" onClick={doExport}>
               Export backup
+            </Button>
+            <Button variant="ghost" size="sm" onClick={doExportEverything}>
+              Export everything
             </Button>
             <Button variant="ghost" size="sm" onClick={() => fileRef.current?.click()}>
               Restore from file
@@ -481,6 +540,31 @@ export function Settings({ go }: { go: Go }) {
               Event log (.jsonl)
             </Button>
           </div>
+          <p className="small muted" style={{ margin: 0 }}>
+            “Export everything” starts the backup, the Markdown report, every CSV, the calendar file and the event log one after another from this one
+            press. Nothing is uploaded.
+          </p>
+          <div className="stack" style={{ gap: 6 }}>
+            <div className="label">Repair log · this session</div>
+            {bootRepairs.length === 0 ? (
+              <p className="small muted" style={{ margin: 0 }}>
+                Nothing needed repairing when your saved data was last loaded. This log lives in memory only and clears when you reload Forge.
+              </p>
+            ) : (
+              <>
+                <p className="small muted" style={{ margin: 0 }}>
+                  When Forge loaded your saved data it made these repairs. Your data was kept, and this list is not stored again.
+                </p>
+                <ul className="list repair-log">
+                  {bootRepairs.map((r, i) => (
+                    <li key={i} className="small">
+                      {r}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
           {restoreError && (
             <div className="error-text" role="alert">
               Restore failed: {restoreError} Nothing was changed.
@@ -498,7 +582,12 @@ export function Settings({ go }: { go: Go }) {
         className="span-6"
         eyebrow="Optional connection"
         title="Brawlhalla stats sync"
-        action={connected ? <Pill tone="good">Connected</Pill> : <Pill>Off</Pill>}
+        action={
+          <div className="row">
+            {connected ? <Pill tone="good">Connected</Pill> : <Pill>Off</Pill>}
+            <HelpLink go={go} anchor="help-data" label="Which requests Forge makes" />
+          </div>
+        }
       >
         <div className="stack">
           <p className="small muted">
@@ -575,7 +664,7 @@ export function Settings({ go }: { go: Go }) {
             <div className="small" style={{ color: 'var(--text-2)' }}>
               Last sync {shortDateTime(last.at)}: {last.snapshot.name} · {last.snapshot.games} games · {last.snapshot.wins} wins
               {last.snapshot.rating !== null ? ` · rating ${last.snapshot.rating}` : ''}
-              {delta ? ` · ${delta.delta >= 0 ? '+' : ''}${delta.delta} since first sync` : ''}.
+              {delta ? ` · ${trendGlyph(delta.delta)} ${delta.delta >= 0 ? '+' : ''}${delta.delta} since first sync` : ''}.
             </div>
           )}
           <hr className="divider" style={{ margin: '2px 0' }} />
@@ -627,30 +716,107 @@ export function Settings({ go }: { go: Go }) {
             );
           })}
         </div>
+        <div style={{ marginTop: 16 }}>
+          <div className="label" style={{ marginBottom: 6 }}>
+            Font size
+          </div>
+          <div className="option-grid font-size-options" role="group" aria-label="Font size">
+            {FONT_SIZES.map((size) => (
+              <OptionButton
+                key={size}
+                pressed={state.settings.fontSize === size}
+                title={size === 'comfortable' ? `${FONT_SIZE_LABELS[size]} (default)` : FONT_SIZE_LABELS[size]}
+                sub={size === 'compact' ? 'Smaller text, more on screen' : size === 'comfortable' ? 'Balanced for most screens' : 'Larger text for easier reading'}
+                onClick={() => setFontSize(size)}
+              />
+            ))}
+          </div>
+        </div>
         <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>
-          The theme is saved with your local data, applies straight away and is part of backups. The Replay viewer always keeps its dark stage.
+          The theme and font size are saved with your local data, apply straight away and are part of backups. The Replay viewer always keeps its dark
+          stage.
         </p>
       </Card>
 
-      <Card className="span-6" eyebrow="Accessibility & display" title="Motion">
-        <label className="row" style={{ cursor: 'pointer' }}>
-          <input
-            type="checkbox"
+      <Card className="span-6" eyebrow="Accessibility & display" title="Motion, wording, targets and sound">
+        <div className="stack" style={{ gap: 12 }}>
+          <Toggle
+            label="Reduce motion"
+            hint="Turns off view transitions, line draw-in and animated meters. The system setting is respected either way."
             checked={state.settings.reduceMotion}
-            onChange={(e) => setReduceMotion(e.target.checked)}
-            style={{ width: 18, height: 18, accentColor: 'var(--accent)' }}
+            onChange={setReduceMotion}
           />
-          <span>
-            Reduce motion
-            <div className="small muted">Turns off view transitions and animated meters. The system setting is respected either way.</div>
-          </span>
-        </label>
+          <Toggle
+            label="Plain-language mode"
+            hint="Puts everyday words beside technical labels, for example “How you rated your drills” instead of “Self-rated quality”."
+            checked={state.settings.plainLanguage}
+            onChange={setPlainLanguage}
+          />
+          <Toggle
+            label="Larger tap targets"
+            hint="Makes the phone tab bar and tap targets bigger on narrow screens."
+            checked={state.settings.largeTargets}
+            onChange={setLargeTargets}
+          />
+          <Toggle
+            label="Chime"
+            hint="Two soft synthesised notes when a drill timer ends or a reminder falls due while Forge is open. Off by default; no audio files are used."
+            checked={state.settings.chime}
+            onChange={setChime}
+          />
+        </div>
         <div className="row" style={{ marginTop: 14, flexWrap: 'wrap' }}>
           <Button variant="ghost" size="sm" onClick={() => go('today')}>
             Back to Home
           </Button>
           <Button variant="quiet" size="sm" className="settings-about" onClick={() => go('about')}>
             About this build
+          </Button>
+        </div>
+      </Card>
+
+      <Card
+        className="span-6"
+        eyebrow="Keyboard"
+        title="Shortcuts"
+        action={
+          <div className="row">
+            {Object.keys(state.settings.shortcuts).length === 0 ? <Pill>Defaults</Pill> : <Pill tone="accent">{pluralize(Object.keys(state.settings.shortcuts).length, 'remap')}</Pill>}
+            <HelpLink go={go} anchor="help-shortcuts" label="About keyboard shortcuts" />
+          </div>
+        }
+      >
+        <p className="small muted" style={{ marginBottom: 10 }}>
+          Press <strong>Change</strong>, then press the key you want. Single letters, digits and <kbd>?</kbd> are allowed; press Esc to cancel. If two
+          shortcuts share a key, the earlier one keeps its default. Shortcuts never fire while you are typing in a field.
+        </p>
+        <ul className="list shortcut-remap">
+          {SHORTCUT_DEFS.map((d) => (
+            <li key={d.id} className="item">
+              <div className="item-main">
+                <div className="item-title" style={{ fontSize: 14 }}>
+                  {d.label}
+                </div>
+                {state.settings.shortcuts[d.id] && <div className="small muted">Remapped · default {d.defaultKey}</div>}
+              </div>
+              <kbd className="help-kbd">{resolvedShortcuts[d.id] ?? d.defaultKey}</kbd>
+              <Button variant={capturing === d.id ? 'primary' : 'ghost'} size="sm" onClick={() => setCapturing(capturing === d.id ? null : d.id)}>
+                {capturing === d.id ? 'Press a key…' : 'Change'}
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <div className="row" style={{ marginTop: 10 }}>
+          <Button
+            variant="quiet"
+            size="sm"
+            onClick={() => {
+              resetShortcuts();
+              setCapturing(null);
+            }}
+            disabled={Object.keys(state.settings.shortcuts).length === 0}
+          >
+            Reset to defaults
           </Button>
         </div>
       </Card>

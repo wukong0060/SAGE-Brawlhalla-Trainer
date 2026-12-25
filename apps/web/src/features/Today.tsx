@@ -6,6 +6,7 @@ import {
   activityByDay,
   buildInsights,
   daysBetweenKeys,
+  eloMilestones,
   eloTrend,
   generateDailyPlan,
   getRankTier,
@@ -13,10 +14,17 @@ import {
   latestAssessment,
   latestSync,
   localDateKey,
+  milestones,
+  rampSuggestion,
   rankForRating,
   rankProgress,
+  restWeekSummary,
+  startOfWeek,
   tierIdFromApiName,
+  trendGlyph,
+  weeklyDigest,
   weeklySummary,
+  whatsNewFor,
   type EloTrendRange,
   type RankTier,
 } from '@sage-forge/core';
@@ -24,6 +32,7 @@ import { BOT_TIERS, DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Button, Card, DoneMark, EmptyState, Pill, ProgressMeter, Stat } from '../shared/ui';
+import { HelpLink } from '../shared/helpLink';
 import { EloRangePicker, EloTrendChart, WeekBars } from '../shared/charts';
 import { IconArrowRight, IconPlay, IconSpark } from '../shared/icons';
 import { RANK_BADGE_NOTE, RankBadge, UNRANKED_TIER } from '../shared/rank';
@@ -40,7 +49,7 @@ const TONE_LABEL = { next: 'Next', watch: 'Watch', strength: 'Strength' } as con
 const COACH_LIMIT = 2;
 
 export function Today({ go }: { go: Go }) {
-  const { state } = useForge();
+  const { state, dismissWhatsNew, markWeeklyReviewSeen } = useForge();
   const now = useMemo(() => new Date(), [state.updatedAt]);
   const [showAssessment, setShowAssessment] = useState(false);
 
@@ -50,6 +59,23 @@ export function Today({ go }: { go: Go }) {
   const assessmentDue = assessmentAge === null || assessmentAge >= 21;
   const insights = buildInsights(state, { drills: DRILLS, botTiers: BOT_TIERS }, now);
   const summary = weeklySummary(state, now, MINUTES);
+  const digest = weeklyDigest(state, now, MINUTES);
+  const restWeek = restWeekSummary(state, now);
+  const ramp = rampSuggestion(state, now);
+  const news = whatsNewFor(state.seenWhatsNew);
+  const earnedMilestones = milestones(state).filter((m) => m.earned);
+  const weekKey = localDateKey(startOfWeek(now));
+  const reviewPromptDue = state.replayNotes.length > 0 && state.weeklyReviewSeen !== weekKey;
+  const lastSession = useMemo(
+    () =>
+      [...state.sessions]
+        .filter((s) => s.results.length > 0)
+        .sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0] ?? null,
+    [state.sessions],
+  );
+  const lastSessionDrills = lastSession
+    ? [...new Set(lastSession.results.map((r) => r.drillId))].filter((id) => DRILLS.some((d) => d.id === id))
+    : [];
 
   const doneCount = plan.items.filter((i) => i.done).length;
   const nextItem = plan.items.find((i) => !i.done) ?? plan.items[0] ?? null;
@@ -91,6 +117,16 @@ export function Today({ go }: { go: Go }) {
           <Button variant="ghost" onClick={() => go('progress')}>
             View progress
           </Button>
+          {lastSession && lastSessionDrills.length > 0 && (
+            <Button
+              variant="ghost"
+              onClick={() => go('train', lastSessionDrills[0]!)}
+              title={`Last session: ${lastSessionDrills.map((id) => DRILLS.find((d) => d.id === id)?.title ?? id).join(', ')}`}
+            >
+              Repeat last session
+            </Button>
+          )}
+          <HelpLink go={go} anchor="help-terms" label="What a plan block, a session and a streak mean" />
         </div>
 
         <div className="stat-grid" style={{ marginTop: 22 }}>
@@ -106,6 +142,79 @@ export function Today({ go }: { go: Go }) {
       </Card>
 
       <RankedProfileCard go={go} now={now} />
+
+      {news && (
+        <Card
+          className="span-12 whats-new-card"
+          eyebrow={`Updated to ${news.version}`}
+          title="What’s new in this build"
+          action={
+            <div className="row">
+              <Button variant="quiet" size="sm" onClick={() => go('help', 'help-whats-new')}>
+                Open Help
+              </Button>
+              <Button variant="ghost" size="sm" onClick={dismissWhatsNew}>
+                Dismiss
+              </Button>
+            </div>
+          }
+        >
+          <ul className="list">
+            {news.items.map((item, i) => (
+              <li key={i} className="small" style={{ color: 'var(--text-2)' }}>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {restWeek && (
+        <Card className="span-12" eyebrow="Rest week" title="A quiet week is fine">
+          <p style={{ color: 'var(--text-2)', marginBottom: 8 }}>{restWeek.message}</p>
+          <div className="row">
+            <Button variant="primary" size="sm" onClick={() => go('train')}>
+              Start with one short block
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {ramp && (
+        <Card className="span-12" eyebrow="From your last 14 days" title={ramp.title}>
+          <p style={{ color: 'var(--text-2)', marginBottom: 8 }}>{ramp.detail}</p>
+          <p className="small muted">A suggestion only — it does not change your plan or open a drill.</p>
+        </Card>
+      )}
+
+      {reviewPromptDue && (
+        <Card
+          className="span-12"
+          eyebrow="Weekly review"
+          title="A new week — time for a short review"
+          action={
+            <div className="row">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  markWeeklyReviewSeen(weekKey);
+                  go('replays');
+                }}
+              >
+                Open Replays
+              </Button>
+              <Button variant="quiet" size="sm" onClick={() => markWeeklyReviewSeen(weekKey)}>
+                Not this week
+              </Button>
+            </div>
+          }
+        >
+          <p className="small" style={{ color: 'var(--text-2)' }}>
+            Look back at your last replay notes and pick one thing to practise this week.
+          </p>
+        </Card>
+      )}
 
       {showAssessment ? (
         <Card className="span-12" eyebrow="Guided check-in" title="Rate six areas, two statements each" action={<Button variant="quiet" onClick={() => setShowAssessment(false)}>Close</Button>}>
@@ -144,7 +253,11 @@ export function Today({ go }: { go: Go }) {
         action={<Pill tone="accent">{formatMinutes(plan.totalMinutes)}</Pill>}
       >
         {plan.items.length === 0 ? (
-          <EmptyState title="No blocks could be planned">No drills matched today’s focus and tier. Open Train to pick a drill directly.</EmptyState>
+          <EmptyState title={plan.restDay ? 'Rest day today' : 'No blocks could be planned'}>
+            {plan.restDay
+              ? 'You marked today as a rest day, so no blocks were scheduled. Untick it on the weekly calendar in Tracker, or open Train to practise anyway.'
+              : 'No drills matched today’s focus and tier. Open Train to pick a drill directly.'}
+          </EmptyState>
         ) : (
           <ul className="list">
             {plan.items.map((item) => (
@@ -153,7 +266,13 @@ export function Today({ go }: { go: Go }) {
                 <div className="item-main">
                   <div className="row" style={{ gap: 8 }}>
                     <span className="item-title">{item.title}</span>
-                    {item.role === 'support' ? <Pill>Support</Pill> : <Pill tone="accent">Focus</Pill>}
+                    {item.role === 'focus' ? (
+                      <Pill tone="accent">Focus</Pill>
+                    ) : item.role === 'support' ? (
+                      <Pill>Support</Pill>
+                    ) : (
+                      <Pill tone="info">{item.role === 'pinned' ? 'Pinned' : 'Moved'}</Pill>
+                    )}
                   </div>
                   <div className="small muted" style={{ marginTop: 2 }}>
                     {DIMENSION_LABELS[item.dimension]} · {item.minutes} min · tier {item.tier}
@@ -207,7 +326,7 @@ export function Today({ go }: { go: Go }) {
         )}
       </Card>
 
-      <TodayReminders onOpenCalendar={() => go('progress')} />
+      <TodayReminders onOpenCalendar={() => go('progress')} go={go} />
 
       <Card className="span-12" eyebrow="Last 7 days" title="This week">
         <div className="week-layout">
@@ -235,6 +354,48 @@ export function Today({ go }: { go: Go }) {
           </div>
         </div>
       </Card>
+
+      <Card className="span-6" eyebrow="Weekly digest" title="Last 7 days vs the 7 before">
+        <div className="stat-grid">
+          <Stat
+            label="Practice time"
+            value={formatMinutes(digest.current.minutes)}
+            hint={`${trendGlyph(digest.delta.minutes)} ${digest.delta.minutes === 0 ? 'No change' : `${digest.delta.minutes > 0 ? '+' : ''}${formatMinutes(Math.abs(digest.delta.minutes))} vs before`}`}
+          />
+          <Stat
+            label="Sessions"
+            value={digest.current.sessions}
+            hint={`${trendGlyph(digest.delta.sessions)} ${digest.delta.sessions === 0 ? 'No change' : `${digest.delta.sessions > 0 ? '+' : ''}${digest.delta.sessions} vs before`}`}
+          />
+          <Stat
+            label="Active days"
+            value={`${digest.current.activeDays}/7`}
+            hint={`${trendGlyph(digest.delta.activeDays)} ${digest.delta.activeDays === 0 ? 'No change' : `${digest.delta.activeDays > 0 ? '+' : ''}${digest.delta.activeDays} vs before`}`}
+          />
+        </div>
+        <p className="small muted" style={{ marginTop: 8 }}>
+          Counts only what you logged on this device. ▲ means more than the week before, ▼ means less.
+        </p>
+      </Card>
+
+      <Card className="span-6" eyebrow="Milestones" title={`${earnedMilestones.length} earned`}>
+        <ul className="list">
+          {earnedMilestones.slice(-4).reverse().map((m) => (
+            <li key={m.id} className="item">
+              <DoneMark done />
+              <div className="item-main">
+                <div className="item-title" style={{ fontSize: 14 }}>
+                  {m.label}
+                </div>
+                <div className="small muted">{m.detail}</div>
+              </div>
+            </li>
+          ))}
+          {earnedMilestones.length === 0 && (
+            <li className="small muted">Nothing earned yet. Your first logged block is the first milestone.</li>
+          )}
+        </ul>
+      </Card>
     </div>
   );
 }
@@ -255,6 +416,7 @@ function RankedProfileCard({ go, now }: { go: Go; now: Date }) {
   const id = state.settings.brawlhallaId;
   const last = id ? latestSync(state.statsSyncs, id, 'ranked_1v1') : null;
   const trend = id ? eloTrend(state.statsSyncs, id, 'ranked_1v1', { now, range }) : null;
+  const eloMarks = id ? eloMilestones(state.statsSyncs, id) : [];
 
   if (!last) {
     return (
@@ -363,19 +525,27 @@ function RankedProfileCard({ go, now }: { go: Go; now: Date }) {
           <>
             <EloTrendChart
               points={trend.points}
+              milestones={eloMarks}
               ariaLabel={`Elo trend for ${range === 'all' ? 'all saved syncs' : `the last ${range} days`} across ${pluralize(trend.points.length, 'sync')}: from ${trend.from} to ${trend.to}, ${pluralize(trend.gains, 'gain')} and ${pluralize(trend.drops, 'drop')}. Green segments are gains, red segments are drops.`}
             />
             <div className="elo-legend small muted">
               <span>
-                <i style={{ background: 'var(--elo-up)' }} /> Gained
+                <i style={{ background: 'var(--elo-up)' }} /> ▲ Gained
               </span>
               <span>
-                <i style={{ background: 'var(--elo-down)' }} /> Dropped
+                <i style={{ background: 'var(--elo-down)' }} /> ▼ Dropped
               </span>
               <span>
                 <i style={{ background: 'var(--elo-flat)' }} /> No change
               </span>
             </div>
+            {eloMarks.length > 0 && (
+              <p className="small muted" style={{ margin: '6px 0 0' }}>
+                Milestones crossed: {eloMarks.slice(-3).map((m) => `${m.threshold} ${m.direction === 'up' ? '▲' : '▼'}`).join(', ')}
+                {eloMarks.length > 3 ? ` (+${eloMarks.length - 3} earlier)` : ''}. Triangles mark the sync that crossed each 100 Elo line, from synced
+                snapshots only.
+              </p>
+            )}
           </>
         ) : (
           <p className="small muted elo-empty">

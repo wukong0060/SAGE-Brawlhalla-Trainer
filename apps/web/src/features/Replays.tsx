@@ -1,21 +1,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import {
+  DIMENSION_LABELS,
   MARKER_TAG_LABELS,
   MARKER_TAGS,
+  NOTE_TAG_SUGGESTIONS,
   PLAYBACK_RATES,
   SEEK_STEP_SECONDS,
   clampMediaTime,
   defaultIdFactory,
+  compareNotes,
   formatPlayerTime,
+  hasMarkerRange,
   loopRange,
   loopRewind,
   markerAtLabel,
+  markerLoopRange,
   markerPercent,
+  markerRangeLabel,
   medianFrameSeconds,
   nearestMarker,
   nextMarkerAfter,
   parseMarkerTime,
   previousMarkerBefore,
+  previousNoteForFile,
+  reviewStreak,
   safeDuration,
   sortedMarkers,
   stepMediaTime,
@@ -27,6 +35,7 @@ import { viewerSupportForName } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Banner, Button, Card, EmptyState, Field, Pill } from '../shared/ui';
+import { shortDateTime } from '../shared/format';
 
 /** How many recent frame intervals are kept to estimate the file's frame duration. */
 const FRAME_SAMPLE_SIZE = 12;
@@ -165,6 +174,10 @@ export function Replays({ go }: { go: Go }) {
 
   const allMarkers = note?.markers ?? [];
   const markers = useMemo(() => sortedMarkers(allMarkers), [allMarkers]);
+  const now = useMemo(() => new Date(), [state.updatedAt]);
+  const streak = useMemo(() => reviewStreak(state, now), [state, now]);
+  const previousNote = note ? previousNoteForFile(state.replayNotes, note, note.updatedAt) : null;
+  const comparison = note && previousNote ? compareNotes(previousNote, note) : null;
   const active = videoUrl ? nearestMarker(allMarkers, time) : null;
 
   const jumpToMarker = useCallback(
@@ -563,8 +576,8 @@ export function Replays({ go }: { go: Go }) {
                     type="button"
                     className={`replay-tick tick-${m.tag}`}
                     style={{ left: `${pct}%` }}
-                    title={`${markerAtLabel(m.atSec)} · ${MARKER_TAG_LABELS[m.tag]}: ${m.text}`}
-                    aria-label={`Jump to marker at ${markerAtLabel(m.atSec)}: ${m.text}`}
+                    title={`${markerRangeLabel(m)} · ${MARKER_TAG_LABELS[m.tag]}: ${m.text}`}
+                    aria-label={`Jump to marker at ${markerRangeLabel(m)}: ${m.text}`}
                     onClick={() => jumpToMarker(m)}
                   />
                 );
@@ -589,6 +602,20 @@ export function Replays({ go }: { go: Go }) {
               </span>
             </div>
           </div>
+
+          <details className="replay-shortcuts">
+            <summary>Shortcut sheet</summary>
+            <ul>
+              <li><strong>Space</strong> — play or pause</li>
+              <li><strong>← / →</strong> — step one frame</li>
+              <li><strong>Shift + ← / →</strong> or <strong>J / L</strong> — skip 5 seconds</li>
+              <li><strong>P / N</strong> — previous or next marker</li>
+              <li><strong>A / B</strong> — set loop start and end at the playhead</li>
+              <li><strong>O</strong> — turn the A–B loop on or off</li>
+              <li><strong>?</strong> — open the app-wide shortcut sheet (when not typing)</li>
+            </ul>
+            <p className="small muted">Remap the app-wide keys in Settings → Keyboard. These viewer keys are fixed because they only act while the viewer has focus.</p>
+          </details>
         </div>
       </Card>
 
@@ -629,12 +656,67 @@ export function Replays({ go }: { go: Go }) {
               </select>
             </Field>
 
+            <p className="small muted" style={{ margin: 0 }} title="Weeks in a row with at least one replay note">
+              Review streak: {streak.weeks} {streak.weeks === 1 ? 'week' : 'weeks'} in a row · {streak.thisWeek ? 'reviewed this week' : 'no note yet this week'}
+            </p>
+
             {note && (
               <>
                 {note.replayFileName && (
                   <p className="small muted" style={{ margin: 0 }}>
                     Marked up against: <span className="mono">{note.replayFileName}</span> (file name only)
                   </p>
+                )}
+
+                <div>
+                  <div className="label" style={{ marginBottom: 6 }}>
+                    Suggested tags
+                  </div>
+                  <div className="row" role="group" aria-label="Suggested replay tags" style={{ flexWrap: 'wrap' }}>
+                    {NOTE_TAG_SUGGESTIONS.map((sg) => {
+                      const on = note.tags.includes(sg.dimension);
+                      return (
+                        <Button
+                          key={sg.id}
+                          variant={on ? 'primary' : 'ghost'}
+                          size="sm"
+                          aria-pressed={on}
+                          onClick={() =>
+                            saveReplayNote({
+                              ...note,
+                              tags: on ? note.tags.filter((t) => t !== sg.dimension) : [...note.tags, sg.dimension],
+                            })
+                          }
+                        >
+                          {sg.label}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {comparison && (
+                  <details className="replay-compare">
+                    <summary>Compare with the previous review ({shortDateTime(comparison.previous.updatedAt)})</summary>
+                    <ul className="small">
+                      {comparison.summaryChanged && <li>Summary was rewritten.</li>}
+                      {comparison.nextActionChanged && (
+                        <li>
+                          Next action changed: “{comparison.previous.nextAction || 'none'}” → “{note.nextAction || 'none'}”.
+                        </li>
+                      )}
+                      {comparison.tagsAdded.length > 0 && <li>Areas added: {comparison.tagsAdded.map((t) => DIMENSION_LABELS[t]).join(', ')}.</li>}
+                      {comparison.tagsRemoved.length > 0 && <li>Areas removed: {comparison.tagsRemoved.map((t) => DIMENSION_LABELS[t]).join(', ')}.</li>}
+                      {comparison.markersAdded.length > 0 && <li>New markers: {comparison.markersAdded.map((m) => m.text).join('; ')}.</li>}
+                      {comparison.markersRemoved.length > 0 && <li>Markers dropped: {comparison.markersRemoved.map((m) => m.text).join('; ')}.</li>}
+                      {!comparison.summaryChanged &&
+                        !comparison.nextActionChanged &&
+                        comparison.tagsAdded.length === 0 &&
+                        comparison.tagsRemoved.length === 0 &&
+                        comparison.markersAdded.length === 0 &&
+                        comparison.markersRemoved.length === 0 && <li>Nothing changed since the previous review.</li>}
+                    </ul>
+                  </details>
                 )}
 
                 <div>
@@ -657,7 +739,7 @@ export function Replays({ go }: { go: Go }) {
                                 onClick={() => jumpToMarker(m)}
                                 title={timed ? 'Jump the viewer to this marker' : 'This marker has no time yet'}
                               >
-                                {markerAtLabel(m.atSec)}
+                                {markerRangeLabel(m)}
                               </button>
                               <div style={{ minWidth: 0 }}>
                                 <div className="small">
@@ -665,6 +747,25 @@ export function Replays({ go }: { go: Go }) {
                                 </div>
                               </div>
                             </div>
+                            {hasMarkerRange(m) && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={!videoUrl}
+                                title={videoUrl ? 'Loop this marker range in the viewer' : 'Open a video first to loop a range'}
+                                onClick={() => {
+                                  const range = markerLoopRange(m);
+                                  if (!range) return;
+                                  setLoopA(range.from);
+                                  setLoopB(range.to);
+                                  setLooping(true);
+                                  seekTo(range.from);
+                                  setNotice(`Looping ${markerRangeLabel(m)}.`);
+                                }}
+                              >
+                                Loop range
+                              </Button>
+                            )}
                             <Button variant="quiet" size="sm" aria-label={`Remove marker ${markerAtLabel(m.atSec)}`} onClick={() => removeMarker(m.id)}>
                               Remove
                             </Button>

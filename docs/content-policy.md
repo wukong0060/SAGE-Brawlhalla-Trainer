@@ -43,16 +43,16 @@ provenance field or uses a status outside the vocabulary.
 
 | Bundle | Entries | Status | Source / basis | Retrieved |
 | --- | --- | --- | --- | --- |
-| Drills | 20 | `authored` | Training design, patch-independent. No legend-specific drill text, no weapon-use instructions. | — |
+| Drills | 26 (20 standard plus three `warm-up` and three `short` variants) | `authored` | Training design, patch-independent. Variants are shorter or gentler entries of an existing drill (`Drill.variant`); they carry the same rules. No legend-specific drill text, no weapon-use instructions. | — |
 | Bot gates | 5 tiers | `authored` | Practice tasks; descriptions avoid exact menu labels. | — |
 | Library articles | 8 | `authored` | Questions and method ("how to check"), no frame numbers or true-combo claims. | — |
-| Practice guides | 5 (3 `community`, 2 `authored`) | `community` / `authored` | *Training mode* and *Replay review* are generalised from Brawl Academy community guides; *Screen and controls* documents in-game menus from the Brawlhalla Wiki Settings/Controls pages (read 2026-12-24) plus community preferences and says to check the current menu; *Session structure* and *Observation procedure* are Forge-authored training method. The observation procedure explains how to measure a move in Training Mode and bundles no frame numbers or damage values. No weapon-use, legend-specific or frame-data claims. | 2026-12-24 |
+| Practice guides | 7 (4 `community`, 3 `authored`) | `community` / `authored` | *Training mode* and *Replay review* are generalised from Brawl Academy community guides; *Screen and controls* documents in-game menus from the Brawlhalla Wiki Settings/Controls pages (read 2026-12-24) plus community preferences and says to check the current menu; *Session structure*, *Observation procedure*, *Building a warm-up* and *Reviewing a loss* are Forge-authored training method. The observation procedure explains how to measure a move in Training Mode and bundles no frame numbers or damage values. A section may carry `drillIds` for a *Try it in Train* button; the ids must exist in the drill list and the button only opens that drill. No weapon-use, legend-specific or frame-data claims. | 2026-12-24 |
 | Legends | 49 | `verified` | Brawlhalla Developer API static legend list: names, weapon pairs, base stats (strength / dexterity / defense / speed, 0–10). `RANDOM` is excluded. | 2026-12-24 |
 | Weapons | 14 (12 API-confirmed, 2 `community` tags) | `verified` / `community` | Icon glyphs for the 12 API-confirmed weapons are the official in-game artwork from the Brawlhalla Wiki (Fandom). | 2026-12-24 |
 | File-type registry | 114 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
 | File-signature table | 40 signatures in 10 families (34 `inspect-header`, 6 `refuse-run`) | `authored` | Forge-authored inspection table (ADR 0010): magic bytes, container framing and text heuristics from the public format specifications. Never changes a file-type registry level. | — |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.14`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.15`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 

@@ -5,7 +5,7 @@
 import type { LeaderboardSnapshot, TrackedPlayer } from './tracker';
 
 export const APP_NAME = 'SAGE FORGE';
-export const APP_VERSION = '3.0.0-remake.14';
+export const APP_VERSION = '3.0.0-remake.15';
 
 /** Bump when the shape of PersistedState changes; add a migration in storage.ts. */
 export const SCHEMA_VERSION = 3;
@@ -94,6 +94,8 @@ export interface Drill {
   scoring: DrillScoring;
   targetReps: number | null;
   provenance: Provenance;
+  /** Set on drill variants (R01): a shorter warm-up or short version of another drill. */
+  variant?: 'warm-up' | 'short';
 }
 
 export interface WeaponRecord {
@@ -343,6 +345,8 @@ export interface RankedSet {
   /** Self-rated focus/calm at the time, 1–5. */
   tilt: number;
   note: string;
+  /** Player-described opponent tags (R14), e.g. "aggressive". Absent or null = none. */
+  archetype?: string[] | null;
 }
 
 export type MarkerTag = 'decision' | 'recovery' | 'neutral' | 'mistake' | 'win' | 'other';
@@ -360,6 +364,8 @@ export interface ReplayMarker {
   id: string;
   /** Seconds into the replay, when the user knows it. null = unspecified. */
   atSec: number | null;
+  /** Optional end of a marked range (R21); null or absent = a single point. Never before atSec. */
+  endSec?: number | null;
   tag: MarkerTag;
   text: string;
 }
@@ -390,6 +396,90 @@ export interface BotAttempt {
 }
 
 /* ------------------------------------------------------------------ */
+/* Planning around the generated plan (R23, R33, R35, R38)             */
+/* ------------------------------------------------------------------ */
+
+/** Repeat rule for a pinned plan drill. 'mwf' = Monday, Wednesday and Friday from `date` onward. */
+export type PlanPinRepeat = 'none' | 'mwf';
+
+export interface PlanPin {
+  id: string;
+  /** Local date key YYYY-MM-DD the drill is pinned to (first day for 'mwf'). */
+  date: string;
+  drillId: string;
+  repeat: PlanPinRepeat;
+  createdAt: string;
+}
+
+/** A planned drill the player skipped on `date`, optionally moved to another date. */
+export interface PlanSkip {
+  id: string;
+  date: string;
+  drillId: string;
+  /** Local date key it was moved to, or null when it was just skipped. */
+  movedTo: string | null;
+  createdAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Session templates (R03)                                             */
+/* ------------------------------------------------------------------ */
+
+export interface SessionTemplate {
+  id: string;
+  name: string;
+  drillIds: string[];
+  createdAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Crew / scrim log (R19)                                              */
+/* ------------------------------------------------------------------ */
+
+export interface Scrim {
+  id: string;
+  /** ISO timestamp of the session. */
+  at: string;
+  opponent: string;
+  /** Free-text score, e.g. "2-1". */
+  score: string;
+  note: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Season rollover archive (R17)                                       */
+/* ------------------------------------------------------------------ */
+
+export interface SeasonArchive {
+  id: string;
+  label: string;
+  archivedAt: string;
+  rankedSets: number;
+  wins: number;
+  losses: number;
+  /** Latest synced ranked 1v1 rating at archive time, or null when nothing was synced. */
+  lastRating: number | null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pre-ranked checklist (R12)                                          */
+/* ------------------------------------------------------------------ */
+
+export const PRE_RANKED_CHECKLIST_ITEMS = ['warmup', 'stopping-rule', 'water'] as const;
+export type PreRankedChecklistItem = (typeof PRE_RANKED_CHECKLIST_ITEMS)[number];
+export const PRE_RANKED_CHECKLIST_LABELS: Record<PreRankedChecklistItem, string> = {
+  warmup: 'Warm-up done',
+  'stopping-rule': 'Stopping rule set',
+  water: 'Water within reach',
+};
+
+export interface PreRankedChecklist {
+  /** Local date key YYYY-MM-DD. */
+  date: string;
+  items: Record<PreRankedChecklistItem, boolean>;
+}
+
+/* ------------------------------------------------------------------ */
 /* Weekly calendar: in-app reminders (never system notifications)      */
 /* ------------------------------------------------------------------ */
 
@@ -416,6 +506,8 @@ export interface Reminder {
   repeat: ReminderRepeat;
   /** ISO timestamp when ticked off; ticking counts for that local day only. null = not done. */
   doneAt: string | null;
+  /** Optional drill this reminder is tied to (R36); opening the reminder opens that drill. */
+  drillId?: string | null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -519,6 +611,8 @@ export interface GuideSection {
   /** Optional one-line introduction to the section. */
   lead?: string;
   blocks: GuideBlock[];
+  /** Drills this section links to with a "Try it in Train" button (R54). */
+  drillIds?: string[];
 }
 
 /** A long-form guide shown in Help. Community guides are not verified here. */
@@ -604,13 +698,25 @@ export interface RosterCache {
   legends: LiveLegend[];
 }
 
-/** Selectable colour themes. Midnight (dark) is the default; Arena is the sharp, game-like one; paper is the light one. */
-export const THEME_IDS = ['midnight', 'noir', 'arena', 'paper'] as const;
+/** Selectable colour themes. Midnight (dark) is the default; Arena is the sharp, game-like one; paper is the light one; contrast is high-contrast (R72). */
+export const THEME_IDS = ['midnight', 'noir', 'arena', 'paper', 'contrast'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 export const DEFAULT_THEME: ThemeId = 'midnight';
 
 export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && (THEME_IDS as readonly string[]).includes(value);
+}
+
+export const FONT_SIZES = ['compact', 'comfortable', 'large'] as const;
+export type FontSize = (typeof FONT_SIZES)[number];
+export const FONT_SIZE_LABELS: Record<FontSize, string> = {
+  compact: 'Compact',
+  comfortable: 'Comfortable',
+  large: 'Large',
+};
+
+export function isFontSize(value: unknown): value is FontSize {
+  return typeof value === 'string' && (FONT_SIZES as readonly string[]).includes(value);
 }
 
 export interface Settings {
@@ -620,6 +726,16 @@ export interface Settings {
   brawlhallaId: number | null;
   /** Colour theme chosen in Settings → Appearance. Stored locally with the rest of the state. */
   theme: ThemeId;
+  /** Base text size chosen in Settings → Appearance (R71). */
+  fontSize: FontSize;
+  /** Plain-language mode for technical labels (R78). */
+  plainLanguage: boolean;
+  /** Larger click targets on the phone tab bar (R80). */
+  largeTargets: boolean;
+  /** Optional synthesised chime for timers and due reminders while the app is open (R07, R40). Off by default. */
+  chime: boolean;
+  /** Keyboard shortcut overrides keyed by shortcut id (R90); an absent id uses its default key. */
+  shortcuts: Record<string, string>;
 }
 
 /** Everything that gets persisted. Stored locally; exported through backup.ts. */
@@ -653,6 +769,26 @@ export interface PersistedState {
   statsSyncs: BrawlhallaSync[];
   /** Last legend roster fetched from the Brawlhalla API; null = use the bundled roster. */
   rosterCache: RosterCache | null;
+  /** Drills pinned to a day (or rotating Mon/Wed/Fri) on top of the generated plan. */
+  planPins: PlanPin[];
+  /** Planned drills skipped or moved to another day. */
+  planSkips: PlanSkip[];
+  /** Local date keys marked as rest days; the generated plan is empty on them. */
+  restDays: string[];
+  /** User-defined drill sets that can be loaded in Train. */
+  sessionTemplates: SessionTemplate[];
+  /** Crew / scrim results typed in by the player. */
+  scrims: Scrim[];
+  /** Local season rollover archives. */
+  seasonArchives: SeasonArchive[];
+  /** Pre-ranked checklists ticked on a local day. */
+  preRankedChecklists: PreRankedChecklist[];
+  /** Local date key of the last week for which the weekly review prompt was dismissed. */
+  weeklyReviewSeen: string | null;
+  /** Ids of dismissible view tours already seen (R96) and the first-sessions walkthrough (R10). */
+  toursSeen: string[];
+  /** App version whose "What's new" card was dismissed (R92). */
+  seenWhatsNew: string | null;
   settings: Settings;
   updatedAt: string;
 }
@@ -675,7 +811,26 @@ export function createEmptyState(now: Date): PersistedState {
     leaderboardSnapshots: [],
     statsSyncs: [],
     rosterCache: null,
-    settings: { reduceMotion: false, brawlhallaId: null, theme: DEFAULT_THEME },
+    planPins: [],
+    planSkips: [],
+    restDays: [],
+    sessionTemplates: [],
+    scrims: [],
+    seasonArchives: [],
+    preRankedChecklists: [],
+    weeklyReviewSeen: null,
+    toursSeen: [],
+    seenWhatsNew: null,
+    settings: {
+      reduceMotion: false,
+      brawlhallaId: null,
+      theme: DEFAULT_THEME,
+      fontSize: 'comfortable',
+      plainLanguage: false,
+      largeTargets: false,
+      chime: false,
+      shortcuts: {},
+    },
     updatedAt: now.toISOString(),
   };
 }

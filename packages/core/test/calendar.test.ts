@@ -92,7 +92,7 @@ describe('reminders', () => {
     const built = buildReminder({ date: '2026-12-25', time: '19:00', label: '  Review the set  ' }, 'r1', NOW);
     expect(built).toEqual({
       ok: true,
-      reminder: { id: 'r1', date: '2026-12-25', time: '19:00', label: 'Review the set', repeat: 'none', doneAt: null },
+      reminder: { id: 'r1', date: '2026-12-25', time: '19:00', label: 'Review the set', repeat: 'none', doneAt: null, drillId: null },
     });
     const weekly = buildReminder({ date: '2026-12-25', time: '19:00', label: 'Warm-up', repeat: 'weekly' }, 'r2', NOW);
     expect(weekly.ok && weekly.reminder.repeat).toBe('weekly');

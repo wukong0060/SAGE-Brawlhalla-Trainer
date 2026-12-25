@@ -4,8 +4,12 @@ import {
   DIMENSIONS,
   DIMENSION_LABELS,
   activityByDay,
+  allDimensionTrends,
+  compareWeeks,
+  eloMilestones,
   eloTrend,
   latestSync,
+  localDateKey,
   ratingDelta,
   topLegendStats,
   allResults,
@@ -15,6 +19,7 @@ import {
   latestAssessment,
   longestStreak,
   milestones,
+  trendGlyph,
   weeklySummary,
   type EloTrendRange,
 } from '@sage-forge/core';
@@ -22,7 +27,9 @@ import { BOT_TIERS, DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Button, Card, EmptyState, Pill, ProgressMeter, Stat } from '../shared/ui';
-import { ActivityStrip, DimensionBars, EloRangePicker, EloTrendChart, RadarChart, WeekBars } from '../shared/charts';
+import { ActivityStrip, DimensionBars, EloRangePicker, EloTrendChart, RadarChart, SmallMultiples, WeekBars } from '../shared/charts';
+import { HelpLink } from '../shared/helpLink';
+import { pickPlain } from '../shared/plain';
 import { LegendPortrait } from '../shared/legend';
 import { WeaponList } from '../shared/weapon';
 import { dateKeyLabel, formatMinutes, formatPercent, pluralize, qualityLabel, relativeDay, shortDateTime, weekdayShort } from '../shared/format';
@@ -34,6 +41,7 @@ const MINUTES = minutesByDrill();
 
 export function Progress({ go }: { go: Go }) {
   const { state, legends: roster } = useForge();
+  const plain = state.settings.plainLanguage;
   const now = useMemo(() => new Date(), [state.updatedAt]);
   const [eloRange, setEloRange] = useState<EloTrendRange>('all');
   const summary = weeklySummary(state, now, MINUTES);
@@ -44,6 +52,8 @@ export function Progress({ go }: { go: Go }) {
     return { key, label: weekdayShort(key), minutes: day?.minutes ?? 0, active: day?.active ?? false, title: `${key}: ${formatMinutes(day?.minutes ?? 0)}` };
   });
   const averages = dimensionAverages(state, now, 14);
+  const comparison = compareWeeks(state, now, MINUTES);
+  const trends = allDimensionTrends(state, now, 14);
   const assessment = latestAssessment(state.assessments);
   const results = allResults(state.sessions);
   const marks = milestones(state);
@@ -65,7 +75,7 @@ export function Progress({ go }: { go: Go }) {
         </div>
       </Card>
 
-      <Card className="span-4" eyebrow="Five weeks" title="Practice rhythm">
+      <Card className="span-4" eyebrow="Five weeks" title="Practice rhythm" action={<HelpLink go={go} anchor="help-views" label="About the practice rhythm chart" />}>
         <ActivityStrip activity={activity} keys={stripKeys} />
         <p className="small muted" style={{ marginTop: 10 }}>
           Each square is a day. Brighter means more was logged that day — drills, ranked sets and review notes all count. Empty squares are days with
@@ -88,7 +98,7 @@ export function Progress({ go }: { go: Go }) {
 
       <PatternsCard />
 
-      <Card className="span-6" eyebrow="Logged drills · last 14 days" title="Self-rated quality by area">
+      <Card className="span-6" eyebrow="Logged drills · last 14 days" title={pickPlain(plain, 'How you rated your drills, by area', 'Self-rated quality by area')}>
         <DimensionBars values={averages} />
         <ul className="list" style={{ marginTop: 10 }}>
           {DIMENSIONS.map((d) => {
@@ -106,7 +116,7 @@ export function Progress({ go }: { go: Go }) {
                 </div>
                 {t.delta !== null && (
                   <Pill tone={t.delta > 0 ? 'good' : t.delta < 0 ? 'danger' : 'default'}>
-                    {t.delta > 0 ? '+' : ''}
+                    {trendGlyph(t.delta)} {t.delta > 0 ? '+' : ''}
                     {t.delta.toFixed(1)}
                   </Pill>
                 )}
@@ -116,7 +126,63 @@ export function Progress({ go }: { go: Go }) {
         </ul>
       </Card>
 
-      <Card className="span-6" eyebrow="Comparison" title="Self-report vs logged practice">
+      <Card className="span-6" eyebrow="Small multiples · last 14 days" title={pickPlain(plain, 'Daily ratings, one chart per area', 'Daily quality, one chart per area')}>
+        <SmallMultiples series={trends} />
+        <p className="small muted" style={{ marginTop: 10 }}>
+          Each chart plots the average self-rated quality for that area on days you logged a drill in it, on the same 1-5 scale. Days with nothing
+          logged are left blank. The top line is 5, the dashed line is 1.
+        </p>
+      </Card>
+
+      <Card className="span-6" eyebrow="Week by week" title="This week compared with last week">
+        {(() => {
+          const c = comparison.current;
+          const p = comparison.previous;
+          const change = (d: number, text: string) => ({ d, text: d === 0 ? 'No change' : `${trendGlyph(d)} ${text}` });
+          const rows = [
+            { label: 'Practice time', cur: formatMinutes(c.minutes), prev: formatMinutes(p.minutes), ...change(c.minutes - p.minutes, `${c.minutes - p.minutes > 0 ? '+' : '-'}${formatMinutes(Math.abs(c.minutes - p.minutes))}`) },
+            { label: 'Sessions', cur: String(c.sessions), prev: String(p.sessions), ...change(c.sessions - p.sessions, `${c.sessions - p.sessions > 0 ? '+' : ''}${c.sessions - p.sessions}`) },
+            { label: 'Active days', cur: String(c.activeDays), prev: String(p.activeDays), ...change(c.activeDays - p.activeDays, `${c.activeDays - p.activeDays > 0 ? '+' : ''}${c.activeDays - p.activeDays}`) },
+            { label: 'Drills logged', cur: String(c.drills), prev: String(p.drills), ...change(c.drills - p.drills, `${c.drills - p.drills > 0 ? '+' : ''}${c.drills - p.drills}`) },
+            { label: 'Ranked sets', cur: `${c.rankedSets} (${c.wins}-${c.losses})`, prev: `${p.rankedSets} (${p.wins}-${p.losses})`, ...change(c.rankedSets - p.rankedSets, `${c.rankedSets - p.rankedSets > 0 ? '+' : ''}${c.rankedSets - p.rankedSets}`) },
+            { label: 'Review notes', cur: String(c.notes), prev: String(p.notes), ...change(c.notes - p.notes, `${c.notes - p.notes > 0 ? '+' : ''}${c.notes - p.notes}`) },
+          ];
+          return (
+            <>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Measure</th>
+                      <th>This week</th>
+                      <th>Last week</th>
+                      <th>Change</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.label}>
+                        <td>{r.label}</td>
+                        <td className="mono">{r.cur}</td>
+                        <td className="mono">{r.prev}</td>
+                        <td>
+                          <Pill tone={r.d === 0 ? 'default' : r.d > 0 ? 'good' : 'danger'}>{r.text}</Pill>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="small muted" style={{ marginTop: 10 }}>
+                This week started {dateKeyLabel(c.startKey, now)}; last week started {dateKeyLabel(p.startKey, now)}. Weeks run Monday to Sunday and
+                count local logs only.
+              </p>
+            </>
+          );
+        })()}
+      </Card>
+
+      <Card className="span-6" eyebrow="Comparison" title={pickPlain(plain, 'Your check-in compared with your drill ratings', 'Self-report vs logged practice')}>
         {assessment ? (
           <div className="row" style={{ alignItems: 'center', gap: 20 }}>
             <div style={{ width: 'min(270px, 100%)' }}>
@@ -192,6 +258,7 @@ export function Progress({ go }: { go: Go }) {
           }
           const d = ratingDelta(state.statsSyncs, id, 'ranked_1v1');
           const trend = eloTrend(state.statsSyncs, id, 'ranked_1v1', { now, range: eloRange });
+          const eloMarks = eloMilestones(state.statsSyncs, id);
           const legends = topLegendStats(last.snapshot, 5);
           return (
             <div className="stack">
@@ -206,23 +273,35 @@ export function Progress({ go }: { go: Go }) {
                   <span className="label">Elo trend · ranked 1v1</span>
                   <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
                     <span className="small muted">
-                      <i className="elo-key" style={{ background: 'var(--elo-up)' }} /> green = gained
-                      <i className="elo-key" style={{ background: 'var(--elo-down)', marginLeft: 10 }} /> red = dropped
+                      <i className="elo-key" style={{ background: 'var(--elo-up)' }} /> ▲ green = gained
+                      <i className="elo-key" style={{ background: 'var(--elo-down)', marginLeft: 10 }} /> ▼ red = dropped
                     </span>
                     <EloRangePicker value={eloRange} onChange={setEloRange} />
+                    <HelpLink go={go} anchor="help-data" label="About Elo trend data" />
                   </div>
                 </div>
                 {trend ? (
                   <>
                     <EloTrendChart
                       points={trend.points}
+                      milestones={eloMarks}
                       ariaLabel={`Elo trend for ${eloRange === 'all' ? 'all saved syncs' : `the last ${eloRange} days`} across ${pluralize(trend.points.length, 'sync')}: from ${trend.from} to ${trend.to}, ${pluralize(trend.gains, 'gain')} and ${pluralize(trend.drops, 'drop')}. Green segments are gains, red segments are drops.`}
                     />
                     <div className="small muted">
-                      {trend.delta >= 0 ? '+' : ''}
+                      {trendGlyph(trend.delta)} {trend.delta >= 0 ? '+' : ''}
                       {trend.delta} Elo {eloRange === 'all' ? 'since the first sync' : `over the last ${eloRange} days`} ({trend.from} → {trend.to}), across{' '}
                       {pluralize(trend.points.length, 'sync')}.
                     </div>
+                    {eloMarks.length > 0 && (
+                      <div className="small muted" style={{ marginTop: 2 }}>
+                        Milestones crossed (from synced snapshots, every 100 Elo):{' '}
+                        {eloMarks
+                          .slice(-6)
+                          .map((m) => `${m.threshold} ${m.direction === 'up' ? '▲' : '▼'} (${dateKeyLabel(localDateKey(new Date(m.at)), now)})`)
+                          .join(', ')}
+                        . Triangle markers on the line show the sync that crossed them.
+                      </div>
+                    )}
                   </>
                 ) : (
                   <p className="small muted elo-empty" style={{ margin: 0 }}>

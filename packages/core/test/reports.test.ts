@@ -194,7 +194,7 @@ function sampleState(): PersistedState {
       { id: 'g1', metric: 'sessions-week', target: 3, dimension: null, deadline: '2026-12-27', createdAt: '2026-12-21T09:00:00.000Z' },
       { id: 'g2', metric: 'elo', target: 1300, dimension: null, deadline: null, createdAt: '2026-12-21T09:05:00.000Z' },
     ],
-    settings: { reduceMotion: true, brawlhallaId: 1234567, theme: 'noir' },
+    settings: { reduceMotion: true, brawlhallaId: 1234567, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, shortcuts: {} },
   };
 }
 
@@ -252,12 +252,12 @@ describe('ranked sets CSV', () => {
     const state = sampleState();
     const rows = rankedSetRows(state);
     expect(rows).toHaveLength(3);
-    expect(rows[1]).toEqual(['2026-12-22T18:10:00.000Z', 'rs1', 'ranked-1v1', 'win', 'bodvar', 'hattori', '+Opp | one', '3-1', 4, '']);
+    expect(rows[1]).toEqual(['2026-12-22T18:10:00.000Z', 'rs1', 'ranked-1v1', 'win', 'bodvar', 'hattori', '+Opp | one', '3-1', 4, '', '']);
     const out = buildRankedSetsCsv(state, NOW);
     expect(out.fileName).toBe('sage-forge-ranked-sets-2026-12-24.csv');
     expect(out.text).toContain('"\'+Opp | one"');
     expect(out.text).toContain('"\'@SUM(A1)"');
-    expect(out.text).toContain(',"\'@SUM(A1)"\r\n');
+    expect(out.text).toContain(',"\'@SUM(A1)",""\r\n');
   });
 });
 
@@ -409,9 +409,9 @@ describe('reminders CSV', () => {
 
   it('writes a header and one row per reminder, sorted by date, time and id', () => {
     const rows = reminderRows(state);
-    expect(rows[0]).toEqual(['date', 'time', 'label', 'repeat', 'done', 'done_at']);
-    expect(rows[1]).toEqual(['2026-12-24', '18:00', 'Review replay', 'Every week on this day', 'no', '']);
-    expect(rows[2]).toEqual(['2026-12-25', '09:00', '=Check, "notes"', 'Just this day', 'yes', '2026-12-25T09:05:00.000Z']);
+    expect(rows[0]).toEqual(['date', 'time', 'label', 'repeat', 'done', 'done_at', 'drill_id']);
+    expect(rows[1]).toEqual(['2026-12-24', '18:00', 'Review replay', 'Every week on this day', 'no', '', '']);
+    expect(rows[2]).toEqual(['2026-12-25', '09:00', '=Check, "notes"', 'Just this day', 'yes', '2026-12-25T09:05:00.000Z', '']);
   });
 
   it('produces a quoted, injection-safe CSV file', () => {
@@ -419,9 +419,9 @@ describe('reminders CSV', () => {
     expect(out.fileName).toBe('sage-forge-reminders-2026-12-24.csv');
     expect(out.mime).toBe('text/csv');
     const lines = out.text.split('\r\n');
-    expect(lines[0]).toBe('"date","time","label","repeat","done","done_at"');
-    expect(lines[1]).toBe('"2026-12-24","18:00","Review replay","Every week on this day","no",""');
-    expect(lines[2]).toBe('"2026-12-25","09:00","\x27=Check, ""notes""","Just this day","yes","2026-12-25T09:05:00.000Z"');
+    expect(lines[0]).toBe('"date","time","label","repeat","done","done_at","drill_id"');
+    expect(lines[1]).toBe('"2026-12-24","18:00","Review replay","Every week on this day","no","",""');
+    expect(lines[2]).toBe('"2026-12-25","09:00","\x27=Check, ""notes""","Just this day","yes","2026-12-25T09:05:00.000Z",""');
     expect(lines[3]).toBe('');
   });
 

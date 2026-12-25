@@ -1,0 +1,95 @@
+import { APP_VERSION } from './types';
+
+/* ------------------------------------------------------------------ */
+/* "What's new" card after an update (R92)                             */
+/* ------------------------------------------------------------------ */
+
+export interface WhatsNew {
+  version: string;
+  items: string[];
+}
+
+/**
+ * Short, plain-language notes for the version that introduced them. The Home
+ * card shows the newest entry until the player dismisses it; the full list
+ * stays in Help → Changelog on this page of the repository.
+ */
+export const WHATS_NEW: readonly WhatsNew[] = [
+  {
+    version: '3.0.0-remake.15',
+    items: [
+      'Train: drill variants, rotation mode, session templates, bot-gate pass dates and a synthesised timer chime you can switch on.',
+      'Ranked: a pre-ranked checklist, a stopping-rule warning while a session is open, opponent tags, season archives and a crew / scrim log.',
+      'Replays: marker ranges that loop in the viewer, suggested tag chips, compare with the previous review, a shortcut sheet and a review streak.',
+      'Plan: pin a drill to a day, rotate Mon/Wed/Fri, skip or move a block, mark rest days and link reminders to a drill.',
+      'Home and Progress: weekly digest, milestones, rest-week summary, week comparison and small-multiple area trends.',
+      'Settings: font size, high-contrast theme, plain-language mode, larger phone targets, shortcut remapping, an export-everything button and a data repair log.',
+    ],
+  },
+  {
+    version: '3.0.0-remake.14',
+    items: ['Tracker comparisons, goals, event debriefs, the weekly calendar and reminders, four themes and the replay viewer.'],
+  },
+];
+
+/** The entry to show after an update, or null once it was dismissed. */
+export function whatsNewFor(seenVersion: string | null): WhatsNew | null {
+  const latest = WHATS_NEW[0];
+  if (!latest || latest.version !== APP_VERSION) return null;
+  return seenVersion === latest.version ? null : latest;
+}
+
+/* ------------------------------------------------------------------ */
+/* Keyboard shortcuts (R90, R99)                                       */
+/* ------------------------------------------------------------------ */
+
+export interface ShortcutDef {
+  id: string;
+  label: string;
+  /** Single key pressed without modifiers, e.g. "?" or "2". */
+  defaultKey: string;
+  /** View this shortcut opens, when it is a navigation shortcut. */
+  view?: string;
+}
+
+export const SHORTCUT_DEFS: readonly ShortcutDef[] = [
+  { id: 'sheet', label: 'Open or close the shortcut sheet', defaultKey: '?' },
+  { id: 'home', label: 'Go to Home', defaultKey: '1', view: 'today' },
+  { id: 'train', label: 'Go to Train', defaultKey: '2', view: 'train' },
+  { id: 'lab', label: 'Go to Lab', defaultKey: '3', view: 'lab' },
+  { id: 'ranked', label: 'Go to Ranked', defaultKey: '4', view: 'ranked' },
+  { id: 'tracker', label: 'Go to Tracker', defaultKey: '5', view: 'tracker' },
+  { id: 'review', label: 'Go to Review', defaultKey: '6', view: 'review' },
+  { id: 'replays', label: 'Go to Replays', defaultKey: '7', view: 'replays' },
+  { id: 'progress', label: 'Go to Progress', defaultKey: '8', view: 'progress' },
+  { id: 'library', label: 'Go to Library', defaultKey: '9', view: 'library' },
+  { id: 'help', label: 'Go to Help', defaultKey: 'h', view: 'help' },
+  { id: 'settings', label: 'Go to Settings', defaultKey: 's', view: 'settings' },
+];
+
+/** Saved overrides when valid, defaults otherwise; a duplicate key keeps the earlier shortcut. */
+export function resolveShortcuts(overrides: Readonly<Record<string, string>>): Record<string, string> {
+  const out: Record<string, string> = {};
+  const used = new Set<string>();
+  for (const def of SHORTCUT_DEFS) {
+    const candidate = overrides[def.id];
+    const key = typeof candidate === 'string' && /^[a-z0-9?]$/i.test(candidate) && !used.has(candidate.toLowerCase()) ? candidate : def.defaultKey;
+    if (used.has(key.toLowerCase())) {
+      out[def.id] = def.defaultKey;
+      used.add(def.defaultKey.toLowerCase());
+    } else {
+      out[def.id] = key;
+      used.add(key.toLowerCase());
+    }
+  }
+  return out;
+}
+
+/** Which shortcut id a pressed key triggers, if any. */
+export function shortcutForPressed(resolved: Readonly<Record<string, string>>, pressed: string): ShortcutDef | null {
+  const key = pressed.toLowerCase();
+  for (const def of SHORTCUT_DEFS) {
+    if ((resolved[def.id] ?? def.defaultKey).toLowerCase() === key) return def;
+  }
+  return null;
+}

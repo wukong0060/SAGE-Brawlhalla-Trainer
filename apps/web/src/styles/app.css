@@ -3473,3 +3473,376 @@ kbd {
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* ================================================================== */
+/* 3.0.0-remake.15: inline help links, tours, shortcut sheet, print,   */
+/* small multiples, chart data tables, accessibility and big targets   */
+/* ================================================================== */
+
+/* ---- Inline "?" help link (R93) ---- */
+.help-link {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.help-link:hover {
+  color: var(--text);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+/* ---- Guided tours and shortcut sheet (R96, R10, R99) ---- */
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 6, 10, 0.62);
+  animation: tour-fade 160ms ease-out both;
+}
+.tour-card {
+  width: min(460px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-2, var(--shadow-1));
+  animation: tour-rise 200ms ease-out both;
+}
+.shortcut-sheet {
+  width: min(520px, 100%);
+}
+.shortcut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.shortcut-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+}
+.shortcut-list kbd {
+  flex: none;
+  min-width: 30px;
+  text-align: center;
+}
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tour-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Printable practice sheet and guide (R60, R79) ---- */
+.print-area {
+  display: none;
+}
+html.is-printing body > *:not(.print-area) {
+  display: none !important;
+}
+html.is-printing body > .print-area {
+  display: block;
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: 11pt;
+  line-height: 1.45;
+  color: #000;
+  background: #fff;
+}
+@media print {
+  html.is-printing body > *:not(.print-area) {
+    display: none !important;
+  }
+  html.is-printing body > .print-area {
+    display: block;
+    color: #000;
+    background: #fff;
+  }
+}
+
+/* ---- Rotation steps (R02) ---- */
+.rotation-steps {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.rotation-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-2);
+}
+.rotation-steps li.is-current {
+  color: var(--text);
+  font-weight: 600;
+}
+.rotation-steps li.is-done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* ---- Replays shortcut sheet and compare-with-previous (R28, R30) ---- */
+.replay-shortcuts,
+.replay-compare {
+  margin-top: 10px;
+  font-size: 0.86rem;
+  color: var(--text-2);
+}
+.replay-shortcuts summary,
+.replay-compare summary {
+  cursor: pointer;
+  color: var(--text-2);
+}
+.replay-shortcuts[open] summary,
+.replay-compare[open] summary {
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+/* ---- Chart data tables behind the Elo graph and heatmap (R74, R16) ---- */
+.chart-data {
+  margin-top: 6px;
+  font-size: 0.84rem;
+}
+.chart-data summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.chart-data summary:hover {
+  color: var(--text);
+}
+.chart-data .table {
+  margin-top: 6px;
+}
+
+/* ---- Small multiples (R41) ---- */
+.small-multiples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .small-multiples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.small-multiple {
+  margin: 0;
+  padding: 8px 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+}
+.small-multiple figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.small-multiple-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* ---- Library search across articles, guides and file types (R53) ---- */
+.lib-search-results {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---- Help: Try it in Train, network table, What's new anchor (R54, R97, R92) ---- */
+.guide-try {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.help-network {
+  margin-top: 16px;
+}
+.help-network-table caption {
+  text-align: left;
+  padding: 4px 0 8px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.help-network-table code {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.anchor-target {
+  display: block;
+  height: 0;
+  scroll-margin-top: 80px;
+}
+
+/* ---- Settings: toggles, repair log, shortcut remap, font size ---- */
+.settings-toggle {
+  gap: 10px;
+}
+.repair-log {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+  gap: 4px;
+}
+.shortcut-remap .item {
+  gap: 8px;
+  align-items: center;
+}
+.shortcut-remap .help-kbd {
+  min-width: 34px;
+}
+
+/* ---- Calendar adjust-day list and rest days (R33, R35, R38) ---- */
+.cal-adjust {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+.cal-adjust summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.cal-adjust-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.cal-adjust-list .item {
+  padding: 3px 0;
+  gap: 6px;
+}
+.whats-new-card {
+  border-color: var(--accent-line);
+}
+
+/* ---- Focus-visible outlines (R73, R77) ---- */
+.cal-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cal-reminder-main input:focus-visible,
+.settings-toggle input:focus-visible,
+.cal-day input:focus-visible,
+.cal-day summary:focus-visible,
+.chart-data summary:focus-visible,
+.replay-shortcuts summary:focus-visible,
+.replay-compare summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tabbar .tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.tour-card:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+/* ---- Reduced motion for tours, newer cards and line draw-in (R75) ---- */
+@media (prefers-reduced-motion: reduce) {
+  .tour-backdrop,
+  .tour-card,
+  .view-enter > *,
+  .elo-chart line,
+  .elo-chart circle,
+  .small-multiple polyline {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-reduce-motion='true'] .tour-backdrop,
+:root[data-reduce-motion='true'] .tour-card,
+:root[data-reduce-motion='true'] .view-enter > *,
+:root[data-reduce-motion='true'] .elo-chart line,
+:root[data-reduce-motion='true'] .small-multiple polyline {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-reduce-motion='true'] * {
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion='true']) .elo-chart line[stroke-width='2.4'],
+  :root:not([data-reduce-motion='true']) .small-multiple polyline {
+    animation: draw-line 420ms ease-out both;
+  }
+}
+@keyframes draw-line {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Larger phone tap targets (R80) ---- */
+@media (max-width: 900px) {
+  html[data-large-targets='true'] .tabbar {
+    padding-top: 8px;
+  }
+  html[data-large-targets='true'] .tabbar .tab {
+    min-height: 56px;
+    padding: 10px 2px;
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+  html[data-large-targets='true'] .btn {
+    min-height: 44px;
+  }
+  html[data-large-targets='true'] .input,
+  html[data-large-targets='true'] .select {
+    min-height: 44px;
+  }
+  html[data-large-targets='true'] .help-link {
+    width: 32px;
+    height: 32px;
+  }
+  html[data-large-targets='true'] .pill {
+    min-height: 30px;
+  }
+}

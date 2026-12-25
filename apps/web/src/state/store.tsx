@@ -3,31 +3,47 @@ import {
   APP_VERSION,
   DEFAULT_STOPPING_RULE,
   MAX_STATS_SYNCS,
+  addDrillToWeek,
   appendDrillResult,
-  capSyncs,
-  backupFileName,
-  backupToText,
+  archiveSeason as archiveSeasonState,
+  buildAllExports,
   buildDrillResult,
   buildEventDebrief,
   buildReminder,
+  buildScrim,
+  buildSessionTemplate,
   buildSidecar,
   buildTrainingGoal,
+  capSyncs,
+  backupFileName,
+  backupToText,
   clearSection as clearSectionState,
   createBackup,
   createEmptyState,
   createMemoryStore,
   defaultIdFactory,
+  diffRoster,
+  dismissWhatsNew as dismissWhatsNewState,
+  isFontSize,
   isReminderDoneOn,
   isThemeId,
   latestAssessment,
   loadState,
   localDateKey,
+  markTourSeen,
+  markWeeklyReviewSeen,
   mergeLegendRoster,
   openRankedSession,
+  removePlanPin,
+  removePlanSkip,
   restoreFromText,
+  sanitizeArchetypeTags,
   sanitizeStoppingRule,
   saveState,
   scoreAssessment,
+  setChecklistItem,
+  setRestDay,
+  skipPlanDrill,
   TRACKED_PLAYERS_MAX,
   type AssessmentAnswers,
   type BrawlhallaMode,
@@ -38,18 +54,24 @@ import {
   type DrillResult,
   type EndReason,
   type EventDraft,
+  type ExportFile,
+  type FontSize,
   type Goal,
   type KeyValueStore,
   type LeaderboardSnapshot,
   type LegendRecord,
   type PersistedState,
+  type PlanPinRepeat,
   type PlayMode,
+  type PreRankedChecklistItem,
   type Profile,
   type ProfileDraft,
   type RankedSession,
   type RankedSet,
   type ReminderInput,
   type ReplayNote,
+  type RosterDiff,
+  type ScrimDraft,
   type StoppingRule,
   type ThemeId,
   type TrackedPlayer,
@@ -57,7 +79,7 @@ import {
   type TrackerRegion,
   type TrainingGoalDraft,
 } from '@sage-forge/core';
-import { LEGENDS } from '@sage-forge/content';
+import { DRILLS, LEGENDS, minutesByDrill } from '@sage-forge/content';
 import { fetchBrawlhallaLeaderboard, fetchBrawlhallaStats, fetchLiveLegends } from './brawlhallaClient';
 
 /* ------------------------------------------------------------------ */
@@ -94,6 +116,8 @@ export interface RankedSetInput {
   scoreLine: string;
   tilt: number;
   note: string;
+  /** Player-described opponent tags (R14); optional. */
+  archetype?: readonly string[];
 }
 
 export interface ForgeStore {
@@ -104,6 +128,8 @@ export interface ForgeStore {
   loadError: string | null;
   /** Non-fatal warning from loading (e.g. repaired data). */
   bootWarning: string | null;
+  /** What the last load repaired, for the data repair log (R65); session-only. */
+  bootRepairs: readonly string[];
   /** True when the last write to storage failed. */
   saveFailed: boolean;
   update: (mutator: (state: PersistedState, now: Date) => PersistedState) => void;
@@ -137,8 +163,14 @@ export interface ForgeStore {
   fetchLeaderboard: (bracket: TrackerBracket, region?: TrackerRegion) => Promise<{ ok: true; count: number; fetchedAt: string; region: TrackerRegion } | { ok: false; error: string }>;
   clearLeaderboard: (bracket: TrackerBracket) => void;
   setReduceMotion: (value: boolean) => void;
-  /** Colour theme (dark Midnight by default, Noir, Arena, or light Blueprint paper). */
+  /** Colour theme (dark Midnight by default, Noir, Arena, light Blueprint paper or high-contrast). */
   setTheme: (value: ThemeId) => void;
+  setFontSize: (value: FontSize) => void;
+  setPlainLanguage: (value: boolean) => void;
+  setLargeTargets: (value: boolean) => void;
+  setChime: (value: boolean) => void;
+  setShortcut: (id: string, key: string) => void;
+  resetShortcuts: () => void;
   /** Remember (or forget) the player's Brawlhalla id. Does not make a network request. */
   setBrawlhallaId: (id: number | null) => void;
   /** Explicit user-triggered lookup. The only network call in the app. */
@@ -149,8 +181,29 @@ export interface ForgeStore {
   /** When the legend roster was last fetched from the API; null = bundled snapshot only. */
   rosterFetchedAt: string | null;
   /** Explicit user-triggered fetch of the static legend list (stats + weapons). */
-  refreshLegends: () => Promise<{ ok: true; count: number; fetchedAt: string } | { ok: false; error: string }>;
+  refreshLegends: () => Promise<{ ok: true; count: number; fetchedAt: string; diff: RosterDiff } | { ok: false; error: string }>;
   exportBackup: () => { fileName: string; text: string };
+  /** Every export at once (R63), built from local state on the player's press. */
+  exportEverything: () => ExportFile[];
+  /** Plan edits (R23, R33, R35, R38). Nothing changes unless the player presses the control. */
+  planAddDrill: (drillId: string, date: string, repeat?: PlanPinRepeat) => { ok: true } | { ok: false; error: string };
+  planRemovePin: (pinId: string) => void;
+  planSkipDrill: (date: string, drillId: string, movedTo: string | null) => { ok: true } | { ok: false; error: string };
+  planRemoveSkip: (skipId: string) => void;
+  planSetRestDay: (date: string, rest: boolean) => { ok: true } | { ok: false; error: string };
+  /** Session templates (R03). */
+  saveSessionTemplate: (input: { name: string; drillIds: readonly string[] }) => { ok: true; id: string } | { ok: false; error: string };
+  deleteSessionTemplate: (id: string) => void;
+  /** Crew / scrim log (R19), typed in by the player. */
+  addScrim: (draft: ScrimDraft) => { ok: true; id: string } | { ok: false; error: string };
+  deleteScrim: (id: string) => void;
+  /** Pre-ranked checklist (R12). */
+  setChecklistItem: (date: string, item: PreRankedChecklistItem, value: boolean) => void;
+  /** Season rollover archive (R17). */
+  archiveSeason: (label: string) => { ok: true; label: string } | { ok: false; error: string };
+  markTourSeen: (tourId: string) => void;
+  markWeeklyReviewSeen: (weekKey: string) => void;
+  dismissWhatsNew: () => void;
   exportSidecar: (note: ReplayNote) => { fileName: string; text: string };
   restoreBackup: (text: string) => { ok: true; warning: string | null } | { ok: false; error: string };
   /** Empty one section; profile, settings and every other section are kept. */
@@ -270,6 +323,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
   const logRankedSet = useCallback(
     (sessionId: string, input: RankedSetInput) => {
       update((current, now) => {
+        const tags = sanitizeArchetypeTags(input.archetype ?? []);
         const set: RankedSet = {
           id: defaultIdFactory('set'),
           sessionId,
@@ -281,6 +335,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
           scoreLine: input.scoreLine.trim(),
           tilt: input.tilt,
           note: input.note.trim(),
+          ...(tags.length > 0 ? { archetype: tags } : {}),
         };
         return { ...current, rankedSets: [...current.rankedSets, set] };
       });
@@ -488,6 +543,48 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const setFontSize = useCallback(
+    (value: FontSize) => {
+      if (!isFontSize(value)) return;
+      update((current) => ({ ...current, settings: { ...current.settings, fontSize: value } }));
+    },
+    [update],
+  );
+
+  const setPlainLanguage = useCallback(
+    (value: boolean) => {
+      update((current) => ({ ...current, settings: { ...current.settings, plainLanguage: value } }));
+    },
+    [update],
+  );
+
+  const setLargeTargets = useCallback(
+    (value: boolean) => {
+      update((current) => ({ ...current, settings: { ...current.settings, largeTargets: value } }));
+    },
+    [update],
+  );
+
+  const setChime = useCallback(
+    (value: boolean) => {
+      update((current) => ({ ...current, settings: { ...current.settings, chime: value } }));
+    },
+    [update],
+  );
+
+  const setShortcut = useCallback(
+    (id: string, key: string) => {
+      const clean = key.trim().slice(0, 1);
+      if (!/^[a-z0-9?]$/i.test(clean)) return;
+      update((current) => ({ ...current, settings: { ...current.settings, shortcuts: { ...current.settings.shortcuts, [id]: clean } } }));
+    },
+    [update],
+  );
+
+  const resetShortcuts = useCallback(() => {
+    update((current) => ({ ...current, settings: { ...current.settings, shortcuts: {} } }));
+  }, [update]);
+
   const setBrawlhallaId = useCallback(
     (id: number | null) => {
       update((current) => ({ ...current, settings: { ...current.settings, brawlhallaId: id } }));
@@ -519,12 +616,17 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
   const legends = useMemo(() => mergeLegendRoster(LEGENDS, state.rosterCache), [state.rosterCache]);
   const rosterFetchedAt = state.rosterCache?.fetchedAt ?? null;
 
-  const refreshLegends = useCallback(async (): Promise<{ ok: true; count: number; fetchedAt: string } | { ok: false; error: string }> => {
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const refreshLegends = useCallback(async (): Promise<{ ok: true; count: number; fetchedAt: string; diff: RosterDiff } | { ok: false; error: string }> => {
     const result = await fetchLiveLegends();
     if (!result.ok) return result;
     const fetchedAt = new Date().toISOString();
+    // Compare with the cached roster (if any) before replacing it (R56); nothing is fetched here.
+    const diff = diffRoster(stateRef.current.rosterCache?.legends ?? null, result.legends);
     update((current) => ({ ...current, rosterCache: { fetchedAt, legends: result.legends } }));
-    return { ok: true, count: result.legends.length, fetchedAt };
+    return { ok: true, count: result.legends.length, fetchedAt, diff };
   }, [update]);
 
   const exportBackup = useCallback(() => {
@@ -544,6 +646,127 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
     const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     return { fileName: `${day}-${slug}.forge.json`, text: JSON.stringify(buildSidecar(note, now), null, 2) };
   }, []);
+
+  const exportEverything = useCallback(() => {
+    const now = new Date();
+    return buildAllExports(state, DRILLS, now, { minutesByDrill: minutesByDrill() });
+  }, [state]);
+
+  const planAddDrill = useCallback(
+    (drillId: string, date: string, repeat: PlanPinRepeat = 'none'): { ok: true } | { ok: false; error: string } => {
+      const now = new Date();
+      const edited = addDrillToWeek(stateRef.current, DRILLS, { drillId, date, repeat, id: defaultIdFactory('pin'), now });
+      if (!edited.ok) return edited;
+      update(() => edited.state);
+      return { ok: true };
+    },
+    [update],
+  );
+
+  const planRemovePin = useCallback(
+    (pinId: string) => {
+      update((current) => removePlanPin(current, pinId));
+    },
+    [update],
+  );
+
+  const planSkipDrill = useCallback(
+    (date: string, drillId: string, movedTo: string | null): { ok: true } | { ok: false; error: string } => {
+      const now = new Date();
+      const edited = skipPlanDrill(stateRef.current, { date, drillId, movedTo, id: defaultIdFactory('skip'), now });
+      if (!edited.ok) return edited;
+      update(() => edited.state);
+      return { ok: true };
+    },
+    [update],
+  );
+
+  const planRemoveSkip = useCallback(
+    (skipId: string) => {
+      update((current) => removePlanSkip(current, skipId));
+    },
+    [update],
+  );
+
+  const planSetRestDay = useCallback(
+    (date: string, rest: boolean): { ok: true } | { ok: false; error: string } => {
+      const edited = setRestDay(stateRef.current, date, rest);
+      if (!edited.ok) return edited;
+      update(() => edited.state);
+      return { ok: true };
+    },
+    [update],
+  );
+
+  const saveSessionTemplate = useCallback(
+    (input: { name: string; drillIds: readonly string[] }): { ok: true; id: string } | { ok: false; error: string } => {
+      const now = new Date();
+      const built = buildSessionTemplate(input, DRILLS, defaultIdFactory('template'), now);
+      if (!built.ok) return built;
+      update((current) => ({ ...current, sessionTemplates: [...current.sessionTemplates, built.template] }));
+      return { ok: true, id: built.template.id };
+    },
+    [update],
+  );
+
+  const deleteSessionTemplate = useCallback(
+    (id: string) => {
+      update((current) => ({ ...current, sessionTemplates: current.sessionTemplates.filter((t) => t.id !== id) }));
+    },
+    [update],
+  );
+
+  const addScrim = useCallback(
+    (draft: ScrimDraft): { ok: true; id: string } | { ok: false; error: string } => {
+      const built = buildScrim(draft, defaultIdFactory('scrim'), new Date());
+      if (!built.ok) return built;
+      update((current) => ({ ...current, scrims: [built.scrim, ...current.scrims] }));
+      return { ok: true, id: built.scrim.id };
+    },
+    [update],
+  );
+
+  const deleteScrim = useCallback(
+    (id: string) => {
+      update((current) => ({ ...current, scrims: current.scrims.filter((s) => s.id !== id) }));
+    },
+    [update],
+  );
+
+  const setChecklist = useCallback(
+    (date: string, item: PreRankedChecklistItem, value: boolean) => {
+      update((current) => setChecklistItem(current, date, item, value));
+    },
+    [update],
+  );
+
+  const archiveSeason = useCallback(
+    (label: string): { ok: true; label: string } | { ok: false; error: string } => {
+      const archived = archiveSeasonState(stateRef.current, label, new Date(), defaultIdFactory('season'));
+      if (!archived.ok) return archived;
+      update(() => archived.state);
+      return { ok: true, label: archived.archive.label };
+    },
+    [update],
+  );
+
+  const markTour = useCallback(
+    (tourId: string) => {
+      update((current) => markTourSeen(current, tourId));
+    },
+    [update],
+  );
+
+  const markWeeklyReview = useCallback(
+    (weekKey: string) => {
+      update((current) => markWeeklyReviewSeen(current, weekKey));
+    },
+    [update],
+  );
+
+  const dismissWhatsNew = useCallback(() => {
+    update((current) => dismissWhatsNewState(current, APP_VERSION));
+  }, [update]);
 
   const restoreBackup = useCallback((text: string) => {
     const result = restoreFromText(text, new Date());
@@ -572,6 +795,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       persistent: boot.persistent,
       loadError: outcome.ok ? null : outcome.error,
       bootWarning: outcome.ok ? outcome.warning : null,
+      bootRepairs: outcome.ok ? outcome.repairs : [],
       saveFailed,
       update,
       completeOnboarding,
@@ -598,6 +822,12 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       clearLeaderboard,
       setReduceMotion,
       setTheme,
+      setFontSize,
+      setPlainLanguage,
+      setLargeTargets,
+      setChime,
+      setShortcut,
+      resetShortcuts,
       setBrawlhallaId,
       syncBrawlhalla,
       clearStatsSyncs,
@@ -605,6 +835,21 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       rosterFetchedAt,
       refreshLegends,
       exportBackup,
+      exportEverything,
+      planAddDrill,
+      planRemovePin,
+      planSkipDrill,
+      planRemoveSkip,
+      planSetRestDay,
+      saveSessionTemplate,
+      deleteSessionTemplate,
+      addScrim,
+      deleteScrim,
+      setChecklistItem: setChecklist,
+      archiveSeason,
+      markTourSeen: markTour,
+      markWeeklyReviewSeen: markWeeklyReview,
+      dismissWhatsNew,
       exportSidecar,
       restoreBackup,
       clearSection,
@@ -641,6 +886,12 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       clearLeaderboard,
       setReduceMotion,
       setTheme,
+      setFontSize,
+      setPlainLanguage,
+      setLargeTargets,
+      setChime,
+      setShortcut,
+      resetShortcuts,
       setBrawlhallaId,
       syncBrawlhalla,
       clearStatsSyncs,
@@ -648,6 +899,21 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       rosterFetchedAt,
       refreshLegends,
       exportBackup,
+      exportEverything,
+      planAddDrill,
+      planRemovePin,
+      planSkipDrill,
+      planRemoveSkip,
+      planSetRestDay,
+      saveSessionTemplate,
+      deleteSessionTemplate,
+      addScrim,
+      deleteScrim,
+      setChecklist,
+      archiveSeason,
+      markTour,
+      markWeeklyReview,
+      dismissWhatsNew,
       exportSidecar,
       restoreBackup,
       clearSection,

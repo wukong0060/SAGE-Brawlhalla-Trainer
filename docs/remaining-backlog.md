@@ -1,6 +1,6 @@
 # Remaining backlog — every open item, classified
 
-Written on 25 Dec 2026, after `3.0.0-remake.14`. It answers one question
+Written on 25 Dec 2026, after `3.0.0-remake.15`. It answers one question
 honestly: **what is left, and what does it wait on?** The source list is the
 100-item [recommendations register](recommendations.md) plus the ideas still
 sitting in the [plans archive](plans/README.md) and
@@ -27,149 +27,43 @@ cover it, and the counts below match the register on the date above.
 
 | Class | Count | Where |
 | --- | --- | --- |
-| Register items shipped | 27 | [register](recommendations.md) |
-| Register items shipped in part (remainder listed in B) | 5 | section B below |
-| Register items open | 68 | sections A, C |
-| — buildable now in the web app | 56 | section A |
+| Register items shipped in full | 87 | [register](recommendations.md) |
+| Register items shipped in part (remainder owner-gated) | 1 (R81) | section B below |
+| Register items open | 12 | section C |
+| — buildable now in the web app | 0 | section A is empty |
 | — owner-gated | 12 | section C |
 | Closed by rule or needing a new ADR first | 12 topics | section D below |
 
-## A. Buildable now in the web app (56 register items)
+## A. Buildable now in the web app (0 register items)
 
-Sections A and B together name 59 rows: 56 open items plus the three partly-shipped rows (`R41`, `R52`, `R93`) whose remainder is buildable. No boundary moves; state changes, where needed, are additive under schema v3
-with migration tests and backup compatibility as ADR 0001 requires.
+Empty as of `3.0.0-remake.15`. The whole former section A — 56 register items
+plus the remainders of `R23`, `R41`, `R52` and `R93` — shipped in that release
+under [ADR 0011](decisions/0011-accessibility-onboarding-and-additive-records.md),
+with no boundary moved: state changes are additive under schema v3 with
+migration tests and backup compatibility as ADR 0001 requires. Shipped there:
 
-### Practice & training (9): R01, R02, R03, R04, R05, R06, R07, R09, R10
+- Practice & training: `R01`–`R07`, `R09`, `R10`
+- Ranked & competition: `R12`–`R17`, `R19`
+- Replays & review: `R21`, `R22`, `R24`, `R26`, `R28`, `R30`, and the `R23` remainder
+- Planning, calendar & habits: `R33`, `R35`–`R38`, `R40`, `R43`, `R44`, `R49`, `R50`
+- Progress, data & backup: `R56`, `R63`, `R65`, the `R41` and `R52` remainders
+- Content & Library: `R53`, `R54`, `R57`, `R59`
+- Print: `R60`, `R79`
+- Accessibility, themes & controls: `R71`–`R78`, `R80`
+- Navigation, help & workflow: `R90`, `R92`, `R95`–`R97`, `R99`, and the `R93` remainder
 
-- `R01` Drill variants (warm-up, standard, short) — authored content: new drill
-  rows in `drills.json`, provenance and the authoring checklist apply.
-- `R02` Rotation mode — pick 3–5 drills and rotate on a timer.
-- `R03` Session templates — user-defined, stored locally (additive state).
-- `R04` Drill notes — one free-text line on a drill log entry; also needs a
-  drill-log CSV column (shared export format: version note and tests).
-- `R05` Bot-gate progress ladder with pass dates — additive to bot-gate
-  attempts.
-- `R06` Repeat last session on Home — pre-filled, edit before save.
-- `R07` Timer chime with Web Audio (synthesised, off by default, no audio
-  files); respects reduced motion/sound preference.
-- `R09` Difficulty-ramp suggestions from the last 14 days — suggestion only,
-  never edits the plan.
-- `R10` Guided "first three sessions" walkthrough overlay — reuses Help copy,
-  dismissible.
+Nothing new is buildable in the web app without an owner decision or a new ADR;
+see sections C and D.
 
-### Ranked & competition (7): R12, R13, R14, R15, R16, R17, R19
-
-- `R12` Pre-ranked checklist card (warm-up done, stopping rule set, water).
-- `R13` Stopping-rule tracker — in-app warning after two losses in a row or the
-  chosen limit; never blocks play.
-- `R14` Opponent archetype tags — player-described tags beside free-text
-  observations.
-- `R15` Ranked session start/end timestamps and duration — local clock only.
-- `R16` Elo milestone markers on the Home graph — drawn from synced snapshots
-  only, no new network call.
-- `R17` Season rollover archive — local, included in backups.
-- `R19` Crew / scrim log — who you played and the score; user-typed only.
-
-### Replays & review (6): R21, R22, R24, R26, R28, R30
-
-- `R21` Marker timestamp range ("0:42–0:51") — additive to the note's markers;
-  sidecar format version bump and tests on both sides.
-- `R22` Suggested replay-note tag chips (recovery, neutral, edge-guard,
-  mindset) beside the existing free-text tag field; tags are already stored.
-- `R24` Loop the current marker range in the Replay viewer with one click.
-- `R26` Review streak — weeks with at least one review note, from local logs.
-- `R28` Keyboard shortcut sheet inside the Replays view.
-- `R30` Compare with previous review for the same replay file name — local
-  notes only, matched by file name.
-
-### Planning, calendar & habits (10): R33, R35, R36, R37, R38, R40, R43, R44, R49, R50
-
-- `R33` Multi-day plans — start a drill on a chosen day or rotate Mon/Wed/Fri.
-- `R35` Skip / move a planned session to another day.
-- `R36` Reminders tied to a specific drill (opening the reminder opens the
-  drill).
-- `R37` Weekly review prompt on the first open after a week ends.
-- `R38` Holiday / rest-day markers.
-- `R40` Optional synthesised chime when a reminder falls due **while the app is
-  open** — in-app only, consistent with ADR 0007; the `.ics` export carries no
-  alarm.
-- `R43` Compare two weeks side by side on Progress.
-- `R44` Weekly digest card on Home (minutes, sessions, active days, trend
-  arrows) from local logs.
-- `R49` Milestones card (first 7-day streak, first 10 reviews, first event).
-- `R50` "Rest week" gentle summary when 7 days have no activity.
-
-### Progress, data & backup (3 + 2 remainders): R56, R63, R65, R41, R52
-
-- `R56` Roster refresh diff notice — compare the previous and new
-  `rosterCache` locally after a refresh (no new request).
-- `R63` "Export everything" — trigger the existing exports one after another
-  (backup JSON + CSVs + report); the browser may ask for one download
-  permission, nothing else is needed.
-- `R65` Data repair log viewer — show what repair-on-load fixed on the last
-  load (session-only report; nothing new is stored).
-- `R41` (remainder) Small-multiples trend lines per area; the +/− chips and
-  14-day averages already shipped.
-- `R52` (remainder) More practice guides in the same typed format (e.g. a
-  "Building a warm-up" or "Reviewing a loss" guide) — content work under the
-  [authoring checklist](content-authoring-checklist.md); guides stay `authored`
-  or `community`, never `verified`.
-
-### Content & Library (4): R53, R54, R57, R59
-
-- `R53` Library search across articles, guides and file types.
-- `R54` "Try it in Train" links from guides to a matching drill.
-- `R57` Glossary of training terms — extend the existing Help glossary where
-  terms are missing rather than duplicating it.
-- `R59` Content provenance badges shown in Train and Library cards.
-
-### Print (2): R60, R79
-
-- `R60` Printable one-page practice sheet — print stylesheet on the weekly
-  plan.
-- `R79` Print stylesheet for a single guide article.
-
-### Accessibility, themes & controls (9): R71, R72, R73, R74, R75, R76, R77, R78, R80
-
-- `R71` Font-size control (Compact / Comfortable / Large) — stored in
-  `settings`, additive.
-- `R72` High-contrast theme alongside the four shipping themes.
-- `R73` Full keyboard navigation pass with visible focus rings (charts,
-  calendar cells, tabs).
-- `R74` Screen-reader labels for the Elo graph and rhythm heatmap as data
-  tables.
-- `R75` Reduced-motion coverage for line draw-in and page transitions on the
-  newer cards.
-- `R76` Colour-blind-safe Elo up/down cues — add ▲ / ▼ glyphs beside colour
-  everywhere the green/red colouring is used.
-- `R77` Focus-visible outline on calendar day cells and reminder checkboxes.
-- `R78` Plain-language mode for technical labels.
-- `R80` Optional larger click targets on the phone tab bar.
-
-### Navigation, help & workflow (6 + 1 remainder): R90, R92, R93, R95, R96, R97, R99
-
-- `R90` Optional keyboard shortcut remapping — additive `settings`; defaults
-  unchanged. (Tauri global shortcuts stay gated under C.)
-- `R92` "What's new" card after an update, linking into Help.
-- `R93` (remainder) Inline `?` links from the remaining complex controls —
-  Settings → Data and Replays already have them.
-- `R95` FAQ "ask a question" note linking to the repository's issue form (a
-  static link the player presses; no request runs on its own).
-- `R96` Guided tour of each view (3–5 dismissible callouts on first visit).
-- `R97` Per-feature network table in the Help privacy section — a table of the
-  explicit-press requests that already exist; no behaviour change.
-- `R99` Keyboard-shortcut cheat sheet as a toggleable overlay (`?`) anywhere,
-  disabled while typing in inputs.
-
-## B. Shipped in part — what remains (5 register items)
+## B. Shipped in part — what remains (1 register item)
 
 | ID | Shipped | Remainder |
 | --- | --- | --- |
-| R23 | Review notes suggest up to three matching drills in Train | A one-click "add to this week's plan" action that edits the plan with the player's press; the plan is never edited on its own. |
-| R41 | +/− change chips and 14-day averages per area | Multi-line small-multiples chart per area (also listed as buildable under A). |
-| R52 | Five practice guides in typed content | More guides in the same format, e.g. "Building a warm-up" or "Reviewing a loss" (also listed under A). |
 | R81 | `cargo check` passes in CI | Building an installer and running the window — owner-gated, see section C. |
-| R93 | Inline `?` links from Settings and Replays | Inline `?` links on the remaining complex controls (also listed under A). |
+
+`R23`, `R41`, `R52` and `R93`, listed here as partly shipped after
+`3.0.0-remake.14`, are complete as of `3.0.0-remake.15` and now sit in the
+register as **Shipped**.
 
 ## C. Register items blocked on an owner decision, credential or machine (12)
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "SAGE FORGE",
-  "version": "3.0.0-remake.14",
+  "version": "3.0.0-remake.15",
   "identifier": "forge.sage.desktop",
   "build": {
     "frontendDist": "../../web/dist",

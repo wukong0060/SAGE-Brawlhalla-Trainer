@@ -8,7 +8,7 @@ Brawlhalla public-API requests the player starts themselves.
 ## Read first
 
 - `README.md` — product, data sources, file-type policy, saved data.
-- `docs/decisions/` — ADRs 0001–0010. They are binding constraints, not history.
+- `docs/decisions/` — ADRs 0001–0011. They are binding constraints, not history.
 - `docs/content-policy.md` — the evidence vocabulary and content rules.
 - `docs/roadmap.md` — honest status ledger (shipped / unverified / out of scope).
 - `docs/plans/` and `docs/research/` — background archive from earlier planning
@@ -62,15 +62,21 @@ Brawlhalla public-API requests the player starts themselves.
   and retrieval date for any new asset instead of guessing.
 - No secrets, tokens, personal recordings or player identifiers in commits or
   prompts. `.gitignore` excludes `*.replay` except synthetic fixtures.
-- Changing a shared format (backup envelope, `.forge.json` sidecar, notes
-  bundle `sage-forge-replay-notes`, week plan `sage-forge-week-plan`, iCalendar
-  output, export columns, state schema) needs a version bump and tests on both
-  sides. Week-plan and bundle imports are validated and never touch saved state
-  until the player confirms; `.ics` exports carry no `VALARM`.
+- Changing a shared format (backup envelope, `.forge.json` sidecar — version 2
+  with an optional marker `endSec` — notes bundle `sage-forge-replay-notes`
+  version 2, week plan `sage-forge-week-plan`, iCalendar output, export columns
+  — ranked-set CSV ends with `archetype`, reminders CSV with `drill_id` — state
+  schema) needs a version bump and tests on both sides. Week-plan and bundle
+  imports are validated and never touch saved state until the player confirms;
+  `.ics` exports carry no `VALARM`.
+- The only sound is the optional synthesised chime (Web Audio, off by default,
+  no audio files, in-app only; ADR 0007, ADR 0011). Printing puts plain text in
+  a print-only block and calls the browser print dialog on the player's press;
+  nothing is uploaded or saved.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (436 tests in 31 files) +
+- `npm run check` — typecheck (core + web) + Vitest (480 tests in 32 files) +
   production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
   has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
 - `node scripts/write-file-types-doc.mjs --check` and

@@ -21,7 +21,7 @@ import sys
 
 STUB_VERSION = "0.1.0-stub"
 SIDECAR_FORMAT = "sage-forge-replay-sidecar"
-SIDECAR_VERSION = 1
+SIDECAR_VERSION = 2
 
 MANIFEST = {
     "name": "sage-forge-sidecar",

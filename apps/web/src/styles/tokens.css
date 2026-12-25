@@ -439,6 +439,110 @@
   --shadow-1: 0 1px 2px rgba(15, 26, 44, 0.05), 0 14px 30px -22px rgba(15, 26, 44, 0.35);
 }
 
+/* ------------------------------------------------------------------ */
+/* High contrast — black surfaces, white ink, yellow accent (R72)       */
+/* ------------------------------------------------------------------ */
+[data-theme='contrast'] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-elev: #000000;
+  --panel: #0b0b0b;
+  --panel-2: #141414;
+  --panel-3: #1f1f1f;
+  --line: rgba(255, 255, 255, 0.55);
+  --line-strong: #ffffff;
+  --hover-tint: rgba(255, 255, 255, 0.14);
+  --track: rgba(255, 255, 255, 0.3);
+  --page-glow-1: rgba(255, 212, 0, 0.08);
+  --page-glow-2: rgba(255, 255, 255, 0.04);
+  --hero-glow: rgba(255, 212, 0, 0.12);
+  --selection: rgba(255, 212, 0, 0.45);
+  --placeholder-glow: rgba(255, 212, 0, 0.1);
+
+  --text: #ffffff;
+  --text-2: #f2f2f2;
+  --muted: #d6d6d6;
+  --faint: #b8b8b8;
+
+  /* Yellow accent with black ink reads at the highest contrast on black. */
+  --accent: #ffd400;
+  --accent-2: #ffe45c;
+  --accent-ink: #000000;
+  --accent-soft: rgba(255, 212, 0, 0.2);
+  --accent-line: #ffd400;
+
+  --good: #4dffa6;
+  --good-line: #4dffa6;
+  --good-soft: rgba(77, 255, 166, 0.18);
+  --good-deep: #00e08a;
+  --danger: #ff8080;
+  --danger-ink: #ffb3b3;
+  --danger-line: #ff8080;
+  --danger-line-hover: #ffb3b3;
+  --danger-soft: rgba(255, 128, 128, 0.2);
+  --danger-soft-hover: rgba(255, 128, 128, 0.32);
+  --info: #6fd3ff;
+  --info-ink: #a8e4ff;
+  --info-line: #6fd3ff;
+  --info-soft: rgba(111, 211, 255, 0.18);
+
+  --elo-up: #4dffa6;
+  --elo-down: #ff8080;
+  --elo-flat: #d6d6d6;
+
+  --btn-face: #1f1f1f;
+  --btn-face-hover: #333333;
+  --btn-edge-hover: #ffffff;
+  --primary-from: #ffd400;
+  --primary-to: #ffd400;
+  --primary-hover-from: #ffe45c;
+  --primary-hover-to: #ffe45c;
+  --input-focus-bg: #000000;
+  --brand-from: #ffd400;
+  --brand-to: #ffd400;
+  --brand-shadow: rgba(255, 212, 0, 0.4);
+  --chip-bg: rgba(255, 255, 255, 0.16);
+
+  --chrome: #000000;
+  --chrome-2: #121212;
+  --chrome-text: #ffffff;
+  --chrome-text-2: #f2f2f2;
+  --chrome-muted: #d6d6d6;
+  --chrome-line: rgba(255, 255, 255, 0.5);
+  --chrome-hover: rgba(255, 255, 255, 0.16);
+  --chrome-active: #ffd400;
+  --chrome-active-ink: #000000;
+  --chrome-active-icon: #000000;
+  --chrome-tab: #000000;
+  --tab-active: #ffd400;
+
+  --chart-grid: rgba(255, 255, 255, 0.28);
+  --chart-track: rgba(255, 255, 255, 0.24);
+  --chart-axis: #ffffff;
+  --chart-area: rgba(255, 212, 0, 0.28);
+  --heat-1: rgba(255, 212, 0, 0.45);
+  --heat-2: #ffd400;
+
+  --stage: #000000;
+  --caption-bg: rgba(0, 0, 0, 0.94);
+  --caption-text: #ffffff;
+  --caption-line: #ffffff;
+  --art-well-1: #222222;
+  --art-well-2: #000000;
+  --shadow-art: rgba(0, 0, 0, 0.6);
+
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+/* Text size (R71): scales rem-based type through the root size. */
+html[data-font-size='compact'] {
+  font-size: 14px;
+}
+html[data-font-size='large'] {
+  font-size: 18px;
+}
+
 /* Reduced motion: honoured from the OS, and forced by the in-app setting. */
 @media (prefers-reduced-motion: reduce) {
   :root {

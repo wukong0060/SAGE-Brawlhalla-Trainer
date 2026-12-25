@@ -44,12 +44,32 @@
           "blocks": [
             {
               "kind": "table",
-              "columns": ["Setting", "What it shows", "How to use it"],
+              "columns": [
+                "Setting",
+                "What it shows",
+                "How to use it"
+              ],
               "rows": [
-                ["Show Damage", "How much damage each hit does; for multi-hit moves and true combos, the hit count and the combined damage.", "The number depends on your legend's strength and the dummy's defense. To compare raw damage between moves, keep those two stats matched."],
-                ["Show Stun", "Blue overlay while the dummy is in hitstun; the dodge window between hits; a light blue flash on your own legend when an attack's recovery has finished; an orange flash when that move's cooldown has expired.", "The light blue flash is the first frame you can act again. The orange flash tells you when the same move is available again."],
-                ["Show Hitboxes", "The part of each attack that can actually hit the opponent.", "Compare where the hitbox is with where you thought it was. This is how you learn a move's real reach."],
-                ["Show Hurtboxes", "Where a character can be hit.", "Hurtboxes are the same for every legend and every skin, so what you learn with one legend holds for the rest."]
+                [
+                  "Show Damage",
+                  "How much damage each hit does; for multi-hit moves and true combos, the hit count and the combined damage.",
+                  "The number depends on your legend's strength and the dummy's defense. To compare raw damage between moves, keep those two stats matched."
+                ],
+                [
+                  "Show Stun",
+                  "Blue overlay while the dummy is in hitstun; the dodge window between hits; a light blue flash on your own legend when an attack's recovery has finished; an orange flash when that move's cooldown has expired.",
+                  "The light blue flash is the first frame you can act again. The orange flash tells you when the same move is available again."
+                ],
+                [
+                  "Show Hitboxes",
+                  "The part of each attack that can actually hit the opponent.",
+                  "Compare where the hitbox is with where you thought it was. This is how you learn a move's real reach."
+                ],
+                [
+                  "Show Hurtboxes",
+                  "Where a character can be hit.",
+                  "Hurtboxes are the same for every legend and every skin, so what you learn with one legend holds for the rest."
+                ]
               ]
             },
             {
@@ -83,11 +103,23 @@
             },
             {
               "kind": "table",
-              "columns": ["Part", "What it means"],
+              "columns": [
+                "Part",
+                "What it means"
+              ],
               "rows": [
-                ["Time to hit (startup)", "How many frames pass from the start of the animation until the first hitbox appears."],
-                ["Hit window", "The frames between the first and the last hitbox of the move. It is not the same as “active frames”: a move can have frames inside its hit window where no hitbox is active."],
-                ["Recovery", "The frames after the final hitbox until you can act again. Recovery is different depending on whether the move hit or missed."]
+                [
+                  "Time to hit (startup)",
+                  "How many frames pass from the start of the animation until the first hitbox appears."
+                ],
+                [
+                  "Hit window",
+                  "The frames between the first and the last hitbox of the move. It is not the same as “active frames”: a move can have frames inside its hit window where no hitbox is active."
+                ],
+                [
+                  "Recovery",
+                  "The frames after the final hitbox until you can act again. Recovery is different depending on whether the move hit or missed."
+                ]
               ]
             },
             {
@@ -1028,6 +1060,200 @@
               "tone": "important",
               "title": "A measurement, not a verdict",
               "text": "Nothing in this procedure turns a single clip into a true-combo claim. If you want to know whether a sequence holds up, test it against a defender and write down what happened; that is a different question from what the boxes did against a standing dummy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guide-building-a-warmup",
+      "title": "Building a warm-up: a short routine before you play",
+      "summary": "A simple, repeatable five-to-eight minute warm-up that prepares your hands and attention before practice or ranked sets, and how to change it when it stops helping.",
+      "minutes": 4,
+      "source": "Forge-authored training method. Written in Forge's own words from general warm-up and deliberate-practice ideas; it describes no game mechanics, frame data or legend-specific text.",
+      "provenance": {
+        "origin": "Forge-authored training design (v3 remake, 25 Dec 2026).",
+        "status": "authored",
+        "patchScope": "Patch-independent training method. It describes no game mechanics, frame data, balance values or legend- or weapon-specific text.",
+        "evidence": "Authored routine for Forge: a suggested sequence that is true by construction as a plan, not a measured claim about the game or about how fast anyone improves.",
+        "confidence": "medium",
+        "limitations": "A suggested routine, not a guarantee of better results. It contains no game data, no weapon or legend advice and no claim that warming up changes outcomes; adapt it to your time and energy.",
+        "retrievedAt": null
+      },
+      "sections": [
+        {
+          "id": "bw-why",
+          "heading": "What a warm-up is for",
+          "lead": "A warm-up is a small, easy block that gets your hands and your attention ready for the real session.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "It is not a test and it does not need to be hard. The aim is to arrive at your first real block or your first ranked set already moving with intent, rather than using that first block to wake up."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Keep it short and repeatable. Five to eight minutes is usually enough; if you have more time, spend it on a proper block instead."
+            }
+          ]
+        },
+        {
+          "id": "bw-shape",
+          "heading": "A simple five-to-eight minute shape",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                "Hands on: two minutes of a light movement drill you already know, at a comfortable pace.",
+                "One focus drill: three to four minutes on the single drill you plan to start with, taken gently.",
+                "Plan line: thirty seconds writing one sentence about what you want from this session."
+              ]
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Warm-up is not a score",
+              "text": "Do not judge the warm-up by its ratings. If it feels rough, that is information about today, not a verdict on your skill."
+            }
+          ]
+        },
+        {
+          "id": "bw-try",
+          "heading": "Try it in Train",
+          "lead": "These two Forge drills are built for a warm-up length, so you can start a warm-up without deciding anything new.",
+          "drillIds": [
+            "mv-dash-lines-warmup",
+            "rc-plan-before-warmup"
+          ],
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Use one of them as the hands-on part and follow it with the first drill from your planned day. Logging a warm-up result is optional; if you do log it, the rating describes your execution, not your readiness."
+            }
+          ]
+        },
+        {
+          "id": "bw-change",
+          "heading": "When to change your warm-up",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "If you finish the warm-up and still feel stiff, repeat the gentle part once more rather than adding harder drills.",
+                "If the warm-up starts to feel like a workout, cut it back to the first step only.",
+                "After a long break from play, start with the warm-up alone for a day or two before returning to full sessions.",
+                "If it stops helping after two weeks, swap one drill for another from your least-practised area — do not add time."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "A warm-up works best when it is boring enough to do on autopilot. Save the decisions for the session itself."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guide-reviewing-a-loss",
+      "title": "Reviewing a loss: turn one match into one next action",
+      "summary": "A grounded routine for looking at a match you lost without spiralling: what to look for, how to write one useful note and when to stop reviewing and play again.",
+      "minutes": 5,
+      "source": "Forge-authored training method. Written in Forge's own words from general review and deliberate-practice ideas; it describes no game mechanics, frame data or legend-specific text.",
+      "provenance": {
+        "origin": "Forge-authored training design (v3 remake, 25 Dec 2026).",
+        "status": "authored",
+        "patchScope": "Patch-independent training method. It describes no game mechanics, frame data, balance values or legend- or weapon-specific text.",
+        "evidence": "Authored routine for Forge: a suggested review sequence that is true by construction as a method, not a measured claim about the game or about how fast anyone improves.",
+        "confidence": "medium",
+        "limitations": "A suggested method, not a guarantee of improvement and not game instruction. It contains no game data, no weapon, legend or frame advice and no claim that any single habit changes rank.",
+        "retrievedAt": null
+      },
+      "sections": [
+        {
+          "id": "rl-first",
+          "heading": "Before you rewatch anything",
+          "lead": "Put down the loss before you pick it up again.",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Step away from the game for a few minutes. Drink some water, stand up and let the sting of the last set fade. Reviewing while frustrated tends to produce notes about the opponent instead of notes you can use."
+            },
+            {
+              "kind": "callout",
+              "tone": "important",
+              "title": "One loss at a time",
+              "text": "Pick one match from the session. You do not need to review a whole losing streak, and you are not looking for everything that went wrong."
+            },
+            {
+              "kind": "paragraph",
+              "text": "If your own stopping rule says it is time to stop for the day, honour it first. The review can wait until after the break."
+            }
+          ]
+        },
+        {
+          "id": "rl-watch",
+          "heading": "Watch for one thing",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                "Watch the match once without pausing and note the moment you remember most vividly.",
+                "Watch that moment again twice. Write down what you intended and what happened in plain words.",
+                "Look for one moment where you drifted before you lost a stock or a set — a place where a small change would have helped.",
+                "Write one sentence describing the change you want to try next time."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Skip the urge to count every mistake. One concrete observation that leads to one next action is more useful than a list of ten things to fix."
+            }
+          ]
+        },
+        {
+          "id": "rl-note",
+          "heading": "Write the note in Forge",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Open Review and add a replay note: a title, the match outcome, and what you would like to try next. Add a marker at the moment you chose and tag the note with the area it belongs to. The note is for you, not for an audience."
+            },
+            {
+              "kind": "callout",
+              "tone": "tip",
+              "title": "Next action wording",
+              "text": "Write the next action as something you can do in Training Mode, such as holding a gap longer or planning a return before drifting off stage."
+            }
+          ]
+        },
+        {
+          "id": "rl-try",
+          "heading": "Try it in Train",
+          "lead": "Forge can suggest a drill from your note. These two drills suit a post-loss review.",
+          "drillIds": [
+            "cp-two-loss-pause",
+            "rv-one-marker-now"
+          ],
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Finish the review with a short, easy block rather than another ranked set. The pause drill resets your routine; the marker drill turns the note into a habit of noticing."
+            }
+          ]
+        },
+        {
+          "id": "rl-stop",
+          "heading": "When to stop reviewing",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "You have written one next action and one marker: that is a complete review.",
+                "If rewatching makes you more frustrated rather than clearer, close the video and come back tomorrow.",
+                "If you have reviewed the same mistake three sessions in a row, pick a single drill for it and repeat that instead of rewatching again."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Review is a habit measured in weeks, not a score for the day. A short honest note after a loss is a good session."
             }
           ]
         }

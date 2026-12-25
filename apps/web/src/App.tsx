@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useState, type ComponentType } from 'react';
-import { STORAGE_KEY } from '@sage-forge/core';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import {
+  SHORTCUT_DEFS,
+  STORAGE_KEY,
+  dueRemindersToday,
+  localDateKey,
+  resolveShortcuts,
+  shortcutForPressed,
+} from '@sage-forge/core';
 import { ForgeProvider, useForge } from './state/store';
 import type { Go, View } from './types';
 import { Banner, Button, ConfirmButton } from './shared/ui';
+import { GuidedTour, tourForView } from './shared/tour';
+import { playChime } from './shared/chime';
 import {
   IconAbout,
   IconHelp,
@@ -106,17 +115,47 @@ function BlockedScreen({ error }: { error: string }) {
 }
 
 function Shell() {
-  const { state, phase, loadError, bootWarning, saveFailed } = useForge();
+  const { state, phase, loadError, bootWarning, saveFailed, markTourSeen } = useForge();
   const [view, setView] = useState<View>('today');
   const [pendingDrillId, setPendingDrillId] = useState<string | null>(null);
   /** Help section to scroll to after navigating to Help (e.g. 'help-data'). `seq` re-triggers repeats. */
   const [helpAnchor, setHelpAnchor] = useState<{ id: string; seq: number } | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const reduceMotion = state.settings.reduceMotion;
   const theme = state.settings.theme;
+  const fontSize = state.settings.fontSize;
+  const largeTargets = state.settings.largeTargets;
+  const chimeOn = state.settings.chime;
+  const shortcuts = useMemo(() => resolveShortcuts(state.settings.shortcuts), [state.settings.shortcuts]);
 
   useEffect(() => {
     document.documentElement.dataset.reduceMotion = reduceMotion ? 'true' : 'false';
   }, [reduceMotion]);
+
+  useEffect(() => {
+    document.documentElement.dataset.fontSize = fontSize;
+  }, [fontSize]);
+
+  useEffect(() => {
+    document.documentElement.dataset.largeTargets = largeTargets ? 'true' : 'false';
+  }, [largeTargets]);
+
+  /* Optional chime when an unticked reminder's time passes while the app is open (R40). Never an OS notification. */
+  const chimedRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (!chimeOn) return undefined;
+    const tick = () => {
+      const now = new Date();
+      const day = localDateKey(now);
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const due = dueRemindersToday(state.reminders, now).filter((r) => r.time <= hhmm && !chimedRef.current.has(`${day}:${r.id}`));
+      if (due.length === 0) return;
+      for (const r of due) chimedRef.current.add(`${day}:${r.id}`);
+      playChime();
+    };
+    const timer = window.setInterval(tick, 30000);
+    return () => window.clearInterval(timer);
+  }, [chimeOn, state.reminders]);
 
   /* Colour theme: mirrored to <html data-theme> and the browser colour hints. */
   useEffect(() => {
@@ -133,6 +172,35 @@ function Shell() {
       /* jsdom / older webviews: ignore */
     }
   }, []);
+
+  const tour = state.profile ? tourForView(view, state.toursSeen, state.sessions.length) : null;
+  const tourOpen = tour !== null;
+
+  /* Single-key shortcuts (R90) and the `?` cheat sheet (R99); ignored while typing or while a tour is open. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' && sheetOpen) {
+        setSheetOpen(false);
+        return;
+      }
+      if (tourOpen) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
+      const def = shortcutForPressed(shortcuts, e.key);
+      if (!def) return;
+      if (def.view) {
+        e.preventDefault();
+        setSheetOpen(false);
+        go(def.view as View);
+      } else if (def.id === 'sheet') {
+        e.preventDefault();
+        setSheetOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [shortcuts, go, sheetOpen, tourOpen]);
 
   if (phase === 'blocked') {
     return <BlockedScreen error={loadError ?? 'The saved data could not be read.'} />;
@@ -227,9 +295,9 @@ function Shell() {
           {view === 'today' && <Today go={go} />}
           {view === 'train' && <Train initialDrillId={pendingDrillId} go={go} />}
           {view === 'lab' && <Lab />}
-          {view === 'ranked' && <Ranked />}
+          {view === 'ranked' && <Ranked go={go} />}
           {view === 'tracker' && <Tracker go={go} />}
-          {view === 'review' && <Review />}
+          {view === 'review' && <Review go={go} />}
           {view === 'replays' && <Replays go={go} />}
           {view === 'progress' && <Progress go={go} />}
           {view === 'library' && <Library go={go} />}
@@ -238,6 +306,38 @@ function Shell() {
           {view === 'about' && <About go={go} />}
         </div>
       </main>
+
+      {sheetOpen && (
+        <div className="tour-backdrop" role="presentation" onClick={() => setSheetOpen(false)}>
+          <div className="tour-card card shortcut-sheet" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+              <div>
+                <span className="eyebrow">Keyboard</span>
+                <h2 style={{ margin: '4px 0 0' }}>Shortcut sheet</h2>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setSheetOpen(false)}>
+                Close
+              </Button>
+            </div>
+            <p className="small muted" style={{ marginBottom: 10 }}>
+              Press a key when you are not typing in a field. Remap these in Settings → Keyboard.
+            </p>
+            <ul className="shortcut-list">
+              {SHORTCUT_DEFS.map((def) => (
+                <li key={def.id}>
+                  <kbd>{shortcuts[def.id] ?? def.defaultKey}</kbd>
+                  <span>{def.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="small muted" style={{ marginTop: 10 }}>
+              Press <kbd>Esc</kbd> to close this sheet.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {tour && <GuidedTour key={tour.id} tour={tour} onDone={() => markTourSeen(tour.id)} />}
 
       <nav className="tabbar" aria-label="Views">
         {NAV.map((item) => {

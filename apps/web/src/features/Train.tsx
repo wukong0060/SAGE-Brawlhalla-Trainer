@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DIMENSION_LABELS,
+  botGatePassDates,
   botLadderProgress,
   drillHistory,
   allResults,
+  buildPracticeSheet,
   filterDrills,
   nextBotTier,
   pickRandomItem,
   practiceSuggestions,
+  rampSuggestion,
   scoreDrill,
   type Dimension,
   type Drill,
@@ -15,10 +18,15 @@ import {
 } from '@sage-forge/core';
 import { BOT_TIERS, DRILLS } from '@sage-forge/content';
 import { useForge } from '../state/store';
+import type { Go } from '../types';
 import { Button, Card, ConfirmButton, EmptyState, Field, Pill, ProgressMeter, QualityPicker } from '../shared/ui';
-import { formatMinutes, formatTimer, pluralize, qualityLabel, shortDateTime } from '../shared/format';
+import { dateKeyLabel, formatMinutes, formatTimer, pluralize, qualityLabel, shortDateTime } from '../shared/format';
 import { LegendPortrait, LegendStatBars } from '../shared/legend';
 import { WeaponList } from '../shared/weapon';
+import { playChime } from '../shared/chime';
+import { printDocument } from '../shared/print';
+import { ProvenanceBadge } from '../shared/provenance';
+import { HelpLink } from '../shared/helpLink';
 
 function useElapsed(startedAt: number | null): number {
   const [now, setNow] = useState(() => Date.now());
@@ -40,9 +48,21 @@ function DrillRunner({ drill, onDone }: { drill: Drill; onDone: () => void }) {
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [last, setLast] = useState<ReturnType<typeof logDrill> | null>(null);
+  const chimeOn = state.settings.chime;
+  const plain = state.settings.plainLanguage;
+  const chimedFor = useRef<number | null>(null);
 
   const history = useMemo(() => drillHistory(allResults(state.sessions), drill.id), [state.sessions, drill.id]);
   const target = drill.targetReps ?? 0;
+
+  /* Optional synthesised chime when the timer reaches the drill's planned minutes (R07). */
+  useEffect(() => {
+    if (!chimeOn || startedAt === null) return;
+    if (elapsed >= drill.minutes * 60 && chimedFor.current !== startedAt) {
+      chimedFor.current = startedAt;
+      playChime();
+    }
+  }, [chimeOn, startedAt, elapsed, drill.minutes]);
 
   const submit = () => {
     if (quality === null) {
@@ -78,6 +98,13 @@ function DrillRunner({ drill, onDone }: { drill: Drill; onDone: () => void }) {
   return (
     <div className="stack">
       <p style={{ color: 'var(--text-2)', maxWidth: '68ch' }}>{drill.summary}</p>
+      {drill.variant && (
+        <div className="banner banner-info" role="note">
+          <div>
+            <strong>Variant:</strong> an optional alternate take on a base drill. The daily plan uses base drills; pick this one yourself when you want variety.
+          </div>
+        </div>
+      )}
       <div>
         <span className="eyebrow">Steps</span>
         <ol style={{ paddingLeft: 20, marginTop: 8, display: 'grid', gap: 6 }}>
@@ -133,7 +160,11 @@ function DrillRunner({ drill, onDone }: { drill: Drill; onDone: () => void }) {
             </div>
           </Field>
         )}
-        <Field label="Execution quality" htmlFor="quality" hint={quality === null ? 'How cleanly did you execute it this time?' : qualityLabel(quality)}>
+        <Field
+          label={plain ? 'How well did you do it?' : 'Execution quality'}
+          htmlFor="quality"
+          hint={quality === null ? (plain ? 'Your own 1-5 rating of this block. Nothing is measured automatically.' : 'How cleanly did you execute it this time?') : qualityLabel(quality)}
+        >
           <div id="quality">
             <QualityPicker value={quality} onChange={setQuality} name="Execution" />
           </div>
@@ -192,6 +223,7 @@ function DrillRunner({ drill, onDone }: { drill: Drill; onDone: () => void }) {
 function BotLadder() {
   const { state, logBotAttempt } = useForge();
   const progress = useMemo(() => botLadderProgress(state.botAttempts, BOT_TIERS), [state.botAttempts]);
+  const passDates = useMemo(() => botGatePassDates(state.botAttempts, BOT_TIERS), [state.botAttempts]);
   const next = nextBotTier(progress);
   const [note, setNote] = useState('');
   const [tierId, setTierId] = useState<string | null>(null);
@@ -208,6 +240,11 @@ function BotLadder() {
               <div className="row">
                 <span className="item-title">{p.tier.name}</span>
                 {p.passed ? <Pill tone="good">Passed</Pill> : p.unlocked ? <Pill tone="accent">Open</Pill> : <Pill>Locked</Pill>}
+                {p.passed && passDates[p.tier.id] && (
+                  <span className="small muted" title="Local date of the first logged pass">
+                    first passed {dateKeyLabel(passDates[p.tier.id]!)}
+                  </span>
+                )}
               </div>
               <span className="small muted mono">
                 {p.passes}/{p.tier.passesRequired} passes · {pluralize(p.attempts, 'attempt')}
@@ -276,12 +313,117 @@ function BotLadder() {
   );
 }
 
-export function Train({ initialDrillId, go }: { initialDrillId: string | null; go: (view: 'today' | 'review' | 'progress') => void }) {
-  const { state, legends: roster } = useForge();
+const ROTATION_MIN = 3;
+const ROTATION_MAX = 5;
+
+/** Rotation mode (R02): runs three to five chosen drills back to back with a timer on each. */
+function RotationRunner({ drillIds, onClose }: { drillIds: string[]; onClose: () => void }) {
+  const { state } = useForge();
+  const [index, setIndex] = useState(0);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const elapsed = useElapsed(startedAt);
+  const chimeOn = state.settings.chime;
+  const chimedFor = useRef<string | null>(null);
+  const drills = drillIds.map((id) => DRILLS.find((d) => d.id === id)).filter((d): d is Drill => d !== undefined);
+  const current = drills[Math.min(index, drills.length - 1)];
+  useEffect(() => {
+    if (!chimeOn || startedAt === null || !current) return;
+    const key = `${current.id}:${startedAt}`;
+    if (elapsed >= current.minutes * 60 && chimedFor.current !== key) {
+      chimedFor.current = key;
+      playChime();
+    }
+  }, [chimeOn, startedAt, elapsed, current]);
+  if (!current) return null;
+  const isLast = index >= drills.length - 1;
+  return (
+    <div className="stack" role="region" aria-label="Rotation">
+      <div className="row-between">
+        <span className="eyebrow" style={{ margin: 0 }}>
+          Rotation · {index + 1} of {drills.length}
+        </span>
+        <Button variant="quiet" size="sm" onClick={onClose}>
+          Stop rotation
+        </Button>
+      </div>
+      <ol className="rotation-steps">
+        {drills.map((d, i) => (
+          <li key={d.id} className={i < index ? 'done' : i === index ? 'current' : ''}>
+            {i < index ? '✓ ' : i === index ? '▶ ' : ''}
+            {d.title}
+          </li>
+        ))}
+      </ol>
+      <div>
+        <h3 style={{ margin: '0 0 4px' }}>{current.title}</h3>
+        <p style={{ color: 'var(--text-2)', marginBottom: 6 }}>{current.summary}</p>
+        <p className="small muted" style={{ marginBottom: 0 }}>
+          Success criteria: {current.successCriteria}
+        </p>
+      </div>
+      <div className="row-between">
+        <div className="row">
+          <span className="mono" style={{ fontSize: 22 }} aria-label="Rotation timer">
+            {formatTimer(elapsed)}
+          </span>
+          {startedAt === null ? (
+            <Button variant="ghost" size="sm" onClick={() => setStartedAt(Date.now())}>
+              {index === 0 ? 'Start rotation' : 'Start timer'}
+            </Button>
+          ) : (
+            <Button variant="quiet" size="sm" onClick={() => setStartedAt(null)}>
+              Pause timer
+            </Button>
+          )}
+        </div>
+        <div className="row">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={index === 0}
+            onClick={() => {
+              setIndex((i) => Math.max(0, i - 1));
+              setStartedAt(null);
+            }}
+          >
+            Previous
+          </Button>
+          {isLast ? (
+            <Button variant="primary" size="sm" onClick={onClose}>
+              Finish rotation
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setIndex((i) => Math.min(drills.length - 1, i + 1));
+                setStartedAt(null);
+              }}
+            >
+              Next drill
+            </Button>
+          )}
+        </div>
+      </div>
+      <p className="small muted">
+        Each drill runs on its own timer. Log a block on its own page in the drill list below; rotation never logs anything for you.
+      </p>
+    </div>
+  );
+}
+
+export function Train({ initialDrillId, go }: { initialDrillId: string | null; go: Go }) {
+  const { state, legends: roster, saveSessionTemplate, deleteSessionTemplate } = useForge();
   const [drillId, setDrillId] = useState<string | null>(initialDrillId ?? DRILLS[0]?.id ?? null);
   const [filter, setFilter] = useState<Dimension | 'all'>('all');
   const [tier, setTier] = useState<DrillTier | 'all'>('all');
   const [query, setQuery] = useState('');
+  const [showVariants, setShowVariants] = useState(true);
+  const [rotation, setRotation] = useState<string[]>([]);
+  const [rotating, setRotating] = useState(false);
+  const [templateName, setTemplateName] = useState('');
+  const [templateMsg, setTemplateMsg] = useState<string | null>(null);
   useEffect(() => {
     if (initialDrillId) setDrillId(initialDrillId);
   }, [initialDrillId]);
@@ -291,6 +433,24 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
   const filtered = useMemo(() => filterDrills(DRILLS, { query, dimension: filter, tier }), [query, filter, tier]);
   const now = useMemo(() => new Date(), [state.updatedAt]);
   const suggestions = useMemo(() => practiceSuggestions(state, DRILLS, now), [state, now]);
+  const ramp = useMemo(() => rampSuggestion(state, now), [state, now]);
+  const lastSessionDrills = useMemo(() => {
+    const last = [...state.sessions].filter((s) => s.results.length > 0).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
+    if (!last) return [];
+    return [...new Set(last.results.map((r) => r.drillId))].filter((id) => DRILLS.some((d) => d.id === id));
+  }, [state.sessions]);
+  const visible = filtered.filter((d) => showVariants || !d.variant);
+  const toggleRotation = (id: string) => {
+    setRotation((current) => {
+      if (current.includes(id)) return current.filter((x) => x !== id);
+      if (current.length >= ROTATION_MAX) {
+        setTemplateMsg(`A rotation holds up to ${ROTATION_MAX} drills.`);
+        return current;
+      }
+      setTemplateMsg(null);
+      return [...current, id];
+    });
+  };
   const filtersActive = query.trim() !== '' || filter !== 'all' || tier !== 'all';
   const [runnerKey, setRunnerKey] = useState(0);
   const [rollNote, setRollNote] = useState<string | null>(null);
@@ -316,7 +476,7 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
 
   return (
     <div className="bento view-enter">
-      <Card className="span-4" eyebrow="Train" title="Pick a drill">
+      <Card className="span-6" eyebrow="Train" title="Pick a drill" action={<HelpLink go={go} anchor="help-terms" label="What a drill, a tier and a variant mean" />}>
         <Field label="Search drills" htmlFor="drill-search">
           <input
             id="drill-search"
@@ -368,8 +528,11 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
           </Field>
         </div>
         <div className="row" style={{ marginTop: 8, flexWrap: 'wrap' }}>
-          <Button variant="ghost" size="sm" className="drill-random" onClick={rollDrill} disabled={filtered.length === 0}>
+          <Button variant="ghost" size="sm" className="drill-random" onClick={rollDrill} disabled={visible.length === 0}>
             Surprise me
+          </Button>
+          <Button variant="quiet" size="sm" aria-pressed={!showVariants} onClick={() => setShowVariants((v) => !v)}>
+            {showVariants ? 'Hide variants' : 'Show variants'}
           </Button>
           {filtersActive && (
             <Button variant="quiet" size="sm" onClick={clearFilters}>
@@ -383,7 +546,7 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
           )}
         </div>
         <p className="small muted" role="status" style={{ marginTop: 8, marginBottom: 0 }}>
-          {filtersActive ? `${filtered.length} of ${DRILLS.length} drills match` : `${DRILLS.length} drills`}
+          {filtersActive || !showVariants ? `${visible.length} of ${DRILLS.length} drills shown` : `${DRILLS.length} drills`}
         </p>
         {suggestions.length > 0 && (
           <div className="review-suggestions" style={{ marginTop: 12 }}>
@@ -417,14 +580,15 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
             </p>
           </div>
         )}
-        {filtered.length === 0 ? (
+        {visible.length === 0 ? (
           <div className="small muted" style={{ marginTop: 12 }}>
             No drill matches these filters. Clear the search or widen the area and tier.
           </div>
         ) : (
           <ul className="list" style={{ marginTop: 12 }}>
-            {filtered.map((d) => {
+            {visible.map((d) => {
               const h = drillHistory(results, d.id);
+              const inRotation = rotation.includes(d.id);
               return (
                 <li key={d.id} className={`item ${d.id === drill.id ? 'item-done' : ''}`}>
                   <button
@@ -437,12 +601,24 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
                       setRunnerKey((k) => k + 1);
                     }}
                   >
-                    <span>{d.title}</span>
+                    <span>
+                      {d.title}
+                      {d.variant ? ' · variant' : ''}
+                    </span>
                     <small>
                       {DIMENSION_LABELS[d.dimension]} · {d.minutes} min · tier {d.tier}
                       {h.attempts > 0 ? ` · done ${h.attempts}×` : ''}
                     </small>
                   </button>
+                  <Button
+                    variant={inRotation ? 'primary' : 'quiet'}
+                    size="sm"
+                    aria-pressed={inRotation}
+                    title={inRotation ? 'Remove from rotation' : 'Add to rotation'}
+                    onClick={() => toggleRotation(d.id)}
+                  >
+                    {inRotation ? '✓' : '+'}
+                  </Button>
                 </li>
               );
             })}
@@ -451,16 +627,146 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
       </Card>
 
       <Card
+        className="span-6"
+        eyebrow="Rotation & templates"
+        title={rotating ? 'Rotation running' : 'Run a set of drills'}
+      >
+        {rotating && rotation.length >= ROTATION_MIN ? (
+          <RotationRunner
+            drillIds={rotation}
+            onClose={() => {
+              setRotating(false);
+              setRunnerKey((k) => k + 1);
+            }}
+          />
+        ) : (
+          <div className="stack">
+            <p className="small muted">
+              Pick {ROTATION_MIN}–{ROTATION_MAX} drills with + in the list, then run them back to back with a timer on each. Variants are optional alternates and
+              never added to the daily plan.
+            </p>
+            <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+              {rotation.length === 0 ? (
+                <span className="small muted">No drills picked yet.</span>
+              ) : (
+                rotation.map((id, i) => {
+                  const d = DRILLS.find((x) => x.id === id);
+                  return (
+                    <Pill key={id} tone="accent">
+                      {i + 1}. {d?.title ?? id}
+                    </Pill>
+                  );
+                })
+              )}
+            </div>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <Button variant="primary" size="sm" disabled={rotation.length < ROTATION_MIN || rotation.length > ROTATION_MAX} onClick={() => setRotating(true)}>
+                Start rotation ({rotation.length}/{ROTATION_MAX})
+              </Button>
+              {rotation.length > 0 && (
+                <Button variant="quiet" size="sm" onClick={() => setRotation([])}>
+                  Clear
+                </Button>
+              )}
+              {lastSessionDrills.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setRotation(lastSessionDrills.slice(0, ROTATION_MAX));
+                    setTemplateMsg(lastSessionDrills.length > ROTATION_MAX ? `Last session had ${lastSessionDrills.length} drills; the first ${ROTATION_MAX} were added.` : null);
+                  }}
+                >
+                  Repeat last session
+                </Button>
+              )}
+            </div>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <input
+                className="input grow"
+                aria-label="Template name"
+                placeholder="Template name"
+                maxLength={60}
+                value={templateName}
+                onChange={(e) => setTemplateName(e.target.value)}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={rotation.length === 0}
+                onClick={() => {
+                  const res = saveSessionTemplate({ name: templateName, drillIds: rotation });
+                  if (!res.ok) {
+                    setTemplateMsg(res.error);
+                    return;
+                  }
+                  setTemplateMsg(`Saved template “${templateName.trim()}”.`);
+                  setTemplateName('');
+                }}
+              >
+                Save as template
+              </Button>
+            </div>
+            {templateMsg && (
+              <div className="small muted" role="status">
+                {templateMsg}
+              </div>
+            )}
+            {state.sessionTemplates.length > 0 && (
+              <ul className="list">
+                {state.sessionTemplates.map((t) => (
+                  <li key={t.id} className="item">
+                    <div className="item-main">
+                      <div className="item-title" style={{ fontSize: 14 }}>
+                        {t.name}
+                      </div>
+                      <div className="small muted">{pluralize(t.drillIds.length, 'drill')}</div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setRotation(t.drillIds.slice(0, ROTATION_MAX));
+                        setTemplateMsg(`Loaded template “${t.name}”.`);
+                      }}
+                    >
+                      Use
+                    </Button>
+                    <ConfirmButton variant="quiet" size="sm" confirmLabel="Delete?" onConfirm={() => deleteSessionTemplate(t.id)}>
+                      Delete
+                    </ConfirmButton>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <HelpLink go={go} anchor="help-terms" label="What a rotation and a template are" />
+          </div>
+        )}
+      </Card>
+
+      <Card
         className="span-8"
-        eyebrow={`${DIMENSION_LABELS[drill.dimension]} · Tier ${drill.tier} · ${formatMinutes(drill.minutes)}`}
+        eyebrow={`${DIMENSION_LABELS[drill.dimension]} · Tier ${drill.tier} · ${formatMinutes(drill.minutes)}${drill.variant ? ' · Variant' : ''}`}
         title={drill.title}
-        action={<Pill>Authored drill</Pill>}
+        action={
+          <div className="row" style={{ gap: 6 }}>
+            {drill.variant && <Pill tone="info">Variant</Pill>}
+            <ProvenanceBadge provenance={drill.provenance} />
+          </div>
+        }
       >
         <DrillRunner key={`${drill.id}-${runnerKey}`} drill={drill} onDone={() => go('today')} />
         <p className="small muted" style={{ marginTop: 16 }}>
-          Provenance: {drill.provenance.origin} · status {drill.provenance.status} · confidence {drill.provenance.confidence}. {drill.provenance.limitations}
+          Provenance: {drill.provenance.origin} · confidence {drill.provenance.confidence}. {drill.provenance.limitations}
         </p>
       </Card>
+
+      {ramp && (
+        <Card className="span-4" eyebrow="From your last 14 days" title={ramp.title}>
+          <p style={{ color: 'var(--text-2)', marginBottom: 8 }}>{ramp.detail}</p>
+          <p className="small muted">A suggestion only — it does not change the plan or open a drill.</p>
+        </Card>
+      )}
 
       <Card className="span-7" eyebrow="Bot ladder" title="Chosen-bot gates">
         <BotLadder />
@@ -497,6 +803,9 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
           </Button>
           <Button variant="quiet" size="sm" onClick={() => go('progress')}>
             See progress
+          </Button>
+          <Button variant="quiet" size="sm" onClick={() => printDocument(buildPracticeSheet(state, DRILLS, new Date()))}>
+            Print practice sheet
           </Button>
         </div>
       </Card>

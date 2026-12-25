@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { DIMENSION_LABELS, pickRandomLegend, type LibraryEntry } from '@sage-forge/core';
-import { CONTENT_PATCH_SCOPE, CONTENT_VERSION, DRILLS, LIBRARY, WEAPONS, statusLabel } from '@sage-forge/content';
+import { CONTENT_PATCH_SCOPE, CONTENT_VERSION, DRILLS, LIBRARY, WEAPONS, searchContent, statusLabel, type ContentSearchResult } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Button, Card, Field, Pill } from '../shared/ui';
-import { pluralize } from '../shared/format';
+import { clampText, pluralize } from '../shared/format';
+import { ProvenanceBadge } from '../shared/provenance';
+import { HelpLink } from '../shared/helpLink';
 import { LegendPortrait, LegendStatBars, RefreshLegendsButton, legendMatchesQuery, rosterStatusText } from '../shared/legend';
 import { WEAPON_ICON_NOTE, WeaponList } from '../shared/weapon';
 import { LegendShowcase } from '../shared/LegendShowcase';
@@ -25,6 +27,8 @@ export function Library({ go }: { go: Go }) {
   const { legends, rosterFetchedAt } = useForge();
   const [category, setCategory] = useState<string>('all');
   const [query, setQuery] = useState('');
+  const [allQuery, setAllQuery] = useState('');
+  const allResults = useMemo(() => searchContent(allQuery, 20), [allQuery]);
   const [legendQuery, setLegendQuery] = useState('');
   const entries = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -35,6 +39,18 @@ export function Library({ go }: { go: Go }) {
   const [rollWeapon, setRollWeapon] = useState('');
   const [rollNote, setRollNote] = useState<string | null>(null);
   const selectedLegend = selectedLegendId ? (legends.find((l) => l.id === selectedLegendId) ?? null) : null;
+
+  const openResult = (r: ContentSearchResult) => {
+    if (r.kind === 'guide') {
+      go('help', r.sectionId ? `${r.id}-${r.sectionId}` : `${r.id}-title`);
+    } else if (r.kind === 'library') {
+      setCategory('all');
+      setQuery(r.title);
+      setAllQuery('');
+    } else {
+      document.getElementById('lib-filetypes')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+  };
 
   const rollLegend = () => {
     const weaponId = rollWeapon || null;
@@ -49,7 +65,7 @@ export function Library({ go }: { go: Go }) {
 
   return (
     <div className="bento view-enter">
-      <Card className="span-12" eyebrow="Library" title="What we know, and how sure we are">
+      <Card className="span-12" eyebrow="Library" title="What we know, and how sure we are" action={<HelpLink go={go} anchor="help-views" label="About the Library" />}>
         <p className="muted" style={{ maxWidth: '72ch' }}>
           Content version {CONTENT_VERSION}. {CONTENT_PATCH_SCOPE} Every entry states what is authored training design, what is community knowledge, and what
           has not been verified against frame data or a specific patch.
@@ -74,10 +90,51 @@ export function Library({ go }: { go: Go }) {
           <Pill className="pill-long">Community — widely shared practice, not verified here</Pill>
           <Pill className="pill-long">Verified — checked against a named source (legend roster, weapons and base stats: Brawlhalla API)</Pill>
         </div>
+        <div style={{ marginTop: 14, maxWidth: 560 }}>
+          <Field label="Search everything" htmlFor="lib-all-q" hint="Articles, practice guides and file types in one list. Runs on this device only.">
+            <input
+              id="lib-all-q"
+              className="input"
+              type="search"
+              value={allQuery}
+              maxLength={60}
+              autoComplete="off"
+              placeholder="e.g. stopping rule, warm-up, mp4"
+              onChange={(e) => setAllQuery(e.target.value)}
+            />
+          </Field>
+        </div>
+        {allQuery.trim() !== '' && (
+          <div className="lib-search-results" role="region" aria-label="Search results across the Library, guides and file types">
+            <p className="small muted" style={{ marginBottom: 4 }}>
+              {allResults.length === 0 ? `No matches for “${allQuery.trim()}”.` : `${allResults.length} ${pluralize(allResults.length, 'result')} for “${allQuery.trim()}”`}
+            </p>
+            {allResults.length > 0 && (
+              <ul className="list">
+                {allResults.map((r) => (
+                  <li key={`${r.kind}-${r.id}`} className="item">
+                    <div className="item-main">
+                      <div className="item-title" style={{ fontSize: 14 }}>
+                        {r.title}
+                      </div>
+                      <div className="small muted">{r.subtitle}</div>
+                      <div className="small" style={{ color: 'var(--text-2)' }}>
+                        {clampText(r.detail, 160)}
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => openResult(r)}>
+                      {r.kind === 'guide' ? 'Open in Help' : r.kind === 'library' ? 'Show article' : 'File types'}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </Card>
 
       {entries.map((entry) => (
-        <Card key={entry.id} className="span-6" eyebrow={CATEGORY_LABELS[entry.category]} title={entry.title} action={<Pill>{statusLabel(entry.provenance.status)}</Pill>}>
+        <Card key={entry.id} className="span-6" eyebrow={CATEGORY_LABELS[entry.category]} title={entry.title} action={<ProvenanceBadge provenance={entry.provenance} />}>
           <p style={{ color: 'var(--text-2)' }}>
             <strong style={{ color: 'var(--text)' }}>{entry.question}</strong>
           </p>
@@ -100,7 +157,7 @@ export function Library({ go }: { go: Go }) {
                 if (!drill) return null;
                 return (
                   <Button key={id} variant="ghost" size="sm" onClick={() => go('train', id)}>
-                    {drill.title} → {DIMENSION_LABELS[drill.dimension]}
+                    Try it in Train: {drill.title} · {DIMENSION_LABELS[drill.dimension]}
                   </Button>
                 );
               })}
@@ -211,7 +268,9 @@ export function Library({ go }: { go: Go }) {
         )}
       </Card>
 
-      <FileTypesCard />
+      <div id="lib-filetypes" style={{ scrollMarginTop: 20 }} className="span-12">
+        <FileTypesCard />
+      </div>
     </div>
   );
 }

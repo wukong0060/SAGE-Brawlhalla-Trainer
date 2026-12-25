@@ -25,7 +25,7 @@ import rawLegends from '../data/legends.json';
 import rawLibrary from '../data/library.json';
 import rawWeapons from '../data/weapons.json';
 
-export const CONTENT_VERSION = '3.0.0-remake.14';
+export const CONTENT_VERSION = '3.0.0-remake.15';
 
 /** Attach the shared roster provenance object to each roster row. */
 function withProvenance<T extends { id: string; name: string }>(rows: T[], provenance: Provenance): (T & { provenance: Provenance })[] {
@@ -279,4 +279,94 @@ export function statusLabel(status: Provenance['status']): string {
     case 'deprecated':
       return 'Deprecated';
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Library search across articles, guides and file types (R53)          */
+/* ------------------------------------------------------------------ */
+
+export type ContentSearchKind = 'guide' | 'library' | 'file-type';
+
+export interface ContentSearchResult {
+  kind: ContentSearchKind;
+  /** Guide id, library entry id or file-type extension. */
+  id: string;
+  title: string;
+  /** One-line context (source, category or support level). */
+  subtitle: string;
+  /** The matching snippet: a section heading or the matching text. */
+  detail: string;
+  /** Anchor inside Help for a guide section match, when one matched. */
+  sectionId?: string;
+}
+
+function guideBlockText(guide: HelpGuide): string {
+  const parts: string[] = [guide.title, guide.summary];
+  for (const section of guide.sections) {
+    parts.push(section.heading, section.lead ?? '');
+    for (const block of section.blocks) {
+      if (block.kind === 'paragraph' || block.kind === 'callout') parts.push(block.text, block.kind === 'callout' ? block.title : '');
+      else if (block.kind === 'table') parts.push(block.columns.join(' '), ...block.rows.map((r) => r.join(' ')));
+      else parts.push(...block.items);
+    }
+  }
+  return parts.join('\n').toLowerCase();
+}
+
+function sectionText(section: HelpGuide['sections'][number]): string {
+  const parts: string[] = [section.heading, section.lead ?? ''];
+  for (const block of section.blocks) {
+    if (block.kind === 'paragraph' || block.kind === 'callout') parts.push(block.text, block.kind === 'callout' ? block.title : '');
+    else if (block.kind === 'table') parts.push(block.columns.join(' '), ...block.rows.map((r) => r.join(' ')));
+    else parts.push(...block.items);
+  }
+  return parts.join(' ').toLowerCase();
+}
+
+/**
+ * Search Help guides, Library articles and file types (R53). Every word of the
+ * query must match somewhere on the item (case-insensitive). Pure local data;
+ * nothing is fetched and no saved state is read.
+ */
+export function searchContent(query: string, limit = 30): ContentSearchResult[] {
+  const words = query.toLowerCase().split(/\s+/).filter((w) => w !== '');
+  if (words.length === 0) return [];
+  const out: ContentSearchResult[] = [];
+  const matches = (haystack: string) => words.every((w) => haystack.includes(w));
+
+  for (const guide of GUIDES) {
+    if (!matches(guideBlockText(guide))) continue;
+    const matchedSection = guide.sections.find((s) => matches(sectionText(s)));
+    out.push({
+      kind: 'guide',
+      id: guide.id,
+      title: guide.title,
+      subtitle: `Guide · ${guide.minutes} min read · ${statusLabel(guide.provenance.status)}`,
+      detail: matchedSection ? `Section: ${matchedSection.heading}` : guide.summary,
+      ...(matchedSection ? { sectionId: matchedSection.id } : {}),
+    });
+  }
+  for (const entry of LIBRARY) {
+    const haystack = [entry.title, entry.question, entry.whatWeKnow, entry.whatIsUnverified, entry.category].join('\n').toLowerCase();
+    if (!matches(haystack)) continue;
+    out.push({
+      kind: 'library',
+      id: entry.id,
+      title: entry.title,
+      subtitle: `Library · ${entry.category} · ${statusLabel(entry.provenance.status)}`,
+      detail: entry.question,
+    });
+  }
+  for (const type of FILE_TYPES) {
+    const haystack = [type.ext, type.label, type.note, type.category, type.support].join('\n').toLowerCase();
+    if (!matches(haystack)) continue;
+    out.push({
+      kind: 'file-type',
+      id: type.ext,
+      title: `.${type.ext} — ${type.label}`,
+      subtitle: `File type · ${FILE_SUPPORT_LABELS[type.support]}`,
+      detail: type.note,
+    });
+  }
+  return out.slice(0, Math.max(0, limit));
 }

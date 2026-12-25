@@ -5,6 +5,7 @@ import {
   addDays,
   buildPlanShare,
   buildPlanShareJson,
+  generateDailyPlan,
   isReminderDoneOn,
   localDateKey,
   parsePlanShare,
@@ -18,6 +19,7 @@ import {
 } from '@sage-forge/core';
 import { DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
+import type { Go } from '../types';
 import { Button, Card, Field, Pill } from '../shared/ui';
 import { IconCalendar, IconChevronRight } from '../shared/icons';
 import { dateKeyLabel, downloadTextFile, formatMinutes, pluralize, weekdayShort } from '../shared/format';
@@ -45,10 +47,17 @@ function dayLabel(key: string): string {
  * player's own reminders. Reminders are shown inside Forge only — the app never
  * asks for notification permission, runs in the background or sends anything.
  */
+/** True when the date key is marked as a rest day. */
+function isRest(key: string, restDays: readonly string[]): boolean {
+  return restDays.includes(key);
+}
+
 export function WeekCalendarCard() {
-  const { state, addReminder, toggleReminder, deleteReminder } = useForge();
+  const { state, addReminder, toggleReminder, deleteReminder, planSkipDrill, planRemoveSkip, planSetRestDay, planRemovePin } = useForge();
   const now = useMemo(() => new Date(), [state.updatedAt]);
   const todayKey = localDateKey(now);
+  /** The last day of the week after this one: "Adjust day" shows for the current week and the next. */
+  const lastWeekKey = localDateKey(addDays(startOfWeek(now), 13));
   const [weekOffset, setWeekOffset] = useState(0);
   const anchor = useMemo(() => shiftWeek(now, weekOffset), [now, weekOffset]);
   const overview = useMemo(() => weekOverview(state, DRILLS, anchor, MINUTES), [state, anchor]);
@@ -76,12 +85,13 @@ export function WeekCalendarCard() {
   const [date, setDate] = useState(todayKey);
   const [time, setTime] = useState('18:00');
   const [repeat, setRepeat] = useState<ReminderRepeat>('none');
+  const [drillId, setDrillId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const draft = { date, time, label, repeat };
+    const draft = { date, time, label, repeat, drillId: drillId === '' ? null : drillId };
     const problem = validateReminder(draft);
     if (problem) {
       setError(problem);
@@ -96,6 +106,7 @@ export function WeekCalendarCard() {
     }
     setError(null);
     setLabel('');
+    setDrillId('');
     setNotice(`Reminder saved for ${dayLabel(date)} at ${time}. It will show here and on Home on the day — Forge sends no notifications.`);
   };
 
@@ -134,25 +145,113 @@ export function WeekCalendarCard() {
         {overview.days.map((day) => {
           const cls = ['cal-day', day.isToday ? 'cal-today' : '', day.isPast ? 'cal-past' : '', day.active ? 'cal-active' : ''].filter(Boolean).join(' ');
           return (
-            <li key={day.key} className={cls} aria-current={day.isToday ? 'date' : undefined}>
+            <li key={day.key} className={cls} tabIndex={0} aria-current={day.isToday ? 'date' : undefined}>
               <div className="cal-day-head">
                 <span className="cal-weekday">{weekdayShort(day.key)}</span>
                 <span className="cal-date">{dateKeyLabel(day.key, now)}</span>
                 {day.isToday && <span className="cal-today-tag">Today</span>}
               </div>
 
+              {(() => {
+                const isRest = state.restDays.includes(day.key);
+                if (!day.isPast) {
+                  return (
+                    <div className="row" style={{ gap: 4, flexWrap: 'wrap', marginBottom: 4 }}>
+                      {isRest && <Pill tone="info">Rest day</Pill>}
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        aria-pressed={isRest}
+                        onClick={() => planSetRestDay(day.key, !isRest)}
+                        title={isRest ? 'Unmark this rest day' : 'Mark this day as a rest day'}
+                      >
+                        {isRest ? 'Unmark rest' : 'Rest day'}
+                      </Button>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+
               {day.plan ? (
-                <div className="cal-block cal-plan">
-                  <span className="cal-kicker">Plan · {DIMENSION_LABELS[day.plan.focus]}</span>
-                  <span className="cal-main">
-                    {day.plan.done}/{day.plan.items} blocks · {formatMinutes(day.plan.minutes)}
-                  </span>
-                </div>
+                isRest(day.key, state.restDays) ? (
+                  <div className="cal-block cal-muted">
+                    <span className="cal-kicker">Plan</span>
+                    <span className="cal-main">Rest day</span>
+                  </div>
+                ) : (
+                  <div className="cal-block cal-plan">
+                    <span className="cal-kicker">Plan · {DIMENSION_LABELS[day.plan.focus]}</span>
+                    <span className="cal-main">
+                      {day.plan.done}/{day.plan.items} blocks · {formatMinutes(day.plan.minutes)}
+                    </span>
+                  </div>
+                )
               ) : (
                 <div className="cal-block cal-muted">
                   <span className="cal-kicker">Plan</span>
                   <span className="cal-main">Past day</span>
                 </div>
+              )}
+
+              {!day.isPast && !isRest(day.key, state.restDays) && day.key <= lastWeekKey && (
+                <details className="cal-adjust">
+                  <summary className="small muted">Adjust day</summary>
+                  {(() => {
+                    const [y, m, d] = day.key.split('-').map(Number);
+                    const plan = generateDailyPlan(state, DRILLS, new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1, 12));
+                    const nextKey = localDateKey(addDays(new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1, 12), 1));
+                    const skipsHere = state.planSkips.filter((sk) => sk.date === day.key);
+                    const pinsHere = state.planPins.filter((pin) => pin.date === day.key);
+                    return (
+                      <ul className="list cal-adjust-list">
+                        {plan.items.map((item) => (
+                          <li key={item.id} className="item" style={{ padding: '4px 0' }}>
+                            <span className="small grow">{item.title}</span>
+                            <Button
+                              variant="quiet"
+                              size="sm"
+                              title="Remove this block from the plan for this day (logs stay)"
+                              onClick={() => planSkipDrill(day.key, item.drillId, null)}
+                            >
+                              Skip
+                            </Button>
+                            <Button
+                              variant="quiet"
+                              size="sm"
+                              title={`Move this block to ${dayLabel(nextKey)}`}
+                              onClick={() => planSkipDrill(day.key, item.drillId, nextKey)}
+                            >
+                              Move → {weekdayShort(nextKey)}
+                            </Button>
+                          </li>
+                        ))}
+                        {skipsHere.map((sk) => (
+                          <li key={sk.id} className="item" style={{ padding: '4px 0' }}>
+                            <span className="small muted grow">
+                              {sk.movedTo ? `Moved to ${dateKeyLabel(sk.movedTo, now)}: ` : 'Skipped: '}
+                              {DRILL_BY_ID.get(sk.drillId)?.title ?? sk.drillId}
+                            </span>
+                            <Button variant="ghost" size="sm" onClick={() => planRemoveSkip(sk.id)}>
+                              Undo
+                            </Button>
+                          </li>
+                        ))}
+                        {pinsHere.map((pin) => (
+                          <li key={pin.id} className="item" style={{ padding: '4px 0' }}>
+                            <span className="small muted grow">
+                              Pinned{pin.repeat === 'mwf' ? ' (Mon/Wed/Fri)' : ''}: {DRILL_BY_ID.get(pin.drillId)?.title ?? pin.drillId}
+                            </span>
+                            <Button variant="ghost" size="sm" onClick={() => planRemovePin(pin.id)}>
+                              Remove pin
+                            </Button>
+                          </li>
+                        ))}
+                        {plan.items.length === 0 && skipsHere.length === 0 && pinsHere.length === 0 && <li className="small muted">Nothing planned to adjust.</li>}
+                      </ul>
+                    );
+                  })()}
+                </details>
               )}
 
               {(day.drills > 0 || day.rankedSets > 0 || day.notes > 0) && (
@@ -185,6 +284,12 @@ export function WeekCalendarCard() {
                           <span className="cal-reminder-label">
                             {reminder.label}
                             {reminder.repeat === 'weekly' && <span className="cal-repeat" title="Repeats every week"> · weekly</span>}
+                            {reminder.drillId && (
+                              <span className="cal-repeat" title="Opening this reminder opens the drill">
+                                {' '}
+                                · drill: {DRILL_BY_ID.get(reminder.drillId)?.title ?? reminder.drillId}
+                              </span>
+                            )}
                           </span>
                         </span>
                       </label>
@@ -206,7 +311,8 @@ export function WeekCalendarCard() {
         </div>
         <p className="small muted cal-help">
           Write a reminder for a session, a review or a warm-up. It appears on its day in this calendar and on Home, where you can tick it off too. A tick
-          counts for that day only, and weekly reminders come back the following week.
+          counts for that day only, and weekly reminders come back the following week. If you switch on the chime in Settings, Forge plays a short synthesised
+          tone in-app when a reminder time passes while the app is open. Forge never sends system notifications.
         </p>
         <form className="cal-form" onSubmit={submit} noValidate>
           <Field label="Reminder" htmlFor="cal-label" className="cal-form-label">
@@ -246,6 +352,16 @@ export function WeekCalendarCard() {
               ))}
             </select>
           </Field>
+          <Field label="Linked drill (optional)" htmlFor="cal-drill" hint="Opening the reminder can open this drill in Train.">
+            <select id="cal-drill" className="select" value={drillId} onChange={(e) => setDrillId(e.target.value)}>
+              <option value="">No drill</option>
+              {DRILLS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.title}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Button variant="primary" type="submit" className="cal-form-submit">
             Add reminder
           </Button>
@@ -269,7 +385,7 @@ export function WeekCalendarCard() {
                 <li key={`${day.key}:${reminder.id}`} className="cal-manage-item">
                   <span className="mono small">{reminder.time}</span>
                   <span className="grow">
-                    {reminder.label} <span className="muted small">· {dateKeyLabel(day.key, now)}{reminder.repeat === 'weekly' ? ' · weekly' : ''}</span>
+                    {reminder.label} <span className="muted small">· {dateKeyLabel(day.key, now)}{reminder.repeat === 'weekly' ? ' · weekly' : ''}{reminder.drillId ? ` · drill: ${DRILL_BY_ID.get(reminder.drillId)?.title ?? reminder.drillId}` : ''}</span>
                   </span>
                   <Button
                     variant="quiet"
@@ -380,7 +496,7 @@ export function WeekCalendarCard() {
 }
 
 /** Small Home card: today's unticked reminders, or a nudge to add one. */
-export function TodayReminders({ onOpenCalendar }: { onOpenCalendar: () => void }) {
+export function TodayReminders({ onOpenCalendar, go }: { onOpenCalendar: () => void; go: Go }) {
   const { state, toggleReminder } = useForge();
   const now = useMemo(() => new Date(), [state.updatedAt]);
   const today = localDateKey(now);
@@ -412,6 +528,11 @@ export function TodayReminders({ onOpenCalendar }: { onOpenCalendar: () => void 
                   <span className="mono">{r.time}</span>
                   <span>{r.label}</span>
                 </label>
+                {r.drillId && DRILL_BY_ID.has(r.drillId) && (
+                  <Button variant="ghost" size="sm" onClick={() => go('train', r.drillId!)}>
+                    Open drill: {DRILL_BY_ID.get(r.drillId)?.title}
+                  </Button>
+                )}
               </li>
             );
           })}

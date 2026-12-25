@@ -50,3 +50,29 @@ export function nextBotTier(progress: readonly TierProgress[]): TierProgress | n
 export function ladderComplete(progress: readonly TierProgress[]): boolean {
   return progress.length > 0 && progress.every((p) => p.passed);
 }
+
+/**
+ * Date each gate was passed: the timestamp of the passing attempt that reached the
+ * tier's required count (R05). Derived from logged attempts; nothing extra is stored.
+ */
+export function botGatePassDates(attempts: readonly BotAttempt[], tiers: readonly BotTier[]): Record<string, string> {
+  const ordered = [...tiers].sort((a, b) => a.order - b.order);
+  const out: Record<string, string> = {};
+  let previousPassed = true;
+  let previousId: string | null = null;
+  for (const tier of ordered) {
+    if (!previousPassed) break;
+    const passes = attempts
+      .filter((a) => a.tierId === tier.id && a.passed)
+      .sort((a, b) => a.at.localeCompare(b.at));
+    if (passes.length >= tier.passesRequired) {
+      out[tier.id] = passes[tier.passesRequired - 1]!.at;
+      previousPassed = true;
+      previousId = tier.id;
+    } else {
+      previousPassed = false;
+      void previousId;
+    }
+  }
+  return out;
+}

@@ -95,6 +95,34 @@ export function parseMarkerTime(input: string): number | null {
   return nums[0]! * 3600 + nums[1]! * 60 + nums[2]!;
 }
 
+/** "m:ss" clock style used by range labels: 42 → "0:42". */
+export function markerClock(sec: number): string {
+  const total = Math.max(0, Math.floor(sec));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/** "0:42–0:51" for a ranged marker (R21), "0:42" for a point, "—" when no time is set. */
+export function markerRangeLabel(marker: Pick<ReplayMarker, 'atSec' | 'endSec'>): string {
+  const { atSec, endSec } = marker;
+  if (atSec === null || !Number.isFinite(atSec) || atSec < 0) return '—';
+  if (typeof endSec === 'number' && Number.isFinite(endSec) && endSec >= atSec) {
+    return `${markerClock(atSec)}–${markerClock(endSec)}`;
+  }
+  return markerClock(atSec);
+}
+
+/** True when a marker carries a usable end time at or after its start. */
+export function hasMarkerRange(marker: Pick<ReplayMarker, 'atSec' | 'endSec'>): boolean {
+  return (
+    typeof marker.atSec === 'number' &&
+    Number.isFinite(marker.atSec) &&
+    marker.atSec >= 0 &&
+    typeof marker.endSec === 'number' &&
+    Number.isFinite(marker.endSec) &&
+    marker.endSec >= marker.atSec
+  );
+}
+
 export function sortedMarkers(markers: readonly ReplayMarker[]): ReplayMarker[] {
   return [...markers].sort((a, b) => {
     if (a.atSec === null && b.atSec === null) return 0;
@@ -109,7 +137,8 @@ export function sortedMarkers(markers: readonly ReplayMarker[]): ReplayMarker[] 
 /* ------------------------------------------------------------------ */
 
 export const SIDECAR_FORMAT = 'sage-forge-replay-sidecar';
-export const SIDECAR_VERSION = 1;
+/** v2 adds the optional marker end time (R21). Readers accept v1 and v2; new files are written as v2. */
+export const SIDECAR_VERSION = 2;
 
 export interface ReplaySidecar {
   format: typeof SIDECAR_FORMAT;
@@ -149,7 +178,7 @@ const OUTCOMES = ['win', 'loss', 'unknown'] as const;
 
 function parseMarker(raw: unknown, index: number): Parsed<ReplayMarker> {
   if (!isRecord(raw)) return { ok: false, error: `markers[${index}] is not an object` };
-  const { id, atSec, tag, text } = raw;
+  const { id, atSec, endSec, tag, text } = raw;
   if (typeof id !== 'string' || id === '') return { ok: false, error: `markers[${index}].id is missing` };
   if (atSec !== null && (typeof atSec !== 'number' || !Number.isFinite(atSec) || atSec < 0)) {
     return { ok: false, error: `markers[${index}].atSec must be a non-negative number or null` };
@@ -158,7 +187,19 @@ function parseMarker(raw: unknown, index: number): Parsed<ReplayMarker> {
     return { ok: false, error: `markers[${index}].tag is not a known tag` };
   }
   if (typeof text !== 'string') return { ok: false, error: `markers[${index}].text must be a string` };
-  return { ok: true, value: { id, atSec: atSec as number | null, tag: tag as MarkerTag, text } };
+  // endSec is optional (sidecar v2+). When present it needs a start time and must not come before it.
+  let end: number | null | undefined;
+  if (endSec !== undefined && endSec !== null) {
+    if (typeof endSec !== 'number' || !Number.isFinite(endSec) || endSec < 0) {
+      return { ok: false, error: `markers[${index}].endSec must be a non-negative number or null` };
+    }
+    if (atSec === null) return { ok: false, error: `markers[${index}].endSec needs an atSec start time` };
+    if (endSec < (atSec as number)) return { ok: false, error: `markers[${index}].endSec must not be before atSec` };
+    end = endSec;
+  }
+  const value: ReplayMarker = { id, atSec: atSec as number | null, tag: tag as MarkerTag, text };
+  if (end !== undefined) value.endSec = end;
+  return { ok: true, value };
 }
 
 function parseNote(raw: unknown): Parsed<ReplayNote> {
@@ -233,7 +274,8 @@ export function parseSidecar(input: string | unknown): Parsed<ReplaySidecar> {
 /* ------------------------------------------------------------------ */
 
 export const BUNDLE_FORMAT = 'sage-forge-replay-notes';
-export const BUNDLE_VERSION = 1;
+/** v2 carries the optional marker end time (R21) in its notes. Readers accept v1 and v2. */
+export const BUNDLE_VERSION = 2;
 export const BUNDLE_MAX_NOTES = 2000;
 
 /**
@@ -330,4 +372,75 @@ export function filterReplayNotes(notes: readonly ReplayNote[], filter: ReplayNo
     }
     return true;
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Suggested tag chips (R22)                                           */
+/* ------------------------------------------------------------------ */
+
+export interface NoteTagSuggestion {
+  /** Chip label shown beside the tag field. */
+  id: 'recovery' | 'neutral' | 'edge-guard' | 'mindset';
+  label: string;
+  /** The stored area tag the chip toggles. */
+  dimension: Dimension;
+}
+
+/** Suggested tag chips for replay notes; they only set the existing `tags` (dimensions). */
+export const NOTE_TAG_SUGGESTIONS: readonly NoteTagSuggestion[] = [
+  { id: 'recovery', label: 'Recovery', dimension: 'recovery' },
+  { id: 'neutral', label: 'Neutral', dimension: 'neutral' },
+  { id: 'edge-guard', label: 'Edge-guard', dimension: 'recovery' },
+  { id: 'mindset', label: 'Mindset', dimension: 'composure' },
+];
+
+/* ------------------------------------------------------------------ */
+/* Compare a review with the previous review of the same file (R30)    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The most recently updated other note for the same replay file name, matched
+ * locally by sanitised file name only. Returns null when there is none.
+ */
+export function previousNoteForFile(notes: readonly ReplayNote[], current: Pick<ReplayNote, 'id' | 'replayFileName'>, updatedAt: string): ReplayNote | null {
+  const name = sanitizeReplayFileName(current.replayFileName).toLowerCase();
+  if (name === '') return null;
+  const matches = notes
+    .filter((n) => n.id !== current.id && sanitizeReplayFileName(n.replayFileName).toLowerCase() === name && n.updatedAt <= updatedAt)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return matches[0] ?? null;
+}
+
+/** What changed between the previous note on the same file and the current one. */
+export interface NoteComparison {
+  previous: ReplayNote;
+  summaryChanged: boolean;
+  nextActionChanged: boolean;
+  tagsAdded: Dimension[];
+  tagsRemoved: Dimension[];
+  /** Markers in the current note whose text does not appear in the previous note. */
+  markersAdded: ReplayMarker[];
+  /** Markers in the previous note whose text does not appear in the current note. */
+  markersRemoved: ReplayMarker[];
+}
+
+/** Side-by-side facts for comparing two reviews of the same replay file. Local notes only. */
+export function compareNotes(previous: ReplayNote, current: ReplayNote): NoteComparison {
+  const prevTexts = new Set(previous.markers.map((m) => m.text.trim().toLowerCase()).filter((t) => t !== ''));
+  const curTexts = new Set(current.markers.map((m) => m.text.trim().toLowerCase()).filter((t) => t !== ''));
+  return {
+    previous,
+    summaryChanged: previous.summary.trim() !== current.summary.trim(),
+    nextActionChanged: previous.nextAction.trim() !== current.nextAction.trim(),
+    tagsAdded: current.tags.filter((t) => !previous.tags.includes(t)),
+    tagsRemoved: previous.tags.filter((t) => !current.tags.includes(t)),
+    markersAdded: current.markers.filter((m) => m.text.trim() !== '' && !prevTexts.has(m.text.trim().toLowerCase())),
+    markersRemoved: previous.markers.filter((m) => m.text.trim() !== '' && !curTexts.has(m.text.trim().toLowerCase())),
+  };
+}
+
+/** Injective range of the marker selected for looping, if it has one: {from, to} in seconds. */
+export function markerLoopRange(marker: Pick<ReplayMarker, 'atSec' | 'endSec'>): { from: number; to: number } | null {
+  if (!hasMarkerRange(marker)) return null;
+  return { from: marker.atSec as number, to: marker.endSec as number };
 }

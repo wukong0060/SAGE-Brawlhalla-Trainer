@@ -428,3 +428,60 @@ export function mergeLegendRoster(bundled: readonly LegendRecord[], cache: Roste
   }
   return merged;
 }
+
+/* ------------------------------------------------------------------ */
+/* Roster refresh diff notice (R56)                                    */
+/* ------------------------------------------------------------------ */
+
+export interface RosterChange {
+  name: string;
+  /** Field names that differ, e.g. "stats.strength" or "weaponIds". */
+  fields: string[];
+  summary: string;
+}
+
+export interface RosterDiff {
+  /** False when there was no earlier live roster to compare with (first refresh). */
+  compared: boolean;
+  added: string[];
+  removed: string[];
+  changed: RosterChange[];
+  hasChanges: boolean;
+}
+
+/**
+ * Compare the previous and the newly fetched live roster locally (R56). No
+ * request is made here; the caller passes the roster cache before and after a
+ * refresh the player already pressed. Null previous = first refresh, nothing
+ * to diff against.
+ */
+export function diffRoster(previous: readonly LiveLegend[] | null, next: readonly LiveLegend[]): RosterDiff {
+  if (previous === null) return { compared: false, added: [], removed: [], changed: [], hasChanges: false };
+  const prevById = new Map(previous.map((l) => [l.brawlhallaId, l]));
+  const nextById = new Map(next.map((l) => [l.brawlhallaId, l]));
+  const added = next.filter((l) => !prevById.has(l.brawlhallaId)).map((l) => l.name);
+  const removed = previous.filter((l) => !nextById.has(l.brawlhallaId)).map((l) => l.name);
+  const changed: RosterChange[] = [];
+  for (const legend of next) {
+    const before = prevById.get(legend.brawlhallaId);
+    if (!before) continue;
+    const fields: string[] = [];
+    const parts: string[] = [];
+    if (before.name !== legend.name) {
+      fields.push('name');
+      parts.push(`name ${before.name} → ${legend.name}`);
+    }
+    if (before.weaponIds.join(',') !== legend.weaponIds.join(',')) {
+      fields.push('weaponIds');
+      parts.push(`weapons ${before.weaponIds.join('+')} → ${legend.weaponIds.join('+')}`);
+    }
+    for (const stat of ['strength', 'dexterity', 'defense', 'speed'] as const) {
+      if (before.stats[stat] !== legend.stats[stat]) {
+        fields.push(`stats.${stat}`);
+        parts.push(`${stat} ${before.stats[stat]} → ${legend.stats[stat]}`);
+      }
+    }
+    if (fields.length > 0) changed.push({ name: legend.name, fields, summary: parts.join('; ') });
+  }
+  return { compared: true, added, removed, changed, hasChanges: added.length + removed.length + changed.length > 0 };
+}

@@ -57,6 +57,8 @@ export interface ReminderInput {
   time: string;
   label: string;
   repeat?: ReminderRepeat;
+  /** Optional drill the reminder is tied to (R36); opening the reminder opens that drill. */
+  drillId?: string | null;
 }
 
 export const REMINDER_LABEL_MAX = 80;
@@ -68,6 +70,9 @@ export function validateReminder(input: ReminderInput): string | null {
   const label = input.label.trim();
   if (label.length === 0) return 'Write a short reminder label.';
   if (label.length > REMINDER_LABEL_MAX) return `Keep the label under ${REMINDER_LABEL_MAX} characters.`;
+  if (input.drillId !== undefined && input.drillId !== null && (typeof input.drillId !== 'string' || input.drillId.length > 80)) {
+    return 'That drill link is not valid.';
+  }
   return null;
 }
 
@@ -88,6 +93,7 @@ export function buildReminder(
       label: input.label.trim(),
       repeat: input.repeat === 'weekly' ? 'weekly' : 'none',
       doneAt: null,
+      drillId: typeof input.drillId === 'string' && input.drillId !== '' ? input.drillId : null,
     },
   };
 }

@@ -17,6 +17,7 @@ export const THEMES: Record<ThemeId, ThemeInfo> = {
   noir: { id: 'noir', label: 'Noir', summary: 'Warm charcoal, copper accent, serif headings.', swatch: ['#0a0a0c', '#131318', '#e9a23b'], themeColor: '#08080a', scheme: 'dark' },
   arena: { id: 'arena', label: 'Arena', summary: 'Sharp game-like panels, ember-orange glow, uppercase headings.', swatch: ['#08090b', '#17181d', '#ff6a2b'], themeColor: '#060708', scheme: 'dark' },
   paper: { id: 'paper', label: 'Blueprint paper', summary: 'Light drafting paper with navy ink.', swatch: ['#e9eef4', '#ffffff', '#2445cf'], themeColor: '#0e1a2e', scheme: 'light' },
+  contrast: { id: 'contrast', label: 'High contrast', summary: 'Black surfaces, white ink, yellow accent, stronger borders.', swatch: ['#000000', '#0b0b0b', '#ffd400'], themeColor: '#000000', scheme: 'dark' },
 };
 
 /** Picker order: the dark default first. */

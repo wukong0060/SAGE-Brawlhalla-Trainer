@@ -9,7 +9,7 @@ They are loaded by `packages/core/test/fixtures.test.ts`, which runs as part of
 
 | File | What it is | Expected behaviour |
 | --- | --- | --- |
-| `synthetic-return-to-ledge.forge.json` | A valid Forge replay sidecar: `format: "sage-forge-replay-sidecar"`, `version: 1`, one note with four markers (0:12 recovery, 0:47.5 mistake, 1:23 win, one untimed). | `parseSidecar()` accepts it and returns the note unchanged. The note's `replayFileName` (`synthetic-match-0001.bhreplay`) classifies as `brawlhalla-replay` / `metadata-only`. |
+| `synthetic-return-to-ledge.forge.json` | A valid Forge replay sidecar: `format: "sage-forge-replay-sidecar"`, `version: 2`, one note with four markers (0:12–0:15 recovery, 0:47.5 mistake, 1:23 win, one untimed). | `parseSidecar()` accepts it and returns the note unchanged. The note's `replayFileName` (`synthetic-match-0001.bhreplay`) classifies as `brawlhalla-replay` / `metadata-only`. |
 | `sample-invalid-version.forge.json` | Same shape, `version: 99`. | Refused: *"Sidecar version 99 was written by a newer Forge. Update the app before importing it."* Never downgraded. |
 | `sample-invalid-format.forge.json` | Same shape, wrong `format`. | Refused: *"Not a SAGE FORGE replay sidecar (format mismatch)."* |
 | `synthetic-static-legends.json` | Reply shape of `GET https://api.brawlhalla.com/v1/static/legends` with three valid legends, `RANDOM`, and three rows the parser must skip (out-of-range stats, one weapon, duplicate id). | `parseStaticLegends()` returns Bodvar, Diana and Fait, maps `Pistol` to blasters, and skips the rest. |
@@ -21,7 +21,9 @@ A `.forge.json` sidecar is `{ format, version, exportedAt, note }`. `note` is a
 `ReplayNote` (`id`, `title`, `createdAt`, `updatedAt`, `legendId`, `mode`,
 `outcome`, `replayFileName`, `tags`, `summary`, `markers[]`, `nextAction`,
 `linkedSetId`). Each marker is `{ id, atSec, tag, text }` where `atSec` is a
-non-negative number of seconds or `null`, and `tag` is one of `decision`,
+non-negative number of seconds or `null`, `endSec` is an optional range end
+(version 2 sidecars only; it needs an `atSec` start and must not be before it),
+and `tag` is one of `decision`,
 `recovery`, `neutral`, `mistake`, `win`, `other`. `mode` is one of `ranked-1v1`,
 `ranked-2v2`, `casual`, `custom`, `tournament`; `outcome` is `win`, `loss` or
 `unknown`; `tags` is a list of dimensions (`movement`, `recovery`, `neutral`,

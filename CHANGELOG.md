@@ -5,6 +5,179 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.15 — 2026-12-25
+
+The buildable-now batch: every item in section A of the remaining backlog — 56
+register items plus the R23, R41, R52 and R93 remainders — under ADR 0011. No
+state-schema change (additive fields under schema v3); the replay-note sidecar
+and notes bundle move to version 2 for ranged markers; two CSV exports gain a
+trailing column. Every new setting is off or at its default until chosen.
+
+### Added
+
+- **ADR 0011 — accessibility, onboarding and additive records**
+  (`docs/decisions/0011-accessibility-onboarding-and-additive-records.md`;
+  amends ADR 0007 and ADR 0010 narrowly). ADR index and amendment notes updated.
+- **Practice & training (R01–R10)**
+  - R01: six drill variants in `packages/content/data/drills.json` (three
+    `warm-up`, three `short`; 26 drills in total) with `Drill.variant`; Train
+    shows a *Variant* badge and a filter.
+  - R02: **Rotation mode** in Train — pick 3–5 drills, rotate on a timer with
+    the current step marked; session-only.
+  - R03: **Session templates** — user-defined drill sets stored in
+    `sessionTemplates` (`buildSessionTemplate` in `extras.ts`).
+  - R04: **drill notes** — an optional one-line note on the drill runner is
+    saved with the drill log entry and exported in the existing `note` column
+    of the drill-log CSV.
+  - R05: **bot-gate ladder** with pass dates (`botGatePassDates` in `bots.ts`).
+  - R06: **Repeat last session** on Home — pre-filled, edited before save.
+  - R07: optional **timer chime** (`apps/web/src/shared/chime.ts`, Web Audio,
+    synthesised, off by default, no audio files).
+  - R09: **difficulty-ramp suggestion** from the last 14 days
+    (`rampSuggestion` in `habits.ts`) — suggestion only, never edits the plan.
+  - R10: **first-three-sessions walkthrough** (`FIRST_SESSIONS_TOUR` in
+    `tour.tsx`), dismissible, recorded in `toursSeen`.
+- **Ranked & competition (R12–R19)**
+  - R12: **pre-ranked checklist** (warm-up done, stopping rule set, water) per
+    local day in `preRankedChecklists`.
+  - R13: **stopping-rule warning** after two losses in a row or the chosen
+    limit (`lossRunWarning` in `ranked.ts`) — in-app only, never blocks play.
+  - R14: **opponent archetype tags** on ranked sets (`RankedSet.archetype`,
+    `sanitizeArchetypeTags`), exported as trailing CSV column `archetype`.
+  - R15: **session duration** from local start/end clock
+    (`sessionDurationMinutes`).
+  - R16: **Elo milestone markers** on the Home and Progress graphs
+    (`eloMilestones` in `ranked.ts`) — triangles drawn from synced snapshots
+    only, no new request.
+  - R17: **season rollover archive** (`archiveSeason` in `extras.ts`), local
+    and part of backups.
+  - R19: **crew / scrim log** (`buildScrim`), user-typed names and scores only.
+- **Replays & review (R21–R30)**
+  - R21: **ranged markers** ("0:42–0:51") — `ReplayMarker.endSec`,
+    `SIDECAR_VERSION = 2` and `BUNDLE_VERSION = 2`; readers accept v1 and v2.
+  - R22: suggested replay-note tag chips (recovery, neutral, edge-guard,
+    mindset) beside the free-text field.
+  - R24: **loop the current marker range** in the Replay viewer
+    (`markerLoopRange`); session-only.
+  - R26: **review streak** — weeks in a row with at least one review note
+    (`reviewStreak` in `habits.ts`).
+  - R28: **shortcut sheet** inside the Replays view.
+  - R30: **compare with previous review** for the same replay file name
+    (`previousNoteForFile`, `compareNotes` in `replays.ts`) — local notes
+    only.
+- **Planning, calendar & habits (R33–R50)**
+  - R33: **multi-day plans** — pin a drill to a day or rotate Mon/Wed/Fri
+    (`PlanPin`, `pinOccursOn`, `addDrillToWeek` in `plan.ts`).
+  - R35: **skip / move** a planned drill (`PlanSkip`, `skipPlanDrill`).
+  - R36: **drill-linked reminders** (`Reminder.drillId`; opening the reminder
+    opens the drill; trailing CSV column `drill_id`).
+  - R37: **weekly review prompt** on the first open after a week ends
+    (`weeklyReviewSeen`).
+  - R38: **rest-day markers** (`restDays`; the generated plan is empty on them).
+  - R40: optional synthesised **chime for due reminders** while the app is
+    open — same setting as R07; the `.ics` export still has no `VALARM`.
+  - R43: **week-by-week comparison** on Progress (`compareWeeks`, with
+    `trendGlyph` arrows).
+  - R44: **weekly digest card** on Home (`weeklyDigest`).
+  - R49: **milestones card** on Home (`milestones`).
+  - R50: **rest-week summary** when 7 days have no activity (`restWeekSummary`).
+- **Progress, data & backup (R56, R63, R65, R41, R52, R53, R54, R57, R59)**
+  - R56: **roster refresh diff notice** — names added, removed or changed
+    compared with the previous cached roster (`diffRoster` in `legends.ts`).
+  - R63: **Export everything** — backup, CSVs, Markdown report and calendar
+    downloaded one after another (`buildAllExports` in `exportAll.ts`).
+  - R65: **repair log** in Settings → Data showing what repair-on-load fixed
+    this session (`bootRepairs`; memory only, nothing new stored).
+  - R41 remainder: **small multiples** — one 14-day line per area
+    (`dimensionTrendSeries`, `allDimensionTrends` in `habits.ts`; `SmallMultiples`
+    in `charts.tsx`).
+  - R52 remainder: two more authored guides — *Building a warm-up* and
+    *Reviewing a loss* (seven guides in total: four `community`, three
+    `authored`).
+  - R53: **Library search** across articles, guides and file types
+    (`searchContent` in `packages/content`).
+  - R54: **"Try it in Train"** buttons on guide sections (`GuideSection.drillIds`).
+  - R57: **glossary** extended by 20 training terms in Help (43 in total).
+  - R59: **provenance badges** on Library entry cards (`ProvenanceBadge`).
+- **Print (R60, R79)** — `packages/core/src/print.ts` (`buildPracticeSheet`,
+  `buildGuidePrintText`, `printableText`) and `apps/web/src/shared/print.tsx`:
+  a printable weekly practice sheet on Progress and *Print this guide* in
+  Help; the print-only block goes through the browser's print dialog, nothing
+  is uploaded or saved.
+- **Accessibility, themes & controls (R71–R80)**
+  - R71: **font size** — Compact / Comfortable / Large (`settings.fontSize`,
+    `data-font-size`).
+  - R72: **high-contrast theme** (`contrast`, fifth `data-theme` token block).
+  - R73: **keyboard navigation** pass with visible focus rings on charts,
+    calendar cells (focusable, `aria-current` on today) and tabs.
+  - R74: **data-table fallbacks** under the Elo graph and rhythm strip
+    (`<details>` tables with screen-reader captions).
+  - R75: **reduced-motion coverage** for line draw-in and view transitions.
+  - R76: **▲ / ▼ glyphs** beside the Elo green/red cues (charts, legends,
+    deltas, milestones).
+  - R77: **focus-visible outlines** on calendar day cells and reminder
+    checkboxes.
+  - R78: **plain-language mode** (`settings.plainLanguage`, `pickPlain`).
+  - R80: **larger tap targets** on the phone tab bar (`settings.largeTargets`,
+    `data-large-targets`).
+- **Navigation, help & workflow (R90–R99)**
+  - R90: **keyboard shortcut remapping** in Settings → Shortcuts
+    (`SHORTCUT_DEFS`, `resolveShortcuts`, `shortcutForPressed` in `appmeta.ts`;
+    single-character overrides, defaults unchanged, reset button).
+  - R92: **"What's new" card** on Home (`WHATS_NEW`, `whatsNewFor`,
+    `seenWhatsNew`), linking to Help.
+  - R93 remainder: inline **`?` links** (`HelpLink`) beside the remaining
+    complex controls (Progress rhythm chart and Elo data, Settings → Data,
+    Library).
+  - R95: FAQ note linking to the repository's issue form — a plain link the
+    player presses.
+  - R96: **first-visit tours** per view (`TOURS`, `GuidedTour` in `tour.tsx`),
+    dismissible, shown once per device.
+  - R97: **network table** in Help → Data & privacy — the four existing
+    explicit-press request shapes with where each button lives.
+  - R99: **`?` shortcut sheet** overlay anywhere in Forge, ignoring keys typed
+    in inputs.
+  - R23 remainder: a one-click *Add to \<date\>* button on the *From your
+    notes* drill suggestions in Review pins the drill to that day's plan — it
+    edits the plan only on the player's press (`addDrillToWeek` in `plan.ts`),
+    and a pin can be removed from the weekly calendar.
+
+### Changed
+
+- Replay-note sidecar and notes bundle: version 2 (optional marker `endSec`);
+  v1 files still import. Ranked-set CSV gains trailing `archetype`; reminders
+  CSV gains trailing `drill_id`; the drill-log CSV column set is unchanged.
+  The sidecar stub manifest (`services/sidecar-python/sidecar.py`) now reports
+  `sidecarVersion: 2` to match the core format.
+- Settings: Appearance gains font size; the motion card gains plain-language,
+  larger-targets and chime toggles; Data gains *Export everything* and the
+  repair log; new *Shortcuts* card and the high-contrast theme.
+- Help: seven guides, 20 new glossary terms (43 in total), the network table, print and
+  "Try it in Train" controls, the global shortcut list and the `.15` entry in
+  "Recently added"; §FAQ updated for the chime.
+- Content data changed (drill variants, two guides, section drill links), so
+  `CONTENT_VERSION` moved with the release. No state-schema change.
+- `docs/remaining-backlog.md`, `docs/recommendations.md`, `docs/roadmap.md`,
+  `README.md`, `AGENTS.md` and `docs/content-policy.md` updated for the
+  release.
+
+### Verification
+
+- `npm run check` — PASS: web typecheck, core typecheck, Vitest 480 tests in 32
+  files, production Vite build.
+- `node scripts/write-file-types-doc.mjs --check` and
+  `node scripts/write-signatures-doc.mjs --check` — PASS.
+- `python services/sidecar-python/extractor.py --selftest` — PASS (8 checks,
+  synthetic 64×48 PPM frames); `python services/sidecar-python/sidecar.py
+  --manifest` — PASS (prints the stub manifest).
+- `git diff --check` — clean.
+- Relative link check — PASS (see `docs/roadmap.md` for the counts).
+- `npm run typecheck -w @sage-forge/content` — FAIL on the pre-existing
+  Node-type errors in `content.test.ts` (not part of `npm run check`).
+- In-app browser run — NOT RUN: the browser tool was not connected in this
+  session; the `.15` UI paths are covered by typecheck, build and the pure
+  core tests only.
+
 ## 3.0.0-remake.14 — 2026-12-25
 
 Follow-through pass under ADR 0010: the signature inspector becomes a data

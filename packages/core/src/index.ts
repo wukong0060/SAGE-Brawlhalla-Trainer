@@ -31,3 +31,7 @@ export * from './fileSignatures';
 export * from './headerProbes';
 export * from './ics';
 export * from './planshare';
+export * from './extras';
+export * from './print';
+export * from './exportAll';
+export * from './appmeta';

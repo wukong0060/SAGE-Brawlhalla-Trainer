@@ -33,7 +33,7 @@ window itself has not been launched yet).
 | `apps/desktop` | Tauri 2 shell around the same web build (status in [`apps/desktop/README.md`](apps/desktop/README.md)). |
 | `services/sidecar-python` | Design stub of the optional Python sidecar (prints a JSON capability manifest) plus one by-hand prototype, `extractor.py`, that fits boxes and tracks them over synthetic PPM frames. No dependencies, never started by the app. |
 | `tests/fixtures` | Synthetic fixtures (sidecar notes, a static-legends reply, a `.bhreplay` name placeholder) used by `packages/core/test/fixtures.test.ts`. |
-| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0010), [content policy](docs/content-policy.md), [content authoring checklist](docs/content-authoring-checklist.md), [Forge simulator notes](docs/FORGE_SIMULATOR.md), [Bifrost integration notes](docs/BIFROST_INTEGRATION.md), [measurement pipeline notes](docs/MEASUREMENT_PIPELINE.md), [file-type capability page](docs/file-types.md) and [file-signature inspection page](docs/file-signatures.md) (both generated from their tables), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [remaining backlog](docs/remaining-backlog.md), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
+| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0011), [content policy](docs/content-policy.md), [content authoring checklist](docs/content-authoring-checklist.md), [Forge simulator notes](docs/FORGE_SIMULATOR.md), [Bifrost integration notes](docs/BIFROST_INTEGRATION.md), [measurement pipeline notes](docs/MEASUREMENT_PIPELINE.md), [file-type capability page](docs/file-types.md) and [file-signature inspection page](docs/file-signatures.md) (both generated from their tables), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [remaining backlog](docs/remaining-backlog.md), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
 | `CHANGELOG.md`, `AGENTS.md` | Version history, and the rules contributors and agents follow (privacy, boundaries, checks). |
 | `apps/web/public/samples` | `forge-sample-clip.webm` — a synthetic 8-second test pattern (burned-in frame number and timecode) that the Replay viewer loads with *Try the sample clip*. Not gameplay. |
 | `scripts/gen-app-icon.mjs` | Generates the desktop app icon PNG and the PWA icons under `apps/web/public/icons/` (no dependencies). |
@@ -44,7 +44,7 @@ window itself has not been launched yet).
 
 | Command | What it runs |
 | --- | --- |
-| `npm run check` | TypeScript checks for core and web, 436 Vitest tests in 31 files, and the production Vite build. |
+| `npm run check` | TypeScript checks for core and web, 480 Vitest tests in 32 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
 | `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
@@ -58,13 +58,13 @@ window itself has not been launched yet).
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
 | [`AGENTS.md`](AGENTS.md) | The rules for contributors and agents: privacy, local-first storage, content provenance, boundaries, checks. |
 | [`docs/roadmap.md`](docs/roadmap.md) | Honest status ledger: shipped and how it is checked, built-but-unverified, open work, deliberately out of scope. |
-| [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0010 — the binding design decisions and what they do not promise. |
+| [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0011 — the binding design decisions and what they do not promise. |
 | [`docs/FORGE_SIMULATOR.md`](docs/FORGE_SIMULATOR.md) | The Forge-owned simulator, Lab view, numpad notation, mechanics records and change queue, dummy slots, trials, ghosts and scripted partners (ADR 0008). |
 | [`docs/BIFROST_INTEGRATION.md`](docs/BIFROST_INTEGRATION.md) | What Forge reads from a user-picked Bifrost export (stats JSON, notes, frame-data log, AVI header), the provenance labels and what it never does (ADR 0009). |
 | [`docs/MEASUREMENT_PIPELINE.md`](docs/MEASUREMENT_PIPELINE.md) | Signature table (40 signatures), text kinds, header probes for 13 formats, the offline extractor prototype over synthetic PPM frames, the OCR stub and what stays closed (ADR 0009, ADR 0010). |
 | [`docs/file-signatures.md`](docs/file-signatures.md) | Inspection page generated from the signature table by `scripts/write-signatures-doc.mjs`; `content.test.ts` fails if it drifts. Do not edit by hand. |
 | [`docs/content-authoring-checklist.md`](docs/content-authoring-checklist.md) | Tick-box routine for adding or changing bundled content within the content policy. |
-| [`docs/remaining-backlog.md`](docs/remaining-backlog.md) | Every open register item and plan idea, classified as buildable now, owner-gated or closed by rule. |
+| [`docs/remaining-backlog.md`](docs/remaining-backlog.md) | Every open register item and plan idea, classified as owner-gated or closed by rule (the buildable-now list is empty after `3.0.0-remake.15`). |
 | [`docs/content-policy.md`](docs/content-policy.md) | Evidence vocabulary (`authored` / `community` / `verified`), provenance rules, what content may and may not claim, plus the file-type registry and signature table policy. |
 | [`docs/file-types.md`](docs/file-types.md) | Capability page generated from the file-type registry by `scripts/write-file-types-doc.mjs`; `content.test.ts` fails if it drifts. Do not edit by hand. |
 | [`docs/recommendations.md`](docs/recommendations.md) | 100 candidate additions with size estimates and boundary notes; shipped items are marked. |
@@ -75,7 +75,7 @@ window itself has not been launched yet).
 | [`tests/fixtures/README.md`](tests/fixtures/README.md) | Synthetic fixtures and the `.forge.json` sidecar note contract. |
 | [`apps/web/public/samples/README.md`](apps/web/public/samples/README.md) | The synthetic sample clip the Replay viewer can load. |
 
-Design: dark by default, with four selectable themes in **Settings → Appearance**
+Design: dark by default, with five selectable themes in **Settings → Appearance**
 (and in backups):
 
 * **Midnight** (default) — dark navy surfaces, cobalt accent, sans display.
@@ -83,6 +83,13 @@ Design: dark by default, with four selectable themes in **Settings → Appearanc
 * **Arena** — the game-like theme: obsidian panels, ember-orange accent and glow,
   sharp corners, uppercase headings, edge-lit cards and a faint tactical grid.
 * **Blueprint paper** — the light theme: cool paper, navy ink, cobalt accent, ink-navy chrome.
+* **Contrast** — the high-contrast theme (`.15`, R72): pure black and white with
+  strong borders for bright rooms and low vision.
+
+Appearance also offers a **font size** (Compact / Comfortable / Large), and the
+motion card adds **plain-language mode**, **larger tap targets** and the
+off-by-default synthesised **chime**; keyboard shortcuts can be remapped in
+Settings → Shortcuts.
 
 All colours, radii and fonts live in `apps/web/src/styles/tokens.css` (one
 `[data-theme='…']` block per theme; `:root` is Midnight). Arena adds a small
@@ -227,6 +234,8 @@ check and playback path as a video you pick. It is not Brawlhalla footage.
 repeat one exchange or recovery while you study it. Points are ordered and
 clamped to the file, need at least 0.2 s between them, and are kept for the
 current viewing session only — they are not saved to the note or to your data.
+A marker with an end time **loops its own range** with one click (also
+session-only), and a *Shortcut sheet* inside the view lists every key.
 
 The viewer is **not** a game-replay decoder: `.bhreplay` and `.replay` files are
 refused with an explanation, as are catalogued containers (AVI, FLV, TS), audio
@@ -239,8 +248,12 @@ overlay hitboxes or analyse audio.
   explains the trainer, laid out to read rather than skim: a five-step start,
   the six-step training loop (check in → plan → practise → compete → review →
   measure), what each view does, what the Replay viewer can and cannot do,
-  where data lives, a plain-language glossary of every term the app uses,
-  keyboard shortcuts, a 16-question FAQ and a short "what's planned" list.
+  where data lives, a plain-language glossary of every term the app uses (43
+  terms), keyboard shortcuts including the global `?` overlay, a 16-question
+  FAQ, a short "what's planned" list, a table of every explicit-press network
+  request Forge can make, and seven practice guides. First-visit tours explain
+  each view once, the `?` key opens a shortcut sheet anywhere, and a "What's
+  new" card on Home points to the latest changes.
 * **Goals & targets** (Progress → *Goals & targets*): write your own targets —
   practice sessions, practice minutes, logged drills, ranked sets or replay
   notes in the current Monday–Sunday week, a check-in score in one area (1–5),
@@ -248,18 +261,22 @@ overlay hitboxes or analyse audio.
   them from what you already log; it never edits your plan because of a goal,
   and a missed deadline marks the goal rather than deleting it.
 * **Practice guides** live in Help and ship as typed content
-  (`packages/content/data/guides.json`), not as UI copy — five guides, each with
+  (`packages/content/data/guides.json`), not as UI copy — seven guides, each with
   its own provenance badge: *Training mode: how to practise with purpose* and
   *Replay review: turn a match into a next action* (generalised from Brawl
   Academy community texts), *Screen and controls: set up your practice space*
   (`community`; menu facts from the Brawlhalla Wiki read 24 Dec 2026 plus
   community posts, with "check your current menu" and no measured pro-pick
   statistics claimed), *Session structure: how long to practise and how to
-  progress* and *Checking a move yourself: a Training Mode observation
-  procedure* (`authored`; Forge's own session-length, deliberate-practice,
-  progression-gate and observation method — the procedure bundles no frame
-  numbers or damage values). Legend-specific examples, weapon combos and frame
-  numbers were deliberately left out.
+  progress*, *Checking a move yourself: a Training Mode observation procedure*,
+  *Building a warm-up* and *Reviewing a loss* (`authored`; Forge's own
+  session-length, deliberate-practice, progression-gate and observation method
+  — the observation procedure bundles no frame numbers or damage values).
+  Legend-specific examples, weapon combos and frame numbers were deliberately
+  left out. Guides print through the browser's print dialog (*Print this
+  guide*), and sections with matching drills offer a *Try it in Train* button;
+  Library has a *Search everything* box across articles, guides and file types,
+  and article cards carry provenance badges.
 * **Patterns in your log** (Progress): your own logged drills and ranked sets
   grouped by local time of day, with counts and ranked win rate per bucket, and
   a comparison of ranked sets per week between weeks with logged drills and
@@ -300,10 +317,12 @@ overlay hitboxes or analyse audio.
   JSON file shows a read-only preview: week bounds, days, drill titles, unknown
   drill ids and dropped days; it never changes your plan or saved data.
 * **Whole-notes bundle and bulk import** (Review): *Export all notes* writes one
-  `sage-forge-replay-notes` v1 `.forge.json` (up to 2000 notes); the import field
-  accepts several `.forge.json` files at once — single-note sidecars or a
-  bundle — keeping existing notes, replacing a note with the same id and listing
-  per-file errors.
+  `sage-forge-replay-notes` v2 `.forge.json` (up to 2000 notes; v1 files still
+  import); the import field accepts several `.forge.json` files at once —
+  single-note sidecars or a bundle — keeping existing notes, replacing a note
+  with the same id and listing per-file errors. Markers can carry an optional
+  end time ("0:42–0:51"), and the sidecar and bundle both move to version 2
+  for it.
 * **Help search**: a *Search this page* box filters the Help page, every guide
   section and the FAQ on-device (every typed word must match); matches show a
   snippet and a jump link.
@@ -312,9 +331,30 @@ overlay hitboxes or analyse audio.
   (`apps/web/public/sw.js`). It caches same-origin GET responses of the app's own
   shell only; `api.brawlhalla.com` requests are never intercepted or cached, and
   there is no push, sync or analytics code (ADR 0010).
+* **Practice & training** (`.15`, ADR 0011): six drill **variants** (three
+  warm-up, three short) with a variant badge and filter; **rotation mode**
+  (pick 3–5 drills, rotate on a timer); **session templates**; an optional
+  one-line **drill note**; a **difficulty-ramp suggestion** from the last 14
+  days (suggestion only); the **bot-gate ladder** with pass dates; **repeat
+  last session** on Home; an optional synthesised **timer chime** (off by
+  default, no audio files); and a first-three-sessions walkthrough.
+* **Plan & ranked** (`.15`): pin a drill to a day or Mon/Wed/Fri, **skip or
+  move** a planned drill, mark **rest days**, link a reminder to a **drill**,
+  answer a **weekly review prompt**; on Ranked a **pre-ranked checklist**, an
+  in-app **stopping-rule warning**, **opponent style tags**, session duration,
+  a **season archive** and a **crew / scrim log**. A weekly **practice sheet**
+  prints from Progress.
+* **Comfort & access** (`.15`): font size (Compact / Comfortable / Large),
+  the high-contrast **Contrast** theme, **plain-language mode**, **larger tap
+  targets**, keyboard shortcut remapping, focus-visible rings and data-table
+  fallbacks under the charts, reduced-motion coverage and ▲ / ▼ glyphs beside
+  the Elo colours. Settings → Data gains **Export everything** (backup, CSVs,
+  report and calendar one after another) and a session-only **repair log**.
 * `reminders`, `events` and `goals` are additive fields in the existing schema
   v3 state (missing → empty list without a repair notice) and travel with
-  backups.
+  backups; the same holds for the `.15` fields (plan pins and skips, rest days,
+  templates, scrims, season archives, checklists, tours, seen-What's-new and
+  the new settings).
 
 ## Lab (Forge simulator)
 
@@ -372,7 +412,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.14`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.15`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

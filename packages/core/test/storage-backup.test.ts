@@ -40,7 +40,7 @@ function sampleState(): PersistedState {
       onboardedAt: at(1).toISOString(),
     },
     rosterCache: null,
-    settings: { reduceMotion: true, brawlhallaId: null, theme: 'noir' },
+    settings: { reduceMotion: true, brawlhallaId: null, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, shortcuts: {} },
     updatedAt: at(23).toISOString(),
   };
 }
@@ -117,7 +117,16 @@ describe('storage', () => {
       expect(outcome.state.schemaVersion).toBe(3);
       expect(outcome.state.statsSyncs).toEqual([]);
       expect(outcome.state.rosterCache).toBeNull();
-      expect(outcome.state.settings).toEqual({ reduceMotion: false, brawlhallaId: null, theme: 'midnight' });
+      expect(outcome.state.settings).toEqual({
+        reduceMotion: false,
+        brawlhallaId: null,
+        theme: 'midnight',
+        fontSize: 'comfortable',
+        plainLanguage: false,
+        largeTargets: false,
+        chime: false,
+        shortcuts: {},
+      });
       expect(outcome.state.sessions).toEqual([]);
       expect(outcome.state.rankedSets).toEqual([]);
       expect(outcome.state.updatedAt).toBe(NOW.toISOString());
@@ -129,7 +138,7 @@ describe('storage', () => {
     expect(kept).toMatchObject({ ok: true, repaired: false });
     if (kept.ok) expect(kept.state.settings.theme).toBe('paper');
     // A saved theme survives a backup round trip.
-    const backup = backupToText(createBackup({ ...baseState(), settings: { reduceMotion: false, brawlhallaId: null, theme: 'noir' } }, NOW));
+    const backup = backupToText(createBackup({ ...baseState(), settings: { reduceMotion: false, brawlhallaId: null, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, shortcuts: {} } }, NOW));
     const restored = restoreFromText(backup, NOW);
     expect(restored.ok).toBe(true);
     if (restored.ok) expect(restored.state.settings.theme).toBe('noir');
@@ -418,19 +427,28 @@ describe('backup', () => {
           },
         ],
         leaderboardSnapshots: [{ id: '1v1', bracket: '1v1', fetchedAt: nowIso, entries: [] }],
+        planPins: [{ id: 'pin1', date: '2026-12-24', drillId: 'mv-dash-lines', repeat: 'mwf', createdAt: nowIso }],
+        planSkips: [{ id: 'skip1', date: '2026-12-24', drillId: 'mv-dash-lines', movedTo: null, createdAt: nowIso }],
+        restDays: ['2026-12-24'],
+        sessionTemplates: [{ id: 'tpl1', name: 'Short', drillIds: ['mv-dash-lines'], createdAt: nowIso }],
+        preRankedChecklists: [{ date: '2026-12-24', items: { warmup: true, 'stopping-rule': true, water: false } }],
+        scrims: [{ id: 's1', at: nowIso, opponent: 'Crew', score: '2-1', note: '' }],
+        seasonArchives: [{ id: 'sa1', label: 'Season', archivedAt: nowIso, rankedSets: 1, wins: 1, losses: 0, lastRating: null }],
       };
     }
 
     const SECTION_KEYS: Record<ClearableSection, readonly (keyof PersistedState)[]> = {
-      training: ['sessions'],
+      training: ['sessions', 'planPins', 'planSkips', 'restDays', 'sessionTemplates'],
       assessments: ['assessments'],
-      ranked: ['rankedSessions', 'rankedSets'],
+      ranked: ['rankedSessions', 'rankedSets', 'preRankedChecklists'],
       'replay-notes': ['replayNotes'],
       'bot-attempts': ['botAttempts'],
       reminders: ['reminders'],
       events: ['events'],
       goals: ['goals'],
       tracker: ['trackedPlayers', 'leaderboardSnapshots'],
+      scrims: ['scrims'],
+      'season-archives': ['seasonArchives'],
     };
 
     it('measures the saved JSON in UTF-8 bytes', () => {

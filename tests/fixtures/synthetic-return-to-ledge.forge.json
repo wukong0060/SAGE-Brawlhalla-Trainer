@@ -1,6 +1,6 @@
 {
   "format": "sage-forge-replay-sidecar",
-  "version": 1,
+  "version": 2,
   "exportedAt": "2026-12-24T18:30:00.000Z",
   "note": {
     "id": "note-fixture-0001",
@@ -17,6 +17,7 @@
       {
         "id": "marker-fixture-0001",
         "atSec": 12,
+        "endSec": 15,
         "tag": "recovery",
         "text": "Synthetic fixture marker: jumped from under the ledge instead of saving it."
       },

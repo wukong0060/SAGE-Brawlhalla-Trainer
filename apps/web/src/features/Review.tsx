@@ -5,15 +5,19 @@ import {
   DIMENSION_LABELS,
   MARKER_TAG_LABELS,
   MARKER_TAGS,
+  NOTE_TAG_SUGGESTIONS,
+  addDays,
   buildNoteBundle,
   classifyReplayFile,
   defaultIdFactory,
   exportDateStamp,
   filterReplayNotes,
+  localDateKey,
   markerAtLabel,
   parseMarkerTime,
   parseNoteBundle,
   parseSidecar,
+  practiceSuggestions,
   validateReplayNoteDraft,
   type Dimension,
   type MarkerDraft,
@@ -21,22 +25,29 @@ import {
   type ReplayNote,
   type ReplayNoteRange,
 } from '@sage-forge/core';
+import { DRILLS } from '@sage-forge/content';
 import { useForge } from '../state/store';
+import type { Go } from '../types';
 import { Button, Card, ConfirmButton, EmptyState, Field, Pill } from '../shared/ui';
-import { clampText, downloadTextFile, pluralize, shortDateTime } from '../shared/format';
+import { clampText, dateKeyLabel, downloadTextFile, pluralize, shortDateTime } from '../shared/format';
+import { HelpLink } from '../shared/helpLink';
 
-const EMPTY_MARKER: MarkerDraft = { at: '', tag: 'mistake', text: '' };
+type MarkerDraftWithRange = MarkerDraft & { to: string };
 
-function toMarker(m: MarkerDraft) {
+const EMPTY_MARKER: MarkerDraftWithRange = { at: '', tag: 'mistake', text: '', to: '' };
+
+function toMarker(m: MarkerDraftWithRange) {
+  const endSec = m.to.trim() === '' ? null : parseMarkerTime(m.to);
   return {
     atSec: m.at.trim() === '' ? null : parseMarkerTime(m.at),
+    ...(endSec !== null ? { endSec } : {}),
     tag: (MARKER_TAGS as readonly string[]).includes(m.tag) ? (m.tag as MarkerTag) : ('other' as MarkerTag),
     text: m.text.trim(),
   };
 }
 
-export function Review() {
-  const { state, legends, saveReplayNote, deleteReplayNote, exportSidecar } = useForge();
+export function Review({ go }: { go: Go }) {
+  const { state, legends, saveReplayNote, deleteReplayNote, exportSidecar, planAddDrill } = useForge();
   const notes = state.replayNotes;
   const [editing, setEditing] = useState<ReplayNote | null>(null);
   const [title, setTitle] = useState('');
@@ -44,13 +55,14 @@ export function Review() {
   const [summary, setSummary] = useState('');
   const [nextAction, setNextAction] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [markers, setMarkers] = useState<MarkerDraft[]>([]);
+  const [markers, setMarkers] = useState<MarkerDraftWithRange[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [tagFilter, setTagFilter] = useState<Dimension | 'all'>('all');
   const [rangeFilter, setRangeFilter] = useState<ReplayNoteRange>('all');
+  const [pinMsg, setPinMsg] = useState<string | null>(null);
   const now = useMemo(() => new Date(), [state.updatedAt]);
   const filtered = useMemo(() => filterReplayNotes(notes, { query, tag: tagFilter, range: rangeFilter }, now), [notes, query, tagFilter, rangeFilter, now]);
   const filtersActive = query.trim() !== '' || tagFilter !== 'all' || rangeFilter !== 'all';
@@ -78,15 +90,32 @@ export function Review() {
     setSummary(note.summary);
     setNextAction(note.nextAction);
     setTags(note.tags);
-    setMarkers(note.markers.map((m) => ({ at: m.atSec === null ? '' : markerAtLabel(m.atSec), tag: m.tag, text: m.text })));
+    setMarkers(
+      note.markers.map((m) => ({
+        at: m.atSec === null ? '' : markerAtLabel(m.atSec),
+        to: typeof m.endSec === 'number' ? markerAtLabel(m.endSec) : '',
+        tag: m.tag,
+        text: m.text,
+      })),
+    );
     setShowErrors(false);
   };
 
   const errors = validateReplayNoteDraft({ title, summary, nextAction, markers });
-  const errorFor = (field: string) => (showErrors ? errors.find((e) => e.field === field)?.message : undefined);
+  const rangeErrors = markers.flatMap((m, i) => {
+    if (m.to.trim() === '') return [];
+    const atSec = m.at.trim() === '' ? null : parseMarkerTime(m.at);
+    const toSec = parseMarkerTime(m.to);
+    if (atSec === null) return [{ field: `markers.${i}.to`, message: `Marker ${i + 1}: add a start time before an end time.` }];
+    if (toSec === null) return [{ field: `markers.${i}.to`, message: `Marker ${i + 1}: end time must look like 1:23 or a number of seconds.` }];
+    if (toSec < atSec) return [{ field: `markers.${i}.to`, message: `Marker ${i + 1}: end time cannot be before the start time.` }];
+    return [];
+  });
+  const allErrors = [...errors, ...rangeErrors];
+  const errorFor = (field: string) => (showErrors ? allErrors.find((e) => e.field === field)?.message : undefined);
 
   const save = () => {
-    if (errors.length > 0) {
+    if (allErrors.length > 0) {
       setShowErrors(true);
       return;
     }
@@ -200,8 +229,11 @@ export function Review() {
               {markers.map((m, i) => (
                 <div key={i} className="stack" style={{ gap: 6 }}>
                   <div className="field-row">
-                    <Field label="Time" htmlFor={`rv-mk-at-${i}`} error={errorFor(`markers.${i}.at`)} hint="1:23 or seconds">
+                    <Field label="From" htmlFor={`rv-mk-at-${i}`} error={errorFor(`markers.${i}.at`)} hint="1:23 or seconds">
                       <input id={`rv-mk-at-${i}`} className="input" value={m.at} onChange={(e) => setMarkers((all) => all.map((x, j) => (j === i ? { ...x, at: e.target.value } : x)))} />
+                    </Field>
+                    <Field label="Until (optional)" htmlFor={`rv-mk-to-${i}`} error={errorFor(`markers.${i}.to`)} hint="Loop range end">
+                      <input id={`rv-mk-to-${i}`} className="input" value={m.to} onChange={(e) => setMarkers((all) => all.map((x, j) => (j === i ? { ...x, to: e.target.value } : x)))} />
                     </Field>
                     <Field label="Type" htmlFor={`rv-mk-tag-${i}`}>
                       <select
@@ -241,6 +273,20 @@ export function Review() {
             <div className="label" style={{ marginBottom: 6 }}>
               Areas this match touched (optional)
             </div>
+            <div className="row" role="group" aria-label="Suggested tag chips" style={{ marginBottom: 8, flexWrap: 'wrap' }}>
+              <span className="small muted">Suggested:</span>
+              {NOTE_TAG_SUGGESTIONS.map((s) => (
+                <Button
+                  key={s.id}
+                  variant={tags.includes(s.dimension) ? 'primary' : 'quiet'}
+                  size="sm"
+                  aria-pressed={tags.includes(s.dimension)}
+                  onClick={() => setTags((cur) => (cur.includes(s.dimension) ? cur.filter((x) => x !== s.dimension) : [...cur, s.dimension]))}
+                >
+                  {s.label}
+                </Button>
+              ))}
+            </div>
             <div className="row" role="group" aria-label="Areas">
               {tagOptions.map((t) => (
                 <Button
@@ -260,9 +306,9 @@ export function Review() {
             <input id="rv-next" className="input" maxLength={200} value={nextAction} onChange={(e) => setNextAction(e.target.value)} />
           </Field>
 
-          {showErrors && errors.length > 0 && (
+          {showErrors && allErrors.length > 0 && (
             <div className="error-text" role="alert">
-              {errors.length} {errors.length === 1 ? 'field needs' : 'fields need'} attention before saving.
+              {allErrors.length} {allErrors.length === 1 ? 'field needs' : 'fields need'} attention before saving.
             </div>
           )}
           <div className="row">
@@ -425,6 +471,62 @@ export function Review() {
           )}
         </div>
       </Card>
+
+      <Card className="span-12" eyebrow="From your notes" title="Drill suggestions" action={<HelpLink go={go} anchor="help-replays" label="How replay notes work" />}>
+        <SuggestionsList
+          state={state}
+          now={now}
+          onPin={(drillId, title, dateKey) => {
+            const res = planAddDrill(drillId, dateKey);
+            setPinMsg(res.ok ? `Pinned ${title} to ${dateKeyLabel(dateKey, now)}.` : res.error);
+          }}
+        />
+        {pinMsg && (
+          <div className="small muted" role="status" style={{ marginTop: 6 }}>
+            {pinMsg}
+          </div>
+        )}
+      </Card>
     </div>
+  );
+}
+
+function SuggestionsList({
+  state,
+  now,
+  onPin,
+}: {
+  state: ReturnType<typeof useForge>['state'];
+  now: Date;
+  onPin: (drillId: string, title: string, dateKey: string) => void;
+}) {
+  const suggestions = practiceSuggestions(state, DRILLS, now);
+  const tomorrow = localDateKey(addDays(now, 1));
+  if (suggestions.length === 0) {
+    return <EmptyState title="No suggestions yet">Write a next action or a mistake marker in a replay note and matching drills appear here.</EmptyState>;
+  }
+  return (
+    <>
+      <ul className="list">
+        {suggestions.map((s) => (
+          <li key={s.noteId} className="item">
+            <div className="item-main">
+              <div className="item-title" style={{ fontSize: 14 }}>
+                {s.drill.title}
+              </div>
+              <div className="small muted">
+                {s.source === 'mistake-marker' ? 'Mistake marker' : 'Next action'} in “{s.noteTitle}”: {s.text}
+              </div>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => onPin(s.drill.id, s.drill.title, tomorrow)}>
+              Add to {dateKeyLabel(tomorrow, now)}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <p className="small muted" style={{ marginTop: 6 }}>
+        Pinning adds a block to the plan for that day; it never touches what you logged. Remove a pin from the weekly calendar in Tracker.
+      </p>
+    </>
   );
 }

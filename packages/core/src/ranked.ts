@@ -1,6 +1,6 @@
 import { localKey } from './drills';
 import { clamp, round1 } from './ids';
-import type { EndReason, RankedSession, RankedSet, StoppingRule } from './types';
+import type { BrawlhallaSync, EndReason, RankedSession, RankedSet, StoppingRule } from './types';
 
 export const DEFAULT_STOPPING_RULE: StoppingRule = {
   maxSets: 8,
@@ -213,4 +213,121 @@ export function rankedSetsByDay(sets: readonly RankedSet[]): Map<string, { sets:
     map.set(key, entry);
   }
   return map;
+}
+
+/* ------------------------------------------------------------------ */
+/* Stopping-rule warning while a session is open (R13)                 */
+/* ------------------------------------------------------------------ */
+
+export interface LossRunWarning {
+  kind: 'loss-run' | 'max-sets' | 'max-minutes';
+  /** Consecutive losses at the end of the session so far. */
+  lossStreak: number;
+  message: string;
+}
+
+/**
+ * In-app warning for an open ranked session (R13). It fires after two losses in
+ * a row, or when the chosen limit is reached. It never blocks play and never
+ * stops a session on its own — the player decides.
+ */
+export function lossRunWarning(session: RankedSession, sets: readonly RankedSet[], now: Date): LossRunWarning | null {
+  if (session.endedAt !== null) return null;
+  const status = rankedStatus(session, sets, now);
+  if (status.lossStreak >= 2) {
+    return {
+      kind: 'loss-run',
+      lossStreak: status.lossStreak,
+      message: `${status.lossStreak} losses in a row. Your stopping rule says ${session.rule.maxConsecutiveLosses}. Take a break if you planned to — playing on is your call.`,
+    };
+  }
+  if (status.setsPlayed >= session.rule.maxSets) {
+    return { kind: 'max-sets', lossStreak: status.lossStreak, message: `You have reached the ${session.rule.maxSets}-set limit you chose. Ending here is up to you.` };
+  }
+  if (status.minutes >= session.rule.maxMinutes) {
+    return { kind: 'max-minutes', lossStreak: status.lossStreak, message: `You have played ${status.minutes} minutes (limit ${session.rule.maxMinutes}). Wrap up when you are ready — nothing is blocked.` };
+  }
+  return null;
+}
+
+/** Minutes between the session's start and end (or `now` while still open). Local clock only (R15). */
+export function sessionDurationMinutes(session: Pick<RankedSession, 'startedAt' | 'endedAt'>, now: Date): number {
+  const start = Date.parse(session.startedAt);
+  const end = session.endedAt ? Date.parse(session.endedAt) : now.getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+  return Math.max(0, Math.round((end - start) / 60_000));
+}
+
+/* ------------------------------------------------------------------ */
+/* Player-described opponent tags (R14)                                */
+/* ------------------------------------------------------------------ */
+
+export const MAX_ARCHETYPE_TAGS = 4;
+export const ARCHETYPE_TAG_MAX = 24;
+
+/** Player-described labels that are offered as quick picks; any short text is accepted too. */
+export const OPPONENT_TAG_HINTS: readonly string[] = ['aggressive', 'passive', 'zone-control', 'rushdown', 'counter', 'unpredictable'];
+
+/**
+ * Normalise opponent tags typed by the player: trimmed, control characters removed,
+ * lower-cased, de-duplicated, at most four tags of up to 24 characters. These are
+ * the player's own descriptions, never observations or facts about a person.
+ */
+export function sanitizeArchetypeTags(input: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const raw of input) {
+    const tag = raw
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u001f\u007f]/g, '')
+      .trim()
+      .toLowerCase()
+      .slice(0, ARCHETYPE_TAG_MAX);
+    if (tag === '' || out.includes(tag)) continue;
+    out.push(tag);
+    if (out.length >= MAX_ARCHETYPE_TAGS) break;
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* Elo milestones from synced snapshots (R16)                          */
+/* ------------------------------------------------------------------ */
+
+export interface EloMilestone {
+  /** The rating line that was crossed, e.g. 1600. */
+  threshold: number;
+  /** Timestamp of the first synced snapshot that crossed it. */
+  at: string;
+  /** Rating recorded in that snapshot. */
+  rating: number;
+  direction: 'up' | 'down';
+}
+
+/**
+ * Rating milestones drawn only from the synced ranked 1v1 snapshots for one
+ * player: every crossed multiple of `step` points (default 100). No new network
+ * call is made and nothing is invented — with no syncs the list is empty.
+ */
+export function eloMilestones(syncs: readonly BrawlhallaSync[], brawlhallaId: number, step = 100): EloMilestone[] {
+  if (!Number.isFinite(step) || step <= 0) return [];
+  const rated = syncs
+    .filter((s) => s.snapshot.brawlhallaId === brawlhallaId && s.snapshot.mode === 'ranked_1v1' && typeof s.snapshot.rating === 'number')
+    .sort((a, b) => a.at.localeCompare(b.at));
+  const out: EloMilestone[] = [];
+  let previous: number | null = null;
+  for (const sync of rated) {
+    const rating = sync.snapshot.rating as number;
+    if (previous !== null && rating !== previous) {
+      const low = Math.min(previous, rating);
+      const high = Math.max(previous, rating);
+      const first = Math.floor(low / step) * step;
+      for (let threshold = first + step; threshold <= high; threshold += step) {
+        if (threshold > low) {
+          out.push({ threshold, at: sync.at, rating, direction: rating > previous ? 'up' : 'down' });
+        }
+      }
+    }
+    previous = rating;
+  }
+  return out;
 }

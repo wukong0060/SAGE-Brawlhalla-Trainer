@@ -220,6 +220,17 @@ export function milestones(state: PersistedState): Milestone[] {
     make('first-ranked', 'First ranked set logged', 'Log one ranked set.', ranked >= 1),
     make('first-note', 'First review note', 'Write one replay note.', notes >= 1),
     make('five-notes', 'Five review notes', 'Write five replay notes.', notes >= 5),
+    make('ten-notes', 'Ten review notes', 'Write ten replay notes.', notes >= 10),
+    make('first-event', 'First event debrief', 'Write up one tournament or event.', state.events.length >= 1),
     make('streak-7', 'Seven-day streak', 'Log something useful seven days in a row.', best >= 7),
   ];
+}
+
+/**
+ * Colour-blind-safe direction cue for a numeric change (R76): ▲ for up,
+ * ▼ for down, nothing for zero or no data. Always shown beside green/red colour.
+ */
+export function trendGlyph(delta: number | null): '▲' | '▼' | '' {
+  if (delta === null || !Number.isFinite(delta) || delta === 0) return '';
+  return delta > 0 ? '▲' : '▼';
 }

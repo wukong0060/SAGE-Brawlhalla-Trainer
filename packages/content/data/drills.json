@@ -518,5 +518,167 @@
       "limitations": "Self-reported; the slot and calendar live outside Forge.",
       "retrievedAt": null
     }
+  },
+  {
+    "id": "mv-dash-lines-warmup",
+    "title": "Dash lines — warm-up",
+    "dimension": "movement",
+    "tier": 1,
+    "minutes": 3,
+    "summary": "A short version of Dash lines to wake up dash rhythm before a longer block or a ranked session.",
+    "steps": [
+      "Open Training Mode on the stage you play most.",
+      "Pick one short lane across the middle of the stage and back.",
+      "Cross using dashes only at a comfortable pace, finishing each crossing standing still.",
+      "Stop after five clean crossings even if it felt easy."
+    ],
+    "successCriteria": "5 clean crossings with a stop at the end of each one. Stop early if anything feels strained.",
+    "scoring": "reps",
+    "targetReps": 5,
+    "variant": "warm-up",
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake, 25 Dec 2026)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task derived from an existing Forge drill and shortened into a warm-up variant. Measures your own execution, not frame-perfect inputs.",
+      "confidence": "medium",
+      "limitations": "Self-reported results. A shorter or gentler version of the standard drill; it is a starting point, not a measure of skill. Timings can change between patches.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "mv-dash-lines-short",
+    "title": "Dash lines — short",
+    "dimension": "movement",
+    "tier": 1,
+    "minutes": 4,
+    "summary": "The Dash lines crossing drill with a smaller target of eight clean crossings for days with less time.",
+    "steps": [
+      "Open Training Mode on the stage you play most.",
+      "Pick a start point at one edge and a stop point at the other.",
+      "Cross using dashes and fast-falls only: no attacks, no jumps.",
+      "End each crossing standing still at the stop point, then reset and go back."
+    ],
+    "successCriteria": "8 clean crossings: no attacks, no jumps, and you stop where you intended.",
+    "scoring": "reps",
+    "targetReps": 8,
+    "variant": "short",
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake, 25 Dec 2026)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task derived from an existing Forge drill and shortened into a short variant. Measures your own execution, not frame-perfect inputs.",
+      "confidence": "medium",
+      "limitations": "Self-reported results. A shorter or gentler version of the standard drill; it is a starting point, not a measure of skill. Timings can change between patches.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rc-wall-return-short",
+    "title": "Wall return — short",
+    "dimension": "recovery",
+    "tier": 1,
+    "minutes": 5,
+    "summary": "A shorter set of wall returns to practise planning the way back to the stage before you drift far.",
+    "steps": [
+      "Open Training Mode on a stage with a flat wall on both sides.",
+      "Drop off the wall on purpose and move straight back toward the stage.",
+      "Aim to reach the stage surface before your character falls past the height of the main stage floor.",
+      "Reset and repeat on the other side each time."
+    ],
+    "successCriteria": "6 planned returns, alternating sides, each decided before you leave the wall.",
+    "scoring": "reps",
+    "targetReps": 6,
+    "variant": "short",
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake, 25 Dec 2026)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task derived from an existing Forge drill and shortened into a short variant. Measures your own execution, not frame-perfect inputs.",
+      "confidence": "medium",
+      "limitations": "Self-reported results. A shorter or gentler version of the standard drill; it is a starting point, not a measure of skill. Timings can change between patches.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "rc-plan-before-warmup",
+    "title": "Plan before you drift — warm-up",
+    "dimension": "recovery",
+    "tier": 1,
+    "minutes": 3,
+    "summary": "A three-minute version of the recovery planning drill: say the way back before you leave the stage.",
+    "steps": [
+      "Open Training Mode on your usual stage.",
+      "Step off the stage, then pause before moving.",
+      "Say out loud or think the order of your return: jump, then the next jump, then the ledge.",
+      "Complete the return and reset on the other side."
+    ],
+    "successCriteria": "4 returns where you stated the plan before moving to recover.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "variant": "warm-up",
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake, 25 Dec 2026)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task derived from an existing Forge drill and shortened into a warm-up variant. Measures your own execution, not frame-perfect inputs.",
+      "confidence": "medium",
+      "limitations": "Self-reported results. A shorter or gentler version of the standard drill; it is a starting point, not a measure of skill. Timings can change between patches.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "nt-mirror-gap-short",
+    "title": "Gap mirror — short",
+    "dimension": "neutral",
+    "tier": 1,
+    "minutes": 4,
+    "summary": "A short gap-holding drill: keep a comfortable distance from a practice bot and reset when it closes.",
+    "steps": [
+      "Open Training Mode and set the opponent to a stationary or low-activity practice bot.",
+      "Choose the gap you want to hold and stand at that distance.",
+      "Hold the gap for a slow ten-count, dashes allowed, attacks not.",
+      "Reset to your starting spot and repeat."
+    ],
+    "successCriteria": "5 rounds of holding the chosen gap for a ten-count without attacking.",
+    "scoring": "reps",
+    "targetReps": 5,
+    "variant": "short",
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake, 25 Dec 2026)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task derived from an existing Forge drill and shortened into a short variant. Measures your own execution, not frame-perfect inputs.",
+      "confidence": "medium",
+      "limitations": "Self-reported results. A shorter or gentler version of the standard drill; it is a starting point, not a measure of skill. Timings can change between patches.",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "cs-ten-minute-block-warmup",
+    "title": "Ten-minute block — warm-up",
+    "dimension": "consistency",
+    "tier": 1,
+    "minutes": 4,
+    "summary": "A four-minute warm-up that rehearses starting the ten-minute practice block on a day you feel rusty.",
+    "steps": [
+      "Pick the drill you intend to do in your next full block.",
+      "Set a timer for four minutes and start the first step only.",
+      "When the timer ends, stop and write the first step you will do in the full block.",
+      "Save nothing if you did not finish a block; this is only a start-up rehearsal."
+    ],
+    "successCriteria": "The first step of your chosen drill done once and one written line naming it.",
+    "scoring": "self-rating",
+    "targetReps": null,
+    "variant": "warm-up",
+    "provenance": {
+      "origin": "Forge-authored training design (v3 remake, 25 Dec 2026)",
+      "status": "authored",
+      "patchScope": "patch-independent",
+      "evidence": "Training-design task derived from an existing Forge drill and shortened into a warm-up variant. Measures your own execution, not frame-perfect inputs.",
+      "confidence": "medium",
+      "limitations": "Self-reported results. A shorter or gentler version of the standard drill; it is a starting point, not a measure of skill. Timings can change between patches.",
+      "retrievedAt": null
+    }
   }
 ]

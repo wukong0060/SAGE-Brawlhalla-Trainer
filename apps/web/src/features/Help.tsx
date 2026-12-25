@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { APP_VERSION, type GuideBlock, type HelpGuide } from '@sage-forge/core';
-import { CONTENT_VERSION, GUIDES, statusLabel } from '@sage-forge/content';
+import { APP_VERSION, SHORTCUT_DEFS, buildGuidePrintText, type GuideBlock, type HelpGuide } from '@sage-forge/core';
+import { CONTENT_VERSION, DRILLS, GUIDES, statusLabel } from '@sage-forge/content';
 import type { Go, View } from '../types';
 import { Button, Card, Pill } from '../shared/ui';
 import { IconArrowRight, IconHelp } from '../shared/icons';
 import { clampText } from '../shared/format';
+import { printDocument } from '../shared/print';
 
 /* ------------------------------------------------------------------ */
 /* Static trainer documentation (everything about how Forge works)     */
@@ -59,7 +60,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Does Forge send me reminders or notifications?',
-    a: 'No. Reminders you write in the weekly calendar are shown inside Forge on their day — on Home and in Progress. Forge does not run in the background and never sends system notifications or e-mails. If you want them in your own calendar app, Settings → Data can export a calendar file (.ics) of your reminders and the next two weeks of planned sessions; the file is a one-way copy, Forge never reads a calendar back.',
+    a: 'No. Reminders you write in the weekly calendar are shown inside Forge on their day — on Home and in Progress. Forge does not run in the background and never sends system notifications or e-mails. While Forge is open, an optional synthesised chime (off by default, in Settings → Appearance) can sound for a due reminder or a finished drill timer; it uses no audio files. If you want reminders in your own calendar app, Settings → Data can export a calendar file (.ics) of your reminders and the next two weeks of planned sessions; the file is a one-way copy, Forge never reads a calendar back.',
   },
   {
     q: 'Will Forge tell me what combos are true, or how to use a weapon?',
@@ -170,6 +171,26 @@ const TERMS: [string, string][] = [
   ['Reminder', 'A note you write for a day and time in the weekly calendar. It shows inside Forge only — Forge never sends system notifications. You can export reminders to a calendar file (.ics) for your own calendar app.'],
   ['Milestone', 'A one-time mark on Progress for things like a first review note, a seven-day streak or a first event debrief.'],
   ['Practice rhythm', 'The five-week grid on Progress. Each square is a day; brighter means more was logged — drills, ranked sets and replay notes all count.'],
+  ['Drill variant', 'A shorter or easier version of a drill (warm-up, standard or short). Variants are separate authored drill rows with their own provenance badge.'],
+  ['Rotation', 'Running 3–5 chosen drills in order in Train on one timer. Each drill in the rotation gets the block timer; nothing is logged until you log it yourself.'],
+  ['Session template', 'A named list of up to five drills saved in Train so you can start the same set again. Templates live in your saved data on this device and are included in backups.'],
+  ['Pre-ranked checklist', 'Three quick ticks on Ranked before you queue: warm-up done, stopping rule set, water nearby. It is a prompt for you, not a test, and it resets each day.'],
+  ['Opponent style tag', 'A short word you attach to a ranked set to describe how the opponent played (for example aggressive, passive or rushdown). Your own description, not a game fact.'],
+  ['Season archive', 'A local copy of the ranked sets, win–loss record and last rating you choose to file away when a season ends. It stays in your data and in backups; nothing is deleted.'],
+  ['Scrim log', 'A short entry for a crew or practice match — who you played, the score and a note. Everything is typed by you.'],
+  ['Rest day', 'A day you mark as rest in the weekly calendar. Forge shows “Rest day” instead of a plan there and never counts it against you.'],
+  ['Pinned drill', 'A drill you pin to a chosen day in the weekly calendar so it appears in that day’s plan whatever the focus.'],
+  ['Skipped or moved block', 'A planned drill you skip or move to another day from the calendar’s “Adjust day” list. A moved drill appears on the new day; nothing is lost.'],
+  ['Review streak', 'Weeks in which you wrote at least one replay note, counted from your local notes.'],
+  ['Small multiples', 'A row of small charts on Progress, one per area, each plotting the daily average self-rated quality for that area over the last 14 days.'],
+  ['Plain-language mode', 'A Settings option that puts simpler everyday words beside technical labels such as self-rated quality. Default off.'],
+  ['Large targets', 'A Settings option that makes the phone tab bar and tap targets bigger. Default off.'],
+  ['Font size', 'A Settings option with three sizes: Compact, Comfortable and Large.'],
+  ['Chime', 'An optional synthesised tone (two soft sine notes made in your browser — no audio files) that can sound when a drill timer ends or a reminder falls due while Forge is open. Off by default.'],
+  ['Repair log', 'A session-only list in Settings → Data showing what Forge repaired or added when it last loaded your saved data. Nothing extra is stored.'],
+  ['Shortcut sheet', 'An overlay listing the keyboard shortcuts, opened with ? anywhere except while typing in a field. Shortcuts can be remapped in Settings.'],
+  ['What’s new card', 'A card on Home after an update listing what changed in this build, until you dismiss it.'],
+  ['Practice guide', 'A longer written article in Help on how to practise or review. Guides are Forge-authored or community knowledge, never verified by Forge.'],
 ];
 
 /* ------------------------------------------------------------------ */
@@ -289,13 +310,18 @@ function GuideBlockView({ block }: { block: GuideBlock }) {
   }
 }
 
-function GuideArticle({ guide }: { guide: HelpGuide }) {
+function GuideArticle({ guide, go }: { guide: HelpGuide; go: Go }) {
   return (
     <article className="guide" aria-labelledby={`${guide.id}-title`}>
       <header className="guide-head">
-        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-          <Pill tone="info">{statusLabel(guide.provenance.status)}</Pill>
-          <Pill>About {guide.minutes} min read</Pill>
+        <div className="row-between" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <Pill tone="info">{statusLabel(guide.provenance.status)}</Pill>
+            <Pill>About {guide.minutes} min read</Pill>
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => printDocument(buildGuidePrintText(guide))}>
+            Print this guide
+          </Button>
         </div>
         <h3 id={`${guide.id}-title`} className="guide-title">
           {guide.title}
@@ -325,6 +351,24 @@ function GuideArticle({ guide }: { guide: HelpGuide }) {
             {section.blocks.map((block, i) => (
               <GuideBlockView key={i} block={block} />
             ))}
+            {section.drillIds && section.drillIds.length > 0 && (
+              <div className="guide-try">
+                <span className="eyebrow" style={{ margin: 0 }}>
+                  Try it in Train
+                </span>
+                <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                  {section.drillIds.map((id) => {
+                    const drill = DRILLS.find((d) => d.id === id);
+                    if (!drill) return null;
+                    return (
+                      <Button key={id} variant="ghost" size="sm" onClick={() => go('train', id)}>
+                        Try it in Train: {drill.title} <IconArrowRight size={14} />
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </section>
         ))}
       </div>
@@ -682,6 +726,64 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
             <p className="guide-p">The Library lists every file type Forge recognises, so “recognised” is never confused with “supported”.</p>
           </Card>
         </div>
+        <Card title="Every network request Forge can make" className="help-network">
+          <p className="guide-p">
+            Four features can reach the internet, and each one runs only when you press its button. All of them call the public Brawlhalla Developer API
+            (no key is sent, and nothing but the request itself goes out). Nothing runs on launch, on a timer or in the background.
+          </p>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="table help-network-table">
+              <caption>Explicit-press requests only</caption>
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Where the button is</th>
+                  <th>Request</th>
+                  <th>What is kept on this device</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Stats sync</td>
+                  <td>Settings → Brawlhalla stats sync (Sync)</td>
+                  <td>
+                    <code>GET https://api.brawlhalla.com/v1/player/stats?brawlhalla_id=&lt;id&gt;&amp;mode=ranked_1v1</code> (or <code>mode=all</code>)
+                  </td>
+                  <td>One rating snapshot for the connected player; up to 200 snapshots are kept.</td>
+                </tr>
+                <tr>
+                  <td>Legend refresh</td>
+                  <td>Settings → Refresh legends, or Library → Refresh legends</td>
+                  <td>
+                    <code>GET https://api.brawlhalla.com/v1/static/legends</code>
+                  </td>
+                  <td>Roster cache of names, weapon pairs and base stats, with the time it was fetched.</td>
+                </tr>
+                <tr>
+                  <td>Player lookup and tracked players</td>
+                  <td>Tracker → Look up, Track &amp; load stats, or Refresh</td>
+                  <td>
+                    <code>GET https://api.brawlhalla.com/v1/player/stats?brawlhalla_id=&lt;id&gt;&amp;mode=&lt;all|ranked_1v1|ranked_3v3&gt;</code>
+                  </td>
+                  <td>Last fetched stats for up to 12 tracked players (and the lookup result shown on screen).</td>
+                </tr>
+                <tr>
+                  <td>Ladder fetch</td>
+                  <td>Tracker → Fetch leaderboard</td>
+                  <td>
+                    <code>GET https://api.brawlhalla.com/v1/leaderboard/ranked?game_mode=&lt;bracket&gt;&amp;region=&lt;region&gt;&amp;page=1&amp;max_results=…</code>
+                  </td>
+                  <td>One cached ladder per bracket (up to 100 rows) until you refetch or clear it.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted" style={{ marginTop: 8 }}>
+            No other part of Forge makes a request. The replay sample clip is served from the app’s own files, not from the internet, and the web app’s
+            service worker never intercepts or caches <code>api.brawlhalla.com</code>. If a request fails, Forge says what went wrong and saves nothing.
+            Export files and the calendar file (.ics) are created on your device and never uploaded.
+          </p>
+        </Card>
       </section>
 
       {/* ---------------------------------------------------------- */}
@@ -719,6 +821,25 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
             </div>
           ))}
         </div>
+        <div className="help-section-head" style={{ marginTop: 24 }}>
+          <span className="eyebrow">Everywhere in Forge</span>
+          <h4>Global shortcuts and the shortcut sheet</h4>
+          <p className="muted help-section-lead">
+            These keys work anywhere in Forge except while you are typing in a text field. Press <kbd>?</kbd> to open the shortcut sheet at any time, and
+            remap any of them in Settings → Keyboard shortcuts.
+          </p>
+        </div>
+        <div className="help-shortcut-grid">
+          {SHORTCUT_DEFS.map((d) => (
+            <div key={d.id} className="help-shortcut card">
+              <kbd className="help-kbd">{d.defaultKey}</kbd>
+              <span>
+                {d.label}
+                {d.view ? ' (default)' : ''}
+              </span>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ---------------------------------------------------------- */}
@@ -734,9 +855,13 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
             instructions by design.
           </p>
         </div>
+        <p className="small muted" style={{ marginBottom: 12 }}>
+          Sections that link to a drill show a “Try it in Train” button; it opens that drill in Train and does nothing else. “Print this guide” sends the
+          guide to your printer from your device.
+        </p>
         <div className="guide-stack">
           {GUIDES.map((guide) => (
-            <GuideArticle key={guide.id} guide={guide} />
+            <GuideArticle key={guide.id} guide={guide} go={go} />
           ))}
         </div>
       </section>
@@ -765,6 +890,13 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
             );
           })}
         </div>
+        <div className="help-note">
+          <strong>Still have a question?</strong>{' '}
+          <a href="https://github.com/wukong0060/SAGE-Brawlhalla-Trainer/issues/new" target="_blank" rel="noopener noreferrer">
+            Ask a question on the project’s GitHub page
+          </a>
+          . The link opens only when you press it; Forge itself sends nothing.
+        </div>
       </section>
 
       {/* ---------------------------------------------------------- */}
@@ -777,9 +909,16 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
             roadmap in <code>docs/roadmap.md</code> shows what is already shipped.
           </p>
         </div>
+        <span id="help-whats-new" className="anchor-target" aria-hidden="true" />
         <div className="help-two-col">
           <Card title="Recently added">
             <ul className="guide-list">
+              <li><strong>3.0.0-remake.15:</strong> drill variants and rotation mode, session templates, repeat last session, a synthesised timer chime (off by default), difficulty-ramp suggestions and the guided first-three-sessions walkthrough on Train and Home.</li>
+              <li>Ranked: pre-ranked checklist, stopping-rule warning, opponent style tags, session duration, Elo milestone markers drawn from synced snapshots only, a season archive and a crew / scrim log.</li>
+              <li>Replays &amp; review: marker timestamp ranges, one-click loop of a marker range, suggested tag chips, a review streak, a shortcut sheet inside the viewer, compare-with-previous-review, and one-click “add to next day” for drill suggestions.</li>
+              <li>Planning: multi-day pins, skip or move a planned block, reminders tied to a drill, rest-day markers, optional chime for due reminders, a weekly review prompt, a weekly digest on Home, a milestones card, a rest-week summary and a side-by-side week comparison.</li>
+              <li>Accessibility: font size, a high-contrast theme, fuller keyboard navigation with visible focus outlines, data tables behind the Elo graph and practice-rhythm heatmap, redrawn reduced-motion coverage, ▲ / ▼ cues beside green/red colour, and larger phone tap targets.</li>
+              <li>Help &amp; data: Library search across articles, guides and file types, “Try it in Train” links from guides, provenance badges, printable practice sheet and printable guides, a per-feature network table (below), the global shortcut sheet (<kbd>?</kbd>), per-view guided tours, “What’s new” on Home, a plain-language option, an export-everything button, a session-only repair log and a roster refresh diff notice.</li>
               <li>Lab file inspector: pick any file and Forge reads only its first bytes to show the file signature, the family it belongs to and any recognised header fields (image sizes, video and audio headers, archive and document headers, Bifrost stats/notes/frame logs and Forge’s own trial, drill-pack, script, profile and snapshot files). Executables, plugins, pickles and PEM files get a refusal card by name; the page carries a searchable reference of every signature and text kind, and nothing is uploaded or saved.</li>
               <li>Lab sparring and controls: choose the arena opponent (the dummy, a ghost captured from the last 60 inputs, or a scripted partner with adjustable approach, retreat, jump, attack and dodge tendencies), run at full, half or quarter speed, rewind one frame, save up to four states to jump back to, and load trials, drill packs, dummy scripts, opponent profiles and snapshots through the file inspector.</li>
               <li>Calendar export in Settings → Data: a one-way .ics file of the next two weeks of planned sessions and your reminders (no alarms, no sync back). Reminders and goals also get their own CSV exports, and the backup checksum is shown after export and in the restore preview.</li>

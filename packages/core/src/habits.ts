@@ -1,7 +1,10 @@
 import { startOfWeek } from './calendar';
 import { allResults, localKey } from './drills';
 import { addDays, localDateKey, round1 } from './ids';
+import { activityByDay, lastDayKeys, type DayActivity } from './progress';
 import {
+  DIMENSION_LABELS,
+  DIMENSIONS,
   type Dimension,
   type Drill,
   type MarkerTag,
@@ -231,4 +234,223 @@ export function practiceSuggestions(state: PersistedState, drills: readonly Dril
     if (out.length >= MAX_SUGGESTIONS) break;
   }
   return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* Difficulty-ramp suggestion from the last 14 days (R09)              */
+/* ------------------------------------------------------------------ */
+
+export interface RampSuggestion {
+  kind: 'step-up' | 'ease-back' | 'restart';
+  title: string;
+  detail: string;
+}
+
+/**
+ * A suggestion based on the player's own last 14 days of drill results: pass
+ * rate and how much was logged in the last 7 days compared with the 7 before.
+ * It never edits the plan and never opens a drill — the player chooses.
+ */
+export function rampSuggestion(state: PersistedState, now: Date): RampSuggestion | null {
+  const results = allResults(state.sessions);
+  const keys = lastDayKeys(now, 14);
+  const last7 = new Set(keys.slice(7));
+  const prev7 = new Set(keys.slice(0, 7));
+  const recent = results.filter((r) => last7.has(localKey(r.at)));
+  const earlier = results.filter((r) => prev7.has(localKey(r.at)));
+
+  if (recent.length === 0) {
+    if (earlier.length === 0) return null;
+    return {
+      kind: 'restart',
+      title: 'Start again with one short block',
+      detail: `Nothing has been logged in the last 7 days (${earlier.length} ${earlier.length === 1 ? 'result' : 'results'} the week before). One tier-1 drill is enough to restart.`,
+    };
+  }
+  const rate = recent.filter((r) => r.passed).length / recent.length;
+  if (recent.length >= 3 && rate <= 0.45) {
+    return {
+      kind: 'ease-back',
+      title: 'Consider dropping a tier for a while',
+      detail: `${recent.filter((r) => r.passed).length} of ${recent.length} recent drill results passed. Repeating an easier tier until it feels clean is a fair choice.`,
+    };
+  }
+  if (recent.length >= 3 && rate >= 0.8) {
+    return {
+      kind: 'step-up',
+      title: 'Consider trying a harder tier',
+      detail: `${recent.filter((r) => r.passed).length} of ${recent.length} recent drill results passed. A tier-2 or tier-3 drill could be the next step if you want one.`,
+    };
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Review streak (R26)                                                 */
+/* ------------------------------------------------------------------ */
+
+export interface ReviewStreak {
+  /** Consecutive Monday–Sunday weeks with at least one replay note. */
+  weeks: number;
+  /** True when the current week already has a note. */
+  thisWeek: boolean;
+}
+
+/** Weeks with at least one replay note, counted back from the current (or last) week. */
+export function reviewStreak(state: PersistedState, now: Date): ReviewStreak {
+  const weeksWithNotes = new Set(state.replayNotes.map((n) => localDateKey(startOfWeek(new Date(n.createdAt)))));
+  const thisWeekKey = localDateKey(startOfWeek(now));
+  const thisWeek = weeksWithNotes.has(thisWeekKey);
+  let cursor = thisWeek ? startOfWeek(now) : startOfWeek(addDays(now, -7));
+  let weeks = 0;
+  while (weeksWithNotes.has(localDateKey(cursor))) {
+    weeks += 1;
+    cursor = addDays(cursor, -7);
+  }
+  return { weeks, thisWeek };
+}
+
+/* ------------------------------------------------------------------ */
+/* Weekly digest card data (R44, R50)                                  */
+/* ------------------------------------------------------------------ */
+
+export interface DigestTotals {
+  sessions: number;
+  minutes: number;
+  drills: number;
+  rankedSets: number;
+  notes: number;
+  activeDays: number;
+}
+
+function totalsForDays(days: readonly DayActivity[]): DigestTotals {
+  return {
+    sessions: days.reduce((n, d) => n + d.sessions, 0),
+    minutes: days.reduce((n, d) => n + d.minutes, 0),
+    drills: days.reduce((n, d) => n + d.drills, 0),
+    rankedSets: days.reduce((n, d) => n + d.rankedSets, 0),
+    notes: days.reduce((n, d) => n + d.notes, 0),
+    activeDays: days.filter((d) => d.active).length,
+  };
+}
+
+export interface WeeklyDigest {
+  current: DigestTotals;
+  previous: DigestTotals;
+  /** current − previous for each headline number. */
+  delta: { minutes: number; sessions: number; activeDays: number };
+}
+
+/** Rolling 7-day digest from local logs, compared with the 7 days before it. */
+export function weeklyDigest(state: PersistedState, now: Date, minutesByDrill?: Readonly<Record<string, number>>): WeeklyDigest {
+  const activity = new Map(activityByDay(state, minutesByDrill).map((d) => [d.date, d]));
+  const keys = lastDayKeys(now, 14);
+  const daysFor = (list: string[]) => list.map((k) => activity.get(k)).filter((d): d is DayActivity => d !== undefined);
+  const current = totalsForDays(daysFor(keys.slice(7)));
+  const previous = totalsForDays(daysFor(keys.slice(0, 7)));
+  return {
+    current,
+    previous,
+    delta: {
+      minutes: current.minutes - previous.minutes,
+      sessions: current.sessions - previous.sessions,
+      activeDays: current.activeDays - previous.activeDays,
+    },
+  };
+}
+
+export interface RestWeekSummary {
+  /** Local date key of the last day with any activity, or null when nothing was ever logged. */
+  lastActiveDate: string | null;
+  message: string;
+}
+
+/**
+ * "Rest week" gentle summary (R50): returned only when the last 7 days have no
+ * activity at all. A quiet week is described, never scolded, and nothing is reset.
+ */
+export function restWeekSummary(state: PersistedState, now: Date): RestWeekSummary | null {
+  const activity = activityByDay(state);
+  const keys = new Set(lastDayKeys(now, 7));
+  if (activity.some((d) => d.active && keys.has(d.date))) return null;
+  const active = activity.filter((d) => d.active).map((d) => d.date).sort();
+  const lastActiveDate = active.length > 0 ? active[active.length - 1]! : null;
+  const daysOff = (() => {
+    if (!lastActiveDate) return null;
+    const last = new Date(`${lastActiveDate}T12:00:00`);
+    return Math.max(0, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime() - last.getTime()) / 86_400_000));
+  })();
+  const message =
+    daysOff === null
+      ? 'No activity has been logged yet. When you are ready, one short tier-1 block is an easy way to begin.'
+      : `It has been ${daysOff} ${daysOff === 1 ? 'day' : 'days'} since the last logged activity. A rest week is fine; your logs are kept.`;
+  return { lastActiveDate, message };
+}
+
+/* ------------------------------------------------------------------ */
+/* Compare two weeks side by side (R43)                                */
+/* ------------------------------------------------------------------ */
+
+export interface WeekStats extends DigestTotals {
+  /** Monday–Sunday week start key. */
+  startKey: string;
+  wins: number;
+  losses: number;
+}
+
+export interface WeekComparison {
+  current: WeekStats;
+  previous: WeekStats;
+}
+
+/** Monday–Sunday this week and last week from local logs, for the side-by-side comparison. */
+export function compareWeeks(state: PersistedState, now: Date, minutesByDrill?: Readonly<Record<string, number>>): WeekComparison {
+  const activity = activityByDay(state, minutesByDrill);
+  const weekStats = (start: Date): WeekStats => {
+    const keys = new Set<string>();
+    for (let i = 0; i < 7; i += 1) keys.add(localDateKey(addDays(start, i)));
+    const days = activity.filter((d) => keys.has(d.date));
+    const wins = days.reduce((n, d) => n + d.wins, 0);
+    const losses = days.reduce((n, d) => n + d.rankedSets - d.wins, 0);
+    return { ...totalsForDays(days), startKey: localDateKey(start), wins, losses };
+  };
+  const thisStart = startOfWeek(now);
+  return { current: weekStats(thisStart), previous: weekStats(addDays(thisStart, -7)) };
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-area daily trend points for small multiples (R41)               */
+/* ------------------------------------------------------------------ */
+
+export interface TrendPoint {
+  date: string;
+  /** Average self-rated quality on that day, or null when nothing was logged for the area. */
+  avg: number | null;
+  count: number;
+}
+
+/** Daily average quality per area over the last `days` days, oldest first. */
+export function dimensionTrendSeries(state: PersistedState, dimension: Dimension, now: Date, days = 14): TrendPoint[] {
+  const keys = lastDayKeys(now, days);
+  const buckets = new Map<string, number[]>();
+  for (const r of allResults(state.sessions)) {
+    if (r.dimension !== dimension) continue;
+    const key = localKey(r.at);
+    const list = buckets.get(key) ?? [];
+    list.push(r.quality);
+    buckets.set(key, list);
+  }
+  return keys.map((date) => {
+    const list = buckets.get(date) ?? [];
+    return { date, avg: list.length > 0 ? round1(list.reduce((a, b) => a + b, 0) / list.length) : null, count: list.length };
+  });
+}
+
+/** Every dimension with its trend points, for the small-multiples grid. */
+export function allDimensionTrends(state: PersistedState, now: Date, days = 14): { dimension: Dimension; label: string; points: TrendPoint[] }[] {
+  return DIMENSIONS.map((dimension) => ({
+    dimension,
+    label: DIMENSION_LABELS[dimension],
+    points: dimensionTrendSeries(state, dimension, now, days),
+  }));
 }

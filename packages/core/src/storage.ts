@@ -1,5 +1,19 @@
 import { sanitizeRosterCache } from './brawlhalla';
-import { createEmptyState, DEFAULT_THEME, isThemeId, SCHEMA_VERSION, type PersistedState } from './types';
+import { isValidDateKey } from './calendar';
+import {
+  createEmptyState,
+  DEFAULT_THEME,
+  isFontSize,
+  isThemeId,
+  SCHEMA_VERSION,
+  type FontSize,
+  type PersistedState,
+  type PreRankedChecklistItem,
+  type Settings,
+} from './types';
+
+const CHECKLIST_ITEM_KEYS: readonly PreRankedChecklistItem[] = ['warmup', 'stopping-rule', 'water'];
+const SHORTCUT_KEY_RE = /^[^\s]{1,12}$/;
 
 /** The single key used in the key-value store. Never changes; schemaVersion lives inside the JSON. */
 export const STORAGE_KEY = 'sage-forge.state';
@@ -30,8 +44,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export type MigrateResult =
-  | { ok: true; state: PersistedState; migrated: boolean; repaired: boolean; warning: string | null }
+  | { ok: true; state: PersistedState; migrated: boolean; repaired: boolean; warning: string | null; repairs: string[] }
   | { ok: false; code: 'newer-version' | 'invalid'; error: string };
+
+/** Repair notes kept to a readable length for the data repair log viewer (R65). */
+const MAX_REPAIR_NOTES = 40;
 
 /**
  * Validate, migrate and normalise a raw stored object into a PersistedState.
@@ -61,12 +78,17 @@ export function migrateState(raw: unknown, now: Date): MigrateResult {
 
   const state = createEmptyState(now);
   let repaired = false;
+  const repairs: string[] = [];
+  const note = (text: string) => {
+    repaired = true;
+    if (repairs.length < MAX_REPAIR_NOTES) repairs.push(text);
+  };
 
   state.profile = isRecord(working.profile) ? (working.profile as unknown as PersistedState['profile']) : null;
 
-  // reminders, events, goals and the tracker caches were added after schema 3 without a bump: a missing
-  // list takes the empty default silently (like a missing theme), while a value that is present but not a
-  // list counts as damage.
+  // reminders, events, goals, the tracker caches and the planning additions were added after schema 3
+  // without a bump: a missing list takes the empty default silently (like a missing theme), while a value
+  // that is present but not a list counts as damage.
   const arrayKeys = [
     'assessments',
     'sessions',
@@ -81,37 +103,84 @@ export function migrateState(raw: unknown, now: Date): MigrateResult {
     'trackedPlayers',
     'leaderboardSnapshots',
     'statsSyncs',
+    'planPins',
+    'planSkips',
+    'sessionTemplates',
+    'scrims',
+    'seasonArchives',
+    'preRankedChecklists',
   ] as const;
   for (const key of arrayKeys) {
     const value = working[key];
     if (Array.isArray(value)) {
       // Keep only object rows; anything else is damage.
       const rows = value.filter(isRecord) as unknown as PersistedState[typeof key];
-      if (rows.length !== value.length) repaired = true;
+      if (rows.length !== value.length) note(`${key}: ${value.length - rows.length} invalid ${value.length - rows.length === 1 ? 'entry was' : 'entries were'} removed.`);
       state[key] = rows as never;
     } else {
-      if (value !== undefined) repaired = true;
+      if (value !== undefined) note(`${key}: the saved value was not a list and was reset to empty.`);
       state[key] = [] as never;
     }
   }
 
+  // restDays and toursSeen are lists of strings; keep only valid rows.
+  const rawRestDays = working.restDays;
+  if (rawRestDays !== undefined && !Array.isArray(rawRestDays)) note('restDays: the saved value was not a list and was reset to empty.');
+  if (Array.isArray(rawRestDays)) {
+    const keys = rawRestDays.filter((d): d is string => typeof d === 'string' && isValidDateKey(d));
+    if (keys.length !== rawRestDays.length) note(`restDays: ${rawRestDays.length - keys.length} invalid date ${rawRestDays.length - keys.length === 1 ? 'entry was' : 'entries were'} removed.`);
+    state.restDays = [...new Set(keys)].sort();
+  }
+  const rawToursSeen = working.toursSeen;
+  if (rawToursSeen !== undefined && !Array.isArray(rawToursSeen)) note('toursSeen: the saved value was not a list and was reset to empty.');
+  if (Array.isArray(rawToursSeen)) {
+    const ids = rawToursSeen.filter((t): t is string => typeof t === 'string' && t.length > 0 && t.length <= 40);
+    if (ids.length !== rawToursSeen.length) note(`toursSeen: ${rawToursSeen.length - ids.length} invalid ${rawToursSeen.length - ids.length === 1 ? 'entry was' : 'entries were'} removed.`);
+    state.toursSeen = [...new Set(ids)];
+  }
+  if (typeof working.weeklyReviewSeen === 'string' && isValidDateKey(working.weeklyReviewSeen)) state.weeklyReviewSeen = working.weeklyReviewSeen;
+  else if (working.weeklyReviewSeen !== undefined && working.weeklyReviewSeen !== null) note('weeklyReviewSeen: invalid date was reset to none.');
+  if (typeof working.seenWhatsNew === 'string' && working.seenWhatsNew.length <= 40) state.seenWhatsNew = working.seenWhatsNew;
+  else if (working.seenWhatsNew !== undefined && working.seenWhatsNew !== null) note('seenWhatsNew: invalid value was reset to none.');
+
   if (working.rosterCache !== undefined && working.rosterCache !== null) {
     const cache = sanitizeRosterCache(working.rosterCache);
     if (cache) state.rosterCache = cache;
-    else repaired = true;
+    else note('rosterCache: damaged legend cache was dropped; the bundled roster is used.');
   }
 
   const settings = working.settings;
   const rawBrawlhallaId = isRecord(settings) ? settings.brawlhallaId : null;
   const rawTheme = isRecord(settings) ? settings.theme : undefined;
   // A missing theme (data saved before themes existed) quietly takes the default; a wrong value counts as damage.
-  if (rawTheme !== undefined && !isThemeId(rawTheme)) repaired = true;
-  state.settings = {
+  if (rawTheme !== undefined && !isThemeId(rawTheme)) note('settings.theme: unknown theme was reset to Midnight.');
+  const rawFontSize = isRecord(settings) ? settings.fontSize : undefined;
+  if (rawFontSize !== undefined && !isFontSize(rawFontSize)) note('settings.fontSize: unknown text size was reset to Comfortable.');
+  const rawShortcuts = isRecord(settings) ? settings.shortcuts : undefined;
+  const shortcuts: Record<string, string> = {};
+  if (isRecord(rawShortcuts)) {
+    let dropped = 0;
+    for (const [id, key] of Object.entries(rawShortcuts)) {
+      if (typeof key === 'string' && SHORTCUT_KEY_RE.test(key) && /^[a-z0-9?]+$/i.test(key) && id.length > 0 && id.length <= 24) shortcuts[id] = key;
+      else dropped += 1;
+    }
+    if (dropped > 0) note(`settings.shortcuts: ${dropped} invalid ${dropped === 1 ? 'binding was' : 'bindings were'} removed.`);
+  } else if (rawShortcuts !== undefined) {
+    note('settings.shortcuts: the saved value was not an object and was reset to defaults.');
+  }
+  const fontSize: FontSize = isFontSize(rawFontSize) ? rawFontSize : 'comfortable';
+  const nextSettings: Settings = {
     reduceMotion: isRecord(settings) && settings.reduceMotion === true,
     brawlhallaId: typeof rawBrawlhallaId === 'number' && Number.isInteger(rawBrawlhallaId) && rawBrawlhallaId > 0 ? rawBrawlhallaId : null,
     theme: isThemeId(rawTheme) ? rawTheme : DEFAULT_THEME,
+    fontSize,
+    plainLanguage: isRecord(settings) && settings.plainLanguage === true,
+    largeTargets: isRecord(settings) && settings.largeTargets === true,
+    chime: isRecord(settings) && settings.chime === true,
+    shortcuts,
   };
-  if (!isRecord(settings)) repaired = true;
+  state.settings = nextSettings;
+  if (!isRecord(settings)) note('settings: the saved value was missing or damaged and was reset to defaults.');
 
   state.updatedAt = typeof working.updatedAt === 'string' ? working.updatedAt : now.toISOString();
   state.schemaVersion = SCHEMA_VERSION;
@@ -123,13 +192,14 @@ export function migrateState(raw: unknown, now: Date): MigrateResult {
     migrated,
     repaired,
     warning: repaired ? 'Some stored data was missing or damaged and those parts were reset to defaults.' : null,
+    repairs,
   };
 }
 
 export type LoadStatus = 'fresh' | 'loaded' | 'migrated' | 'repaired';
 
 export type LoadOutcome =
-  | { ok: true; state: PersistedState; status: LoadStatus; warning: string | null }
+  | { ok: true; state: PersistedState; status: LoadStatus; warning: string | null; repairs: string[] }
   | { ok: false; code: 'newer-version' | 'invalid'; error: string };
 
 /**
@@ -144,7 +214,7 @@ export function loadState(store: KeyValueStore, now: Date): LoadOutcome {
     return { ok: false, code: 'invalid', error: 'Storage could not be read.' };
   }
   if (text === null || text === '') {
-    return { ok: true, state: createEmptyState(now), status: 'fresh', warning: null };
+    return { ok: true, state: createEmptyState(now), status: 'fresh', warning: null, repairs: [] };
   }
   let parsed: unknown;
   try {
@@ -155,7 +225,7 @@ export function loadState(store: KeyValueStore, now: Date): LoadOutcome {
   const result = migrateState(parsed, now);
   if (!result.ok) return result;
   const status: LoadStatus = result.repaired ? 'repaired' : result.migrated ? 'migrated' : 'loaded';
-  return { ok: true, state: result.state, status, warning: result.warning };
+  return { ok: true, state: result.state, status, warning: result.warning, repairs: result.repairs };
 }
 
 /** Persist state. Returns false when storage is unavailable or full. */
@@ -220,12 +290,14 @@ export const CLEAR_SECTIONS = [
   'events',
   'goals',
   'tracker',
+  'scrims',
+  'season-archives',
 ] as const;
 
 export type ClearableSection = (typeof CLEAR_SECTIONS)[number];
 
 export const CLEAR_SECTION_LABELS: Record<ClearableSection, string> = {
-  training: 'Training sessions & drill results',
+  training: 'Training sessions, drill results & plan adjustments',
   assessments: 'Check-ins (self-assessments)',
   ranked: 'Ranked sessions & sets',
   'replay-notes': 'Replay notes',
@@ -234,17 +306,19 @@ export const CLEAR_SECTION_LABELS: Record<ClearableSection, string> = {
   events: 'Event debriefs',
   goals: 'Goals & targets',
   tracker: 'Tracked players & ladder cache',
+  scrims: 'Crew / scrim log',
+  'season-archives': 'Season archives',
 };
 
 /** Empties one section and leaves the profile, settings and every other section untouched. */
 export function clearSection(state: PersistedState, section: ClearableSection): PersistedState {
   switch (section) {
     case 'training':
-      return { ...state, sessions: [] };
+      return { ...state, sessions: [], planPins: [], planSkips: [], restDays: [], sessionTemplates: [] };
     case 'assessments':
       return { ...state, assessments: [] };
     case 'ranked':
-      return { ...state, rankedSessions: [], rankedSets: [] };
+      return { ...state, rankedSessions: [], rankedSets: [], preRankedChecklists: [] };
     case 'replay-notes':
       return { ...state, replayNotes: [] };
     case 'bot-attempts':
@@ -257,5 +331,9 @@ export function clearSection(state: PersistedState, section: ClearableSection): 
       return { ...state, goals: [] };
     case 'tracker':
       return { ...state, trackedPlayers: [], leaderboardSnapshots: [] };
+    case 'scrims':
+      return { ...state, scrims: [] };
+    case 'season-archives':
+      return { ...state, seasonArchives: [] };
   }
 }

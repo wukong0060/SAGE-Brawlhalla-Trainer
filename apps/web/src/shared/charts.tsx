@@ -1,4 +1,4 @@
-import { DIMENSIONS, DIMENSION_LABELS, type DayActivity, type Dimension, type EloPoint, type EloTrendRange } from '@sage-forge/core';
+import { DIMENSIONS, DIMENSION_LABELS, type DayActivity, type Dimension, type EloMilestone, type EloPoint, type EloTrendRange, type TrendPoint } from '@sage-forge/core';
 import { Button } from './ui';
 
 const SHORT_LABELS: Record<Dimension, string> = {
@@ -175,25 +175,56 @@ export function ActivityStrip({ activity, keys, weeks = 5, ariaLabel = 'Practice
   const H = rows * (cell + gap) - gap;
 
   return (
-    <div className="chart-box">
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: 160 }} role="img" aria-label={ariaLabel}>
-        {Array.from({ length: rows * cols }, (_, i) => {
-          const key = keys[start + i];
-          const col = i % cols;
-          const row = Math.floor(i / cols);
-          const x = col * (cell + gap);
-          const y = row * (cell + gap);
-          const day = key ? byDate.get(key) : undefined;
-          const load = day ? day.drills + day.rankedSets * 2 + day.notes : 0;
-          const fill = load === 0 ? 'var(--chart-track)' : load <= 1 ? 'var(--heat-1)' : load <= 3 ? 'var(--heat-2)' : 'var(--accent)';
-          return (
-            <rect key={key ?? `pad-${i}`} x={x} y={y} width={cell} height={cell} rx={3.5} fill={fill}>
-              {key && <title>{`${key}: ${day ? `${day.drills} drills, ${day.rankedSets} ranked sets, ${day.notes} notes` : 'nothing logged'}`}</title>}
-            </rect>
-          );
-        })}
-      </svg>
-    </div>
+    <>
+      <div className="chart-box">
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: 160 }} role="img" aria-label={ariaLabel}>
+          {Array.from({ length: rows * cols }, (_, i) => {
+            const key = keys[start + i];
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const x = col * (cell + gap);
+            const y = row * (cell + gap);
+            const day = key ? byDate.get(key) : undefined;
+            const load = day ? day.drills + day.rankedSets * 2 + day.notes : 0;
+            const fill = load === 0 ? 'var(--chart-track)' : load <= 1 ? 'var(--heat-1)' : load <= 3 ? 'var(--heat-2)' : 'var(--accent)';
+            return (
+              <rect key={key ?? `pad-${i}`} x={x} y={y} width={cell} height={cell} rx={3.5} fill={fill}>
+                {key && <title>{`${key}: ${day ? `${day.drills} drills, ${day.rankedSets} ranked sets, ${day.notes} notes` : 'nothing logged'}`}</title>}
+              </rect>
+            );
+          })}
+        </svg>
+      </div>
+      <details className="chart-data">
+        <summary>Data table</summary>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="table">
+            <caption className="sr-only">{ariaLabel}</caption>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Drills</th>
+                <th>Ranked sets</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {keys.slice(start).map((key) => {
+                const day = byDate.get(key);
+                return (
+                  <tr key={key}>
+                    <td>{key}</td>
+                    <td className="mono">{day?.drills ?? 0}</td>
+                    <td className="mono">{day?.rankedSets ?? 0}</td>
+                    <td className="mono">{day?.notes ?? 0}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
   );
 }
 
@@ -248,9 +279,12 @@ export function EloRangePicker({ value, onChange }: { value: EloTrendRange; onCh
 
 export function EloTrendChart({
   points,
+  milestones = [],
   ariaLabel = 'Elo over time. Each line segment is green when Elo was gained and red when it was dropped since the previous sync.',
 }: {
   points: readonly EloPoint[];
+  /** Rating milestones crossed, from synced snapshots only (R16). Triangles mark the sync that crossed them. */
+  milestones?: readonly EloMilestone[];
   ariaLabel?: string;
 }) {
   if (points.length < 2) return null;
@@ -338,6 +372,21 @@ export function EloTrendChart({
             </circle>
           );
         })}
+        {milestones.map((m) => {
+          const idx = points.findIndex((p) => p.at === m.at);
+          if (idx < 0) return null;
+          const x = xAt(idx);
+          const y = yAt(points[idx]!.rating);
+          const pts =
+            m.direction === 'up'
+              ? `${x},${y - 11} ${x - 4.5},${y - 5.5} ${x + 4.5},${y - 5.5}`
+              : `${x},${y + 11} ${x - 4.5},${y + 5.5} ${x + 4.5},${y + 5.5}`;
+          return (
+            <polygon key={`ms-${m.threshold}-${idx}`} points={pts} fill={m.direction === 'up' ? 'var(--elo-up)' : 'var(--elo-down)'} stroke="var(--panel)" strokeWidth={0.8}>
+              <title>{`${m.threshold} crossed ${m.direction === 'up' ? 'up ▲' : 'down ▼'}: ${m.rating} Elo on ${eloDateLabel(m.at)}`}</title>
+            </polygon>
+          );
+        })}
         <text x={padL} y={H - 6} textAnchor="start" fontSize={10.5} fill="var(--muted)">
           {eloDateLabel(first.at)}
         </text>
@@ -345,6 +394,110 @@ export function EloTrendChart({
           {lastLabel}
         </text>
       </svg>
+      <details className="chart-data">
+        <summary>Data table</summary>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="table">
+            <caption className="sr-only">{ariaLabel}</caption>
+            <thead>
+              <tr>
+                <th>Synced</th>
+                <th>Rating</th>
+                <th>Change</th>
+                <th>Move</th>
+              </tr>
+            </thead>
+            <tbody>
+              {points.map((p, i) => (
+                <tr key={`${p.at}-${i}`}>
+                  <td>
+                    {eloDateLabel(p.at)} <span className="mono">{eloTimeLabel(p.at)}</span>
+                  </td>
+                  <td className="mono">{p.rating}</td>
+                  <td className="mono">
+                    {p.change === null || p.change === undefined ? '—' : `${p.change > 0 ? '▲ +' : p.change < 0 ? '▼ ' : ''}${p.change}`}
+                  </td>
+                  <td>{p.direction === 'up' ? 'Gained ▲' : p.direction === 'down' ? 'Dropped ▼' : p.direction === 'flat' ? 'No change' : 'First sync'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {milestones.length > 0 && (
+          <p className="small muted" style={{ margin: '6px 0 0' }}>
+            Milestones crossed in this view:{' '}
+            {milestones
+              .map((m) => {
+                const idx = points.findIndex((p) => p.at === m.at);
+                return idx < 0 ? null : `${m.threshold} ${m.direction === 'up' ? '▲' : '▼'} (${eloDateLabel(m.at)})`;
+              })
+              .filter(Boolean)
+              .join(', ') || 'none in this range'}
+            .
+          </p>
+        )}
+      </details>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Small multiples: one mini trend line per area (R41)                 */
+/* ------------------------------------------------------------------ */
+
+export interface SmallMultipleSeries {
+  dimension: Dimension;
+  label: string;
+  points: TrendPoint[];
+}
+
+export function SmallMultiples({ series, ariaLabel = 'Daily average self-rated quality per area, last 14 days' }: { series: SmallMultipleSeries[]; ariaLabel?: string }) {
+  const W = 150;
+  const H = 54;
+  const padL = 6;
+  const padR = 6;
+  const padT = 8;
+  const padB = 12;
+  return (
+    <div className="small-multiples" role="group" aria-label={ariaLabel}>
+      {series.map((s) => {
+        const n = s.points.length;
+        const xAt = (i: number) => padL + (n <= 1 ? 0 : (i / (n - 1)) * (W - padL - padR));
+        const yAt = (v: number) => padT + (1 - v / 5) * (H - padT - padB);
+        const rated = s.points.map((p, i) => ({ i, p })).filter((x): x is { i: number; p: TrendPoint & { avg: number } } => x.p.avg !== null);
+        const line = rated.map(({ i, p }) => `${xAt(i).toFixed(1)},${yAt(p.avg).toFixed(1)}`).join(' ');
+        const lastRated = rated[rated.length - 1];
+        const desc =
+          rated.length === 0
+            ? `${s.label}: not rated in the last ${n} days`
+            : `${s.label}: rated on ${rated.length} ${rated.length === 1 ? 'day' : 'days'}, latest ${lastRated ? lastRated.p.avg.toFixed(1) : '—'} of 5`;
+        return (
+          <figure key={s.dimension} className="small-multiple">
+            <figcaption>
+              <span className="small-multiple-label">{s.label}</span>
+              <span className="mono small muted">{lastRated ? lastRated.p.avg.toFixed(1) : '—'}</span>
+            </figcaption>
+            <div className="chart-box">
+              <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={desc}>
+                <line x1={padL} x2={W - padR} y1={yAt(5)} y2={yAt(5)} stroke="var(--chart-grid)" strokeWidth={1} />
+                <line x1={padL} x2={W - padR} y1={yAt(1)} y2={yAt(1)} stroke="var(--chart-grid)" strokeWidth={1} strokeDasharray="2 4" />
+                {rated.length > 1 && <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />}
+                {rated.map(({ i, p }) => (
+                  <circle key={p.date} cx={xAt(i)} cy={yAt(p.avg)} r={2.6} fill="var(--accent-2)">
+                    <title>{`${p.date}: ${p.avg.toFixed(1)} of 5 (${p.count} ${p.count === 1 ? 'drill' : 'drills'})`}</title>
+                  </circle>
+                ))}
+                <text x={padL} y={H - 1} fontSize={8.5} fill="var(--muted)">
+                  {n > 0 ? s.points[0]!.date.slice(5) : ''}
+                </text>
+                <text x={W - padR} y={H - 1} textAnchor="end" fontSize={8.5} fill="var(--muted)">
+                  {n > 0 ? s.points[n - 1]!.date.slice(5) : ''}
+                </text>
+              </svg>
+            </div>
+          </figure>
+        );
+      })}
     </div>
   );
 }
