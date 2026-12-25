@@ -2,7 +2,8 @@
 
 **Status:** Draft for owner review, 25 Dec 2026. Not adopted. Do not build from
 this page. It asks the owner for a source decision (R55) and, if a fetch is
-wanted, an ADR 0003 amendment.
+wanted, an ADR 0003 amendment. ADR 0012 (25 Dec 2026) names no patch-notes
+provider, so no fetch is allowed; the draft still waits on the owner.
 
 **Answers the inventory items:** roadmap open work "Patch-versioned knowledge",
 owner-gated R55, the patch-timeline and priority parts of the research archive,

@@ -1,6 +1,6 @@
 # 0004 — Replay notes by name; a video viewer, not a replay decoder
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0013](0013-authorized-media-analysis.md) (2026-12-25) for item 8 and its frame-extraction refusal; items 1–7 and 9–11 still describe the Replay viewer and game replays stay filename-only. Kept as history.
 - **Date:** 2026-12-24
 - **Code:** `packages/core/src/replays.ts`, `packages/core/src/player.ts`, `apps/web/src/features/Review.tsx`, `apps/web/src/features/Replays.tsx`, `packages/content/src/index.ts` (`viewerSupportForName`)
 

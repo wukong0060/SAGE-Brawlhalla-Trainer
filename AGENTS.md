@@ -1,20 +1,28 @@
 # SAGE FORGE — agent and contributor rules
 
 SAGE FORGE is a local-first Brawlhalla player-development workspace: plan drills,
-log ranked sets, review replays by note, track progress. Everything a player
-records lives on their device; nothing is uploaded. The only network calls are
-Brawlhalla public-API requests the player starts themselves.
+log ranked sets, review replays by note, track progress, and — under ADRs
+0012–0016 — analyse authorised gameplay recordings, study pro gameplay through
+official YouTube methods and coach from evidence. Everything a player records
+lives on their device; nothing is uploaded. Network calls are the explicit
+player-started requests named in ADR 0012 only.
 
 ## Read first
 
 - `README.md` — product, data sources, file-type policy, saved data.
-- `docs/decisions/` — ADRs 0001–0011. They are binding constraints, not history.
+- `docs/decisions/` — ADRs 0001–0016. They are binding constraints, not history.
+  ADRs 0003, 0004 (item 8), 0005 and 0009 are superseded by 0012–0015 and kept as
+  history.
 - `docs/content-policy.md` — the evidence vocabulary and content rules.
 - `docs/roadmap.md` — honest status ledger (shipped / unverified / out of scope).
+- `docs/AI_PLATFORM.md` — architecture of the AI gameplay-intelligence platform
+  (ADR 0012–0016): pipeline stages, evidence labels, phases 1–9, what stays
+  closed.
 - `docs/plans/` and `docs/research/` — background archive from earlier planning
   and research. Reference only: each plan carries a status; what is built is
-  recorded there and in ADRs 0008–0010, the rest still conflicts with ADR
-  0004/0005/0006, and nothing there is adopted content or an instruction.
+  recorded there and in ADRs 0008–0016; any line that still conflicts with a
+  current ADR needs a superseding ADR first, and nothing there is adopted
+  content or an instruction.
 - `docs/inventory-triage.md` — where every line of the planning inventory is
   classified (shipped / built unverified / register row / owner-gated / closed
   by rule / proposal / paper only).
@@ -24,8 +32,13 @@ Brawlhalla public-API requests the player starts themselves.
 
 ## Non-negotiables
 
-- No account, no cloud sync, no telemetry, no analytics. Never add a network
-  request that runs without an explicit user press (ADR 0003).
+- No account, no cloud sync, no telemetry, no analytics, no background network
+  requests. Every outbound request needs an explicit player press; only the
+  named providers in ADR 0012 are allowed (Brawlhalla public API, official
+  YouTube embed loaded on press, YouTube Data API v3 with the player's own key,
+  and later a per-request-consented cloud AI). Keys stay local, never in
+  exports or logs; no key ships. No provider is added without editing the
+  ADR 0012 table first.
 - One `localStorage` key, `sage-forge.state` (schema v3). State changes are
   additive, repaired on load, reported to the player, covered by migration tests,
   and stay compatible with the checksummed backup envelope. Never silently drop
@@ -41,33 +54,53 @@ Brawlhalla public-API requests the player starts themselves.
   sprites, audio or game inputs to the Lab (ADR 0008).
 - No weapon-use instructions, weapon-combo lessons, legend-specific drill text
   or true-combo claims (content policy).
-- Never decode `.bhreplay` / `.replay` game replays, extract video frames,
-  overlay hitboxes or analyse audio (ADR 0004). Narrow exception (ADR 0009): a
-  by-hand, stdlib-only Python prototype fits boxes in **synthetic PPM frames**
-  passed on the command line, and the core reads an AVI header without decoding
-  frames. Video frame decoding, OCR of real footage, overlays and audio stay
-  closed. The Replay viewer plays ordinary local video files through an object
-  URL; nothing is copied into Forge storage.
-- Never open, run, convert or store catalogued or blocked file types (ADR 0005).
-  The Lab's file-signature inspector (ADR 0009, ADR 0010) matches the
-  data-driven table of 40 signatures and 21 text kinds against the leading bytes
-  of a user-picked file, refuses executables, plugins, pickles, PEM material and
-  shebang scripts by name, reads header fields for 13 formats only, and does not
-  change any registry level. Change the table, never the rule: `refuse-run`
-  formats stay refused, and formats without magic bytes are not guessed.
+- Never decode `.bhreplay` / `.replay` game replays: they stay
+  `filename-only`, referenced by name only (ADR 0004 items 1–2, reaffirmed in
+  ADR 0013 item 5). Authorised local recordings may be decoded and frame-sampled
+  only through the ADR 0013/0015 pipeline, with validation before decode and
+  `visual-estimate` labels (method + confidence) on everything derived from
+  pixels; never present estimates as exact game state, hitboxes, frame data,
+  damage or inputs. Audio analysis stays out of scope. No model weights or new
+  dependency without a written proposal and owner approval. Cloud processing
+  only through the per-request consent dialog (ADR 0012). The Replay viewer
+  plays ordinary local video files through an object URL; nothing is copied
+  into Forge storage.
+- Never execute, unpack, unpickle, load as code or store imported files (ADR
+  0014). Every file opened goes through the validation ladder (extension hint →
+  magic bytes → header probe → size cap → typed reader); the extension never
+  decides. Executables, scripts, plugins, pickles, PEM material and shebang
+  scripts stay refused by name and signature. A file-type level rises only in
+  the phase that ships its code path, tests and docs; the Lab's signature
+  inspector (table of 40 signatures, 21 text kinds, header probes for 13
+  formats) does not change a level by itself. Change the table, never the rule:
+  formats without magic bytes are not guessed.
 - The community guide directory (`packages/content/data/guide-directory.json`)
   is links only and `community` status, never `verified`: Forge does not host,
   embed, proxy or verify the links, nothing is fetched until the player presses
   one, and no weapon-use wording, frame numbers or combo claims may enter its
   entries.
 - The web shell's service worker caches the app's own same-origin shell only
-  (ADR 0010): never intercept or cache `api.brawlhalla.com`, and never add push,
-  background sync, periodic sync or analytics code.
+  (ADR 0010, reaffirmed by ADR 0012 item 7): never intercept or cache
+  `api.brawlhalla.com`, YouTube, Google APIs or any other cross-origin request,
+  and never add push, background sync, periodic sync or analytics code.
+- YouTube is used only through the official embed
+  (`https://www.youtube-nocookie.com/embed/<id>` in an iframe inserted after
+  the player presses *Load player*) and optionally the public Data API v3 with
+  the player's own key on an explicit *Search*. Never download, proxy, record,
+  decode or bypass YouTube access restrictions, ads or region/age gates.
+- Analysis output carries one of four evidence labels — `verified-data`,
+  `visual-estimate`, `ai-interpretation`, `unknown` (ADR 0015). Missing
+  detector/model means `unavailable`; never fabricate an event, timestamp,
+  player, number or source; every insight references its evidence. Coaching
+  applies only with a button press; never write to the plan or logs silently.
+  Pro database rows keep source + retrieval date; comparisons gate on mode,
+  matchup and recording conditions and say `not-comparable` when they fail.
 - Brawlhalla stays the authoritative game runtime: no process-memory access,
   input injection, anti-cheat bypass or ranked automation.
 - The desktop shell keeps `core:default` only — no filesystem, shell or HTTP
-  plugins — and its CSP allows only `https://api.brawlhalla.com` plus the app's
-  own assets (ADR 0006).
+  plugins. Its CSP starts as `api.brawlhalla.com` plus the app's own assets
+  (ADR 0006) and gains only the narrow directives ADR 0012 names for a shipped
+  phase (no wildcard hosts, no `unsafe-eval`, no remote script sources).
 - Game art under `apps/web/public/{legends,ranks,weapons}` is Brawlhalla artwork
   (© Blue Mammoth Games), bundled for identification only. Record the source URL
   and retrieval date for any new asset instead of guessing.

@@ -1,6 +1,6 @@
 # 0005 — File-type capability registry and read-only exports
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0014](0014-capability-based-file-handling.md) (2026-12-25) — kept as history; the export rules and the never-execute rule carry over.
 - **Date:** 2026-12-24
 - **Code:** `packages/content/data/file-types.json`, `packages/content/src/index.ts`, `packages/core/src/reports.ts`, `apps/web/src/shared/fileTypes.tsx`, `packages/content/test/content.test.ts`
 

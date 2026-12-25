@@ -1,8 +1,12 @@
-# Proposal — own-footage observation pipeline (DRAFT, not adopted)
+# Proposal — own-footage observation pipeline (ADOPTED IN PRINCIPLE, ADR 0013/0015)
 
-**Status:** Draft for owner review, 25 Dec 2026. Not adopted. Do not build from
-this page. It asks the owner to write an ADR that narrows ADR 0004 and ADR 0009
-before any code exists.
+**Status:** Drafted 25 Dec 2026; adopted in principle the same day by
+[ADR 0013](../decisions/0013-authorized-media-analysis.md) and
+[ADR 0015](../decisions/0015-analysis-pipeline-and-evidence.md) in response to
+the owner's expansion brief. Build only what those ADRs and
+[`docs/AI_PLATFORM.md`](../AI_PLATFORM.md) schedule, phase by phase; OCR, ML
+models, weights and new dependencies still need a written proposal (ADR 0015
+item 4). Kept as the record of the original question.
 
 **Answers the inventory items:** Unblock roadmap P1 (replay ingest), P3b
 (OpenCV on own recordings), P5 (OBS capture handoff); the client plan's vision

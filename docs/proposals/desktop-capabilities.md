@@ -2,7 +2,9 @@
 
 **Status:** Draft for owner review, 25 Dec 2026. Not adopted. Do not build from
 this page. It asks the owner to write an ADR that amends ADR 0006 before any
-plugin is added.
+plugin is added. ADR 0012 item 6 (25 Dec 2026) keeps `core:default` only and
+allows narrow CSP directives per shipped phase; this draft still waits on the
+owner.
 
 **Answers the inventory items:** the owner-gated desktop rows R29, R61, R70,
 R82, R83, R84, R85, R86, R88, R89, and the "Tauri build" line of Unblock P5.

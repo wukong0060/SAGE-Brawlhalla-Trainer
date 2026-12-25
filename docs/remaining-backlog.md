@@ -1,7 +1,7 @@
 # Remaining backlog — every open item, classified
 
 Written on 25 Dec 2026, after `3.0.0-remake.15` and re-checked for
-`3.0.0-remake.16` (no count changed). It answers one question
+`3.0.0-remake.16` and `3.0.0-remake.17` (no count changed). It answers one question
 honestly: **what is left, and what does it wait on?** The source list is the
 100-item [recommendations register](recommendations.md) plus the ideas still
 sitting in the [plans archive](plans/README.md) and

@@ -1,6 +1,6 @@
 # 0003 — Network only on explicit user action
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0012](0012-network-external-services-and-consent.md) (2026-12-25) — kept as history; ADR 0012 is the binding network rule.
 - **Date:** 2026-12-24
 - **Code:** `packages/core/src/brawlhalla.ts`, `packages/core/src/tracker.ts`, `apps/web/src/state/brawlhallaClient.ts`, `apps/web/src/features/Settings.tsx`, `apps/web/src/features/Library.tsx`, `apps/web/src/features/Tracker.tsx`, `apps/web/src/shared/legend.tsx`
 - **Amended:** 2026-12-24 — tracker lookups added (player lookup, tracked-player stats, ladder fetch); still explicit-only.

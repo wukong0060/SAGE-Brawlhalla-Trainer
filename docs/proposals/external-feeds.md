@@ -2,6 +2,8 @@
 
 **Status:** Draft for owner review, 25 Dec 2026. Not adopted. Do not build from
 this page. It asks the owner for an endpoint decision and an ADR 0003 amendment.
+ADR 0012 (25 Dec 2026) names no tournament-feed provider; the draft still waits
+on the owner.
 
 **Answers the inventory items:** ranked list #10 (start.gg tournament feeds) and
 the Unblock P5 "live tournament feeds (start.gg) research" line.

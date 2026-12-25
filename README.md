@@ -2,11 +2,11 @@
 
 **Local-first Brawlhalla training, match review, and player development.**
 
-[![CI](https://img.shields.io/badge/CI-checks_documented-blue)](#quality-and-verification) ![Version](https://img.shields.io/badge/version-3.0.0--remake.16-orange) ![Storage](https://img.shields.io/badge/storage-local--first-green)
+[![CI](https://img.shields.io/badge/CI-checks_documented-blue)](#quality-and-verification) ![Version](https://img.shields.io/badge/version-3.0.0--remake.17-orange) ![Storage](https://img.shields.io/badge/storage-local--first-green)
 
 SAGE FORGE helps players plan practice, log ranked matches, review recordings, follow their progress, and turn observations into next steps. The current release runs locally, needs no SAGE FORGE account, and has no analytics or cloud synchronization.
 
-> **Current release:** `3.0.0-remake.16`. **Future direction:** a companion that can launch the **official Brawlhalla client** for Training Mode, with optional evidence-based coaching and professional gameplay study. These future capabilities are **not shipped**.
+> **Current release:** `3.0.0-remake.17`. **Future direction:** a companion that can launch the **official Brawlhalla client** for Training Mode, with optional evidence-based coaching and professional gameplay study. These future capabilities are **not shipped**.
 
 ## Quick start
 
@@ -53,6 +53,8 @@ Proposed training workflow:
 7. Use the observations to choose the next practice session.
 
 **Integration boundary:** The planned launcher does not inject into, patch, automate, or control the game. There is no verified official interface for automatically entering or configuring Training Mode. Game launching, AI analysis, ForgeTube and pro-comparison features are proposals, not present-day capabilities.
+
+Phase 1 of the AI gameplay-intelligence expansion is adopted in `3.0.0-remake.17` as ADRs 0012–0016 (superseding ADRs 0003, 0004 item 8, 0005 and 0009); the architecture, evidence labels and phases 1–9 are in [`docs/AI_PLATFORM.md`](docs/AI_PLATFORM.md). No analysis, YouTube, pro-database or coaching code has shipped yet.
 
 ### Proposed phases
 
@@ -104,7 +106,7 @@ Bundled legend portraits, weapon icons and rank banners are Brawlhalla game artw
 
 ## Quality and verification
 
-The documented `3.0.0-remake.16` baseline is **487 Vitest tests in 32 files**, TypeScript checks for core and web, and a production Vite build. GitHub Actions also runs `cargo check` for the desktop shell. The first documented green CI run was **24 December 2026** (`51596359394`). These figures describe the release ledger in [`docs/roadmap.md`](docs/roadmap.md), not a new verification run.
+The documented `3.0.0-remake.17` baseline is **487 Vitest tests in 32 files**, TypeScript checks for core and web, and a production Vite build. GitHub Actions also runs `cargo check` for the desktop shell. The first documented green CI run was **24 December 2026** (`51596359394`). These figures describe the release ledger in [`docs/roadmap.md`](docs/roadmap.md), not a new verification run.
 
 ```bash
 npm run check
@@ -120,8 +122,9 @@ python3 services/sidecar-python/extractor.py --selftest
 
 | Document | Contents |
 | --- | --- |
+| [`docs/AI_PLATFORM.md`](docs/AI_PLATFORM.md) | Architecture of the AI gameplay-intelligence platform (ADR 0012–0016, phases 1–9). |
 | [`docs/roadmap.md`](docs/roadmap.md) | Shipped, verified, unverified and open work. |
-| [`docs/decisions/`](docs/decisions/) | Binding ADRs 0001–0011 for the current release. |
+| [`docs/decisions/`](docs/decisions/) | Binding ADRs 0001–0016 for the current release (0012–0015 supersede 0003/0004/0005/0009). |
 | [`docs/FORGE_SIMULATOR.md`](docs/FORGE_SIMULATOR.md) | Existing Forge-owned simulator and training schemas. |
 | [`docs/BIFROST_INTEGRATION.md`](docs/BIFROST_INTEGRATION.md) | Current user-picked Bifrost export readers and limitations. |
 | [`docs/MEASUREMENT_PIPELINE.md`](docs/MEASUREMENT_PIPELINE.md) | File signatures, header probes and synthetic extractor. |
@@ -142,7 +145,7 @@ Five themes ship: **Midnight**, **Noir**, **Arena**, **Blueprint paper**, and **
 
 ## Versioning and contributing
 
-Workspace, application, content and Tauri versions are aligned at `3.0.0-remake.16`. The state schema and export formats have separate version numbers and change only with tested migrations or format updates.
+Workspace, application, content and Tauri versions are aligned at `3.0.0-remake.17`. The state schema and export formats have separate version numbers and change only with tested migrations or format updates.
 
 Before contributing, read [`AGENTS.md`](AGENTS.md), preserve provenance and privacy boundaries, and run `npm run check`. New official-client integration work must be documented in superseding ADRs **before** old restrictions are described as removed.
 

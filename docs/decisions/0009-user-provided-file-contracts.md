@@ -1,6 +1,6 @@
 # 0009 — User-provided file contracts: Bifrost imports, header probing, signatures and an offline extractor prototype
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0015](0015-analysis-pipeline-and-evidence.md) (2026-12-25) — kept as history; the offline importers and the never-execute rule carry over.
 - **Date:** 2026-12-25
 - **Code:** `packages/core/src/bifrost.ts`, `packages/core/src/fileSignatures.ts`, `apps/web/src/features/Lab.tsx` (file reader), `services/sidecar-python/extractor.py`, `services/sidecar-python/sidecar.py` (manifest), `packages/core/test/{bifrost,fileSignatures}.test.ts`
 - **Amends:** ADR 0004 (items 8–9 scope), ADR 0005 (item 3 consumer list), ADR 0006 (item 7 pattern and not-allowed list) — each only as stated below

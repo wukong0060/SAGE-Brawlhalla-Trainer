@@ -16,6 +16,14 @@ export interface WhatsNew {
  */
 export const WHATS_NEW: readonly WhatsNew[] = [
   {
+    version: '3.0.0-remake.17',
+    items: [
+      'A new architecture for gameplay analysis, YouTube study, pro study and evidence-based coaching: ADRs 0012–0016 replace the old blanket exclusions with capability-specific rules (see docs/AI_PLATFORM.md).',
+      'Nothing changes in the app yet: no recording is analysed, no video is uploaded, and Forge still only goes online when you press a button.',
+      'Analysis values will be labelled as verified data, visual estimate, AI interpretation or unknown, with confidence and limits shown where the result appears.',
+    ],
+  },
+  {
     version: '3.0.0-remake.16',
     items: [
       'Library: a community guide directory — 62 public guides, videos, wikis, threads and tournament pages as links only, with creator, level, topics, patch-fragility and the date each link was last checked.',

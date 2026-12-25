@@ -235,3 +235,12 @@ this register by `scripts/write-status-doc.mjs` and checked against the backlog,
 planning inventory, and five draft ADR amendments sit in
 [`docs/proposals/`](proposals/README.md) (not adopted; nothing there may be
 built until an ADR exists). Counts stay at 87 shipped, 1 in part and 12 open.
+
+`3.0.0-remake.17` adopted ADRs 0012–0016 in answer to the owner's AI
+gameplay-intelligence expansion brief: ADR 0003, ADR 0004 item 8, ADR 0005 and
+ADR 0009 are superseded without changing any register row. What the old
+"closed by rule" lines used to refuse is now scheduled by phase in
+[`docs/AI_PLATFORM.md`](AI_PLATFORM.md) (authorised local video analysis,
+official YouTube study, local pro database, gated comparisons, evidence-linked
+coaching); replay decoding, audio analysis, hooks and YouTube downloading stay
+closed. Counts remain 87 shipped, 1 in part and 12 open.

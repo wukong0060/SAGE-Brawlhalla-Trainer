@@ -3,8 +3,10 @@
 Every claim in SAGE FORGE says where it comes from and how sure it is. This page
 defines the vocabulary, the provenance fields, and the rules the bundled content
 must follow. Decisions that shaped it: [ADR 0002](decisions/0002-pure-core-and-content-provenance.md),
-[ADR 0004](decisions/0004-replay-boundary-and-viewer.md),
-[ADR 0005](decisions/0005-file-type-registry-and-exports.md).
+ADR 0004 and 0005 (superseded by [ADR 0013](decisions/0013-authorized-media-analysis.md)
+and [ADR 0014](decisions/0014-capability-based-file-handling.md)), and the AI
+platform rules in [ADR 0015](decisions/0015-analysis-pipeline-and-evidence.md)
+and [ADR 0016](decisions/0016-pro-database-comparison-and-platform-state.md).
 
 ## Status vocabulary
 
@@ -53,7 +55,7 @@ provenance field or uses a status outside the vocabulary.
 | File-signature table | 40 signatures in 10 families (34 `inspect-header`, 6 `refuse-run`) | `authored` | Forge-authored inspection table (ADR 0010): magic bytes, container framing and text heuristics from the public format specifications. Never changes a file-type registry level. | — |
 | Guide directory | 62 public links | `community` | Links only, curated from the research sweeps recorded in [`docs/research/guides-catalogue.md`](research/guides-catalogue.md): title, creator, source type, level, topics, an estimated patch-fragility and the date the link was last checked. Forge does not host, embed, endorse or verify them, and the app fetches nothing until a link is pressed. | 2026-12-24 |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.16`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.17`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 
@@ -87,6 +89,14 @@ Brawlhalla's terms first.
   listed. Current counts: 1 import-export, 4 export, 4 viewer, 3 filename-only,
   81 catalogued, 21 blocked (114 total). `.ics` is export-only: Forge writes a
   one-way calendar file with no alarms and never imports it.
+- **ADR 0014 (2026-12-25) supersedes ADR 0005's blanket rule.** Capability
+  levels are now capability-specific and rise only in the phase that ships the
+  code path, tests and docs (`media-analyze` and `import-data` are defined in
+  ADR 0014; none is used yet, so the counts above are unchanged in
+  `3.0.0-remake.17`). Files are never executed, unpacked, unpickled or loaded
+  as code; every opened file passes the validation ladder (extension hint →
+  magic bytes → header probe → size cap → typed reader). See
+  [`docs/AI_PLATFORM.md`](AI_PLATFORM.md) for the phases.
 - The human-readable list is [`docs/file-types.md`](file-types.md), generated
   from the registry by `scripts/write-file-types-doc.mjs`; `content.test.ts`
   fails if the page and the registry disagree. Do not edit it by hand.
@@ -105,8 +115,10 @@ Brawlhalla's terms first.
   the inspector.
 - Header probes (`packages/core/src/headerProbes.ts`) read dimensions, frame
   rate, duration or sample rate for **13 formats** from the bytes already in
-  memory. No pixel, audio or video payload is decoded; a probe result is an
-  on-screen observation and is never stored.
+  memory. A probe result is an on-screen observation and is never stored. No
+  payload is decoded by the probe; video frame decoding for authorised local
+  recordings is permitted only by the ADR 0013/0015 pipeline as its phases
+  ship (none ships in `3.0.0-remake.17`).
 - Matching a signature never changes a level in the file-type registry above,
   and a `refuse-run` row is never opened, parsed, executed, loaded or stored.
 - The human-readable list is [`docs/file-signatures.md`](file-signatures.md),
@@ -147,12 +159,20 @@ Brawlhalla's terms first.
   becomes `training-mode-observed` only through the change queue with a written
   procedure (ADR 0008). Bifrost frame logs are low-confidence candidates and
   never admitted; imported stats and notes keep their provenance labels
-  ([BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md)).
+  ([BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md)). Analysis output (ADR 0015)
+  uses four separate labels — `verified-data`, `visual-estimate`,
+  `ai-interpretation`, `unknown` — and a visual estimate is never a game fact,
+  frame-data value, hitbox, damage number or input.
 - **No game replay decoding.** `.bhreplay` and `.replay` files are referenced by
   name only. The Replay viewer plays ordinary video files and says so.
+  Authorised local recordings may be decoded by the ADR 0013/0015 pipeline as
+  its phases ship; nothing is decoded today.
 - **No invented observations.** Forge never presents inferred coaching as
   observed events. Markers, summaries and next actions are the player's own
-  words; coach insights are labelled as suggestions drawn from the player's logs.
+  words; coach insights are labelled as suggestions drawn from the player's logs
+  or from evidence-linked analysis, with confidence and `unknown` where data is
+  missing. A pro database row keeps its source and retrieval date; comparisons
+  that fail the mode/matchup/recording-condition gates say `not-comparable`.
 - **No personal data in shipped files.** Bundled content, tests and fixtures use
   synthetic values only. A stats sync stores the player's own Brawlhalla ID on
   their device only; it is not sent anywhere else.

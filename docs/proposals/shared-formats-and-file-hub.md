@@ -2,7 +2,10 @@
 
 **Status:** Draft for owner review, 25 Dec 2026. Not adopted. Do not build from
 this page. It asks the owner to write an ADR that amends ADR 0005 (and ADR 0010
-/ ADR 0009 if a sidecar is ever wanted).
+/ ADR 0009 if a sidecar is ever wanted). ADR 0014 (25 Dec 2026) already
+supersedes ADR 0005 with capability levels and a validation ladder, but
+`.forgepack`, the parse tier, VOD captions and a sidecar were not adopted; the
+rest still waits on the owner.
 
 **Answers the inventory items:** Track A phase 4 (parse tier, `.hitbox`),
 `.forgepack`, VOD SRT/VTT study notes, TAS movie formats inspect-only, the

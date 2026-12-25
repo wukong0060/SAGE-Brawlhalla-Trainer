@@ -160,3 +160,13 @@ state schema changes; the single `sage-forge.state` key stays at schema v3.
   `.replay` files are never decoded (ADR 0004).
 - The service worker was checked by typecheck and build only in this release;
   offline behaviour was not exercised in a browser run.
+
+## Update (2026-12-25)
+
+[ADR 0012](0012-network-external-services-and-consent.md) item 7 reaffirms the
+service-worker rule above: same-origin shell only, never intercepting
+`api.brawlhalla.com` or any later external provider. [ADR 0013](0013-authorized-media-analysis.md)
+and [ADR 0015](0015-analysis-pipeline-and-evidence.md) supersede the "frame and
+pixel decoding, OCR and audio analysis remain closed" sentence for authorised
+local recordings as the pipeline phases ship; audio and the signature rule
+itself stay closed, and in `3.0.0-remake.17` no decoding code exists yet.

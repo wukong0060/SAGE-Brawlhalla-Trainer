@@ -92,3 +92,14 @@ the prototype and keeps `"startedByApp": false`. Neither file is launched by the
 web app or the desktop shell, neither makes a network request, and no Python
 dependency is added. The desktop shell, its capability file and its CSP are
 unchanged.
+
+## Update (2026-12-25)
+
+[ADR 0012](0012-network-external-services-and-consent.md) item 6 amends item 2
+for the phases it names: the desktop CSP gains only the narrow directives a
+shipped phase needs (for example `frame-src https://www.youtube-nocookie.com`
+for the official YouTube embed, `connect-src` plus
+`https://www.googleapis.com` only when YouTube search ships). Nothing changes
+in this release (`3.0.0-remake.17`): the CSP, the `core:default` capability
+file and the not-started sidecar stub are as written above. The sidecar rule
+stays until a later ADR replaces item 7.

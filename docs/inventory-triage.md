@@ -11,6 +11,13 @@ Sources of truth remain the [recommendations register](recommendations.md), the
 [remaining backlog](remaining-backlog.md), the [generated status page](status.md)
 and the [ADRs](decisions/README.md). This page adds no scope; it classifies.
 
+**Update, `3.0.0-remake.17` (25 Dec 2026):** ADRs 0012–0016 supersede ADR 0003,
+ADR 0004 item 8, ADR 0005 and ADR 0009. Lines below marked "closed by rule"
+that relied only on those old ADRs (video frame decoding, broader named
+providers) are now scheduled by phase in
+[`docs/AI_PLATFORM.md`](AI_PLATFORM.md); the classifications otherwise stand
+and no register count changed.
+
 ## Tags used below
 
 | Tag | Meaning |

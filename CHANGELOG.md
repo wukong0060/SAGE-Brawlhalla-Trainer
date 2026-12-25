@@ -5,6 +5,92 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.17 — 2026-12-25
+
+Phase 1 of the AI gameplay-intelligence expansion: new architecture decisions,
+an architecture page and rule updates for authorised gameplay analysis,
+official YouTube study, a local pro database, gated comparisons and
+evidence-linked coaching. No runtime behaviour changed in this phase: no
+network provider added, no CSP change, no decoder, no new state field, no new
+dependency.
+
+### Added
+
+- **ADRs 0012–0016** in `docs/decisions/` (old ADRs kept as history and marked
+  superseded in place and in the index):
+  - **ADR 0012 — network, external services and consent** (supersedes ADR 0003;
+    amends ADR 0006 item 2 and ADR 0010 item 1 per phase): explicit player press
+    for every request; named providers only — Brawlhalla API unchanged, official
+    YouTube embed (`https://www.youtube-nocookie.com/embed/<id>` iframe after
+    *Load player*), YouTube Data API v3 search with the player's own key on
+    *Search*, optional cloud AI behind a per-request consent dialog; keys stay
+    local, optional and removable, never in exports or logs; no download,
+    proxy, record or bypass of YouTube; CSP grows by narrow directives only
+    when a phase ships; service worker stays same-origin only.
+  - **ADR 0013 — authorised media analysis** (supersedes ADR 0004 item 8 and
+    its frame-extraction refusal; keeps the viewer rules): authorised local
+    recordings may be decoded and frame-sampled for `visual-estimate` output
+    (method + confidence), never exact positions, hitboxes, frame data, damage
+    or inputs and never uploaded; `.bhreplay` / `.replay` stay `filename-only`;
+    no screen capture, hooks, memory reads, input injection or audio analysis.
+  - **ADR 0014 — capability-based file handling** (supersedes ADR 0005): files
+    are untrusted data, never executed, unpacked or unpickled; capability
+    levels gain `media-analyze` and `import-data`; the validation ladder runs
+    extension hint → magic bytes → header probe → size cap → typed reader; a
+    level rises only in the phase that ships its code, tests and docs.
+  - **ADR 0015 — analysis pipeline, evidence model and AI coaching** (supersedes
+    ADR 0009): modular stages with pure logic in `packages/core/src/analysis/`
+    and browser decoders in `apps/web/src/shared/analysis/`; four evidence
+    labels — `verified-data`, `visual-estimate`, `ai-interpretation`, `unknown`;
+    no fabricated results (missing detector → `unavailable`), every insight
+    references its evidence; no ML runtime, weights or new dependency without a
+    proposal; local by default, cloud only with per-request consent; coaching
+    writes nothing without a button press.
+  - **ADR 0016 — pro player database, comparison validity and platform state**:
+    local public-information-only `proPlayers` records with source and
+    retrieval date; facts and interpretations kept as separate labelled
+    records; comparability gates (mode, matchup, patch, perspective, camera/UI,
+    resolution, coverage) yield `not-comparable` or `low-confidence` with
+    reasons and never a skill rank or "plays like" claim; side-by-side playback
+    uses authorised local files or the official embed; sections map onto the
+    existing shell; state stays additive under schema v3, private by default.
+- **`docs/AI_PLATFORM.md`**: supersession table, pipeline diagram and stage-to-
+  module table, evidence model, pro database and comparison rules, privacy and
+  network table, ten-section UX mapping, phases 1–9 (Phase 1 done, Phase 2
+  next), testing strategy and what stays closed.
+
+### Changed
+
+- `docs/decisions/README.md` marks ADR 0003, 0004, 0005 and 0009 superseded and
+  indexes ADRs 0012–0016; ADRs 0006 and 0010 carry dated update notes (CSP and
+  service-worker rules stand).
+- `AGENTS.md`, `docs/content-policy.md`, `docs/roadmap.md`, `README.md`,
+  `docs/recommendations.md`, `docs/remaining-backlog.md`,
+  `docs/inventory-triage.md` and `docs/proposals/README.md` (with the five
+  drafts) record the adopted rules, the Phase 1 status and which drafts remain
+  unadopted. No register count changed (87 shipped, 1 in part, 12 open).
+- Version bumped to `3.0.0-remake.17` across workspace manifests
+  (`package-lock.json`), `APP_VERSION`, `CONTENT_VERSION`, the Tauri
+  `Cargo.toml` / `tauri.conf.json`, the desktop README, the service-worker
+  cache name, `release15.test.ts`, `appmeta.ts` What's-new and the Help release
+  list.
+
+### Verification
+
+- `npm run check` — typecheck core + web, 487 tests in 32 files passed,
+  production build passed.
+- `write-file-types-doc.mjs --check`, `write-signatures-doc.mjs --check`,
+  `write-status-doc.mjs --check` — all pass.
+- `python services/sidecar-python/extractor.py --selftest` — 8/8;
+  `python services/sidecar-python/sidecar.py --manifest` — prints.
+- Link check: 57 Markdown files, 332 relative links, 0 broken.
+- `git diff --check` — clean.
+- In-app browser on the production preview (pre-loaded synthetic profile,
+  DOM-driven): Home showed the `3.0.0-remake.17` What's-new card with its three
+  points; Help showed version `3.0.0-remake.17` and the new release bullet
+  naming `docs/AI_PLATFORM.md`; no console errors or warnings and no
+  cross-origin requests. Pointer clicks and screenshots were NOT RUN.
+
 ## 3.0.0-remake.16 — 2026-12-25
 
 The compatible-now part of the planning inventory: a community guide directory
