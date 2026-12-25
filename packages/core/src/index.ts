@@ -6,6 +6,7 @@ export * from './plan';
 export * from './ranked';
 export * from './bots';
 export * from './replays';
+export * from './media';
 export * from './player';
 export * from './progress';
 export * from './coach';

@@ -1,9 +1,11 @@
 # AI gameplay intelligence platform — architecture
 
-Status: **Phase 1 of 9 is adopted** (ADR 0012–0016, `3.0.0-remake.17`). No
-analysis, YouTube, pro-database or coaching code ships in Phase 1; this page
-fixes the architecture those phases build against. Binding rules are the
-[ADRs](decisions/README.md); this page explains how they fit together.
+Status: **Phase 2 of 9 has shipped** — Phase 1 adopted the architecture in
+`3.0.0-remake.17` (ADR 0012–0016), and Phase 2 in `3.0.0-remake.18` added
+local video import, validation, metadata and playback in **My Gameplay**. No
+frame sampling, analysis, YouTube, pro-database or coaching code ships yet;
+this page fixes the architecture those phases build against. Binding rules are
+the [ADRs](decisions/README.md); this page explains how they fit together.
 
 ## Goal
 
@@ -35,7 +37,7 @@ Media Input            player-picked local file, or an authorised study source
    v
 Media Validation       extension hint -> magic bytes -> header probe -> size cap
    v
-Video Decoding         runtime decoder (<video>, WebCodecs where present)
+Video Decoding         built-in <video> player (WebCodecs sampler only where present)
    v
 Frame Sampling         timestamps, resolution, window -> still frames (session-only)
    v
@@ -57,8 +59,8 @@ Each stage is an independently testable module:
 | Stage | Where | Status |
 | --- | --- | --- |
 | Types, evidence labels, pipeline driver, sampling plan | `packages/core/src/analysis/` | Phase 1 planned (types only when Phase 4 starts) |
-| Media validation + clip metadata | `packages/core/src/media.ts` (extends `headerProbes`, `fileSignatures`) | Phase 2 |
-| Browser decoder and frame sampler | `apps/web/src/shared/analysis/frameSampler.ts` | Phase 2 (decode/playback), Phase 4 (sampling) |
+| Media validation + clip metadata | `packages/core/src/media.ts` (extends `headerProbes`, `fileSignatures`) | Phase 2 shipped (`validateMedia`, `probeMp4Tail`, clip metadata helpers, `media.test.ts`) |
+| Browser playback and frame sampler | built-in `<video>` on an object URL in `apps/web/src/features/MyGameplay.tsx` and `Replays.tsx`; a sampler (`apps/web/src/shared/analysis/frameSampler.ts`) | Phase 2 shipped playback only; Phase 4 sampling |
 | Detector and tracker interfaces | `packages/core/src/analysis/detector.ts`, `tracker.ts` | Phase 4 |
 | Event estimation and patterns | `packages/core/src/analysis/events.ts`, `patterns.ts` | Phase 4 |
 | Coaching engine | `packages/core/src/analysis/coach.ts` + `/AI Coach` | Phase 7 |
@@ -112,7 +114,7 @@ shown in previews, and can be removed in Settings.
 | Expansion section | In the app | Phase |
 | --- | --- | --- |
 | 1. Dashboard | Home plus a dashboard summary card | 7–8 |
-| 2. My Gameplay | new section: import, validate, play, per-clip analysis | 2, 4 |
+| 2. My Gameplay | new section: import, validate, play (shipped in Phase 2); per-clip analysis (Phase 4) | 2, 4 |
 | 3. Pro Players | new section: local pro database and study notes | 5 |
 | 4. YouTube Study | new section: official embed, search, bookmarks, study sessions | 3 |
 | 5. AI Coach | new section: evidence-linked Q&A, drill suggestions, plans | 7 |
@@ -127,11 +129,11 @@ remain reachable throughout.
 
 ## Phases
 
-| Phase | Deliverable | State after `3.0.0-remake.17` |
+| Phase | Deliverable | State after `3.0.0-remake.18` |
 | --- | --- | --- |
 | 1 | ADRs 0012–0016, this architecture page, rule and doc updates | **Done** |
-| 2 | Local video import, validation, metadata and playback in My Gameplay; first capability levels | Next |
-| 3 | Authorised YouTube integration: click-to-load embed, search with local key, bookmarks/study sessions, CSP update | Planned |
+| 2 | Local video import, validation, metadata and playback in My Gameplay (video rows stay at `viewer`; `media-analyze` stays unused until frame sampling ships in Phase 4) | **Done** |
+| 3 | Authorised YouTube integration: click-to-load embed, search with local key, bookmarks/study sessions, CSP update | Next |
 | 4 | Analysis pipeline: media validation, frame sampling, detector/tracker interfaces, event/pattern estimates, Match Analysis report | Planned |
 | 5 | Local pro database, import/curate by hand, observed-tendency records | Planned |
 | 6 | Player vs Pro comparison with comparability gates and side-by-side playback | Planned |

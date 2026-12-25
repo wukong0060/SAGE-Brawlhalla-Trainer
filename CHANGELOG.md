@@ -5,6 +5,97 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.18 — 2026-12-25
+
+Phase 2 of the AI gameplay-intelligence expansion: **My Gameplay** — local
+video import, validation, metadata and playback. No frame sampling, detection,
+YouTube, pro-database, comparison or coaching code ships in this phase, and no
+network provider or CSP rule was added.
+
+### Added
+
+- **My Gameplay view** (`apps/web/src/features/MyGameplay.tsx`), in the sidebar
+  after Home (shortcut `m`, per-view tour, new video icon): import a local
+  MP4/WebM/MOV/MKV file up to 4 GB or try the bundled synthetic sample; the
+  validation ladder runs before any player is created; the built-in media
+  player plays the file from an in-memory object URL with speed 0.25×–2×; the
+  *Verified clip properties* card lists read-only header facts (base name,
+  format, container, size, duration, dimensions, codec, frame rate where the
+  header or player states them) and the raw probe fields/notes; the saved clip
+  list offers *Open file again* (the chosen file must match the saved base name
+  and byte size) and *Remove* (clears the record only; the file on disk is
+  untouched). Copy states plainly that analysis, frame sampling and coaching
+  are not in this release, that the video, its path and its frames are never
+  stored or uploaded, and that the sample is a synthetic test pattern.
+- **`packages/core/src/media.ts`** (pure, 19 tests in `media.test.ts`):
+  `validateMedia` runs extension hint → magic bytes (the bytes decide; an
+  extension mismatch is a warning) → header probe → size cap and refuses with
+  readable reasons and changes nothing; `sanitizeBaseFileName`,
+  `mediaClipFromValidation`, `refreshMediaClip`, `mediaClipMatchesFile`,
+  `findMediaClipForFile`; `sanitizeMediaClip` / `sanitizeMediaClips` drop
+  damaged rows, strip paths, cap notes and enforces `MEDIA_CLIP_MAX_ROWS`
+  (200). Constants `MEDIA_HEAD_BYTES`, `MEDIA_TAIL_BYTES`, `MAX_MEDIA_BYTES`,
+  `DEFAULT_PLAYABLE_EXTENSIONS`.
+- **`probeMp4Tail`** in `packages/core/src/headerProbes.ts`: finds a complete
+  `moov` box in the trailing window (including 64-bit and size-0 boxes) when an
+  MP4 keeps its movie header after the media data; covered by
+  `media.test.ts`.
+- **Saved clip list** in local state: additive `mediaClips` (schema v3), repaired
+  on load with a report note, counted in backup previews, cleared by Settings →
+  Data → Clear one part → *My Gameplay clip list (metadata only)*, and saved
+  through `saveMediaClip` / `removeMediaClip` in the store.
+- **Help and docs**: My Gameplay row in the Help view list, a `.18` release
+  bullet, the video-refusal and analysis FAQ answers rewritten for both the
+  Replay viewer and My Gameplay, the network note updated (My Gameplay makes no
+  request), `docs/AI_PLATFORM.md` (phase 2 done, phase 3 next), `docs/roadmap.md`
+  (stage table, phase table, release pass), `docs/content-policy.md`,
+  `README.md`, `AGENTS.md`.
+
+### Changed
+
+- Video rows in `packages/content/data/file-types.json` keep `viewer` level;
+  their notes and the viewer level meaning now name both the Replay viewer and
+  My Gameplay (validated before playback; metadata only). `media-analyze` stays
+  unused until frame sampling ships. `docs/file-types.md` regenerated.
+- `CONTENT_PATCH_SCOPE`, `CONTENT_VERSION`, `APP_VERSION`, the workspace
+  manifests, `apps/web/package.json`, `package-lock.json`, the service-worker
+  cache name, the Tauri package/`tauri.conf.json`, `apps/desktop/README.md`,
+  `release15.test.ts` and the `WHAT'S_NEW` card move to `3.0.0-remake.18`.
+- Shortcut default-key order test updated for the new `m` shortcut (`?1234567m89hs`).
+- `limitLabel` in `media.ts` shows KB/bytes for caps below 1 MB; stored clip
+  numbers with fractions are rejected (not rounded) during sanitisation.
+
+### Verification
+
+- `npm run check`: typecheck (core + web) green; **507 Vitest tests in 33 files**
+  (486 + 19 media + 1 storage repair + 1 shortcut expectation adjusted), production
+  build green.
+- Generated pages: `write-file-types-doc.mjs --check`,
+  `write-signatures-doc.mjs --check`, `write-status-doc.mjs --check` all match
+  (100 register items: 87 shipped, 1 in part, 12 open — unchanged).
+- `python services/sidecar-python/extractor.py --selftest`: 8/8 checks;
+  `sidecar.py --manifest` prints the stub manifest.
+- Link check: 57 Markdown files, 332 relative links, 0 broken; `git diff --check`
+  clean.
+- In-app browser on the production preview (hidden tab, DOM-driven, synthetic
+  profile): Home showed the `.18` What's-new card; My Gameplay rendered its
+  empty state; *Try the sample clip* loaded the sample (validated, *Sample
+  loaded*, 640 × 360, 0:08.0, codec V_VP9, video `readyState` 4, playback
+  advanced to 0.51 s, speed 1.5× applied to the element, nothing saved); a
+  fetched copy named `browser-check.webm` imported through the hidden file
+  input was validated and saved as one clip (base name, 208,968 bytes,
+  Matroska/EBML, 640 × 360, 8.008 s, V_VP9; no path field; video never stored);
+  a synthetic PNG named `fake.mp4` was refused with “The bytes identify this as
+  PNG image, not a video. Nothing was saved.”, leaving the clip list unchanged;
+  after a reload the saved clip row was still listed with no video loaded; Help
+  showed version `3.0.0-remake.18` with the `.18` release bullet and the new
+  FAQ answer; no console errors or warnings and no cross-origin requests.
+  **NOT RUN**: pointer clicks, the native file picker, a real screen recording,
+  screenshots.
+- Caught during the browser run and fixed before the final build: loading the
+  sample left the hidden picker target set to `sample`, so the next picked file
+  was treated as a sample and not saved.
+
 ## 3.0.0-remake.17 — 2026-12-25
 
 Phase 1 of the AI gameplay-intelligence expansion: new architecture decisions,

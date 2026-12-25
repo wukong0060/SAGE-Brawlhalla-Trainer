@@ -152,6 +152,42 @@ describe('storage', () => {
     if (bad.ok) expect(bad.state.settings.theme).toBe('midnight');
   });
 
+  it('keeps valid saved clips, repairs damaged rows and defaults a missing clip list', () => {
+    const good = {
+      id: 'clip1',
+      fileName: 'C:\\Videos\\match.mp4',
+      formatLabel: 'MP4 / MOV video',
+      signatureId: 'mp4',
+      container: 'ISO-BMFF',
+      extension: 'mp4',
+      sizeBytes: 2048,
+      width: 1280,
+      height: 720,
+      durationSeconds: 10,
+      codec: null,
+      fps: null,
+      probeNotes: [],
+      extMismatch: null,
+      importedAt: NOW.toISOString(),
+      lastOpenedAt: null,
+    };
+    const repaired = migrateState({ schemaVersion: 3, settings: { reduceMotion: false, brawlhallaId: null }, mediaClips: [good, { id: 'broken' }, 'nope'] }, NOW);
+    expect(repaired).toMatchObject({ ok: true, repaired: true });
+    if (repaired.ok) {
+      expect(repaired.state.mediaClips.length).toBe(1);
+      expect(repaired.state.mediaClips[0]).toMatchObject({ id: 'clip1', fileName: 'match.mp4', sizeBytes: 2048 });
+      expect(repaired.repairs.join(' ')).toContain('mediaClips');
+    }
+
+    const missing = migrateState({ schemaVersion: 3, settings: { reduceMotion: false, brawlhallaId: null } }, NOW);
+    expect(missing).toMatchObject({ ok: true, repaired: false });
+    if (missing.ok) expect(missing.state.mediaClips).toEqual([]);
+
+    const notList = migrateState({ schemaVersion: 3, settings: { reduceMotion: false, brawlhallaId: null }, mediaClips: 'oops' }, NOW);
+    expect(notList).toMatchObject({ ok: true, repaired: true });
+    if (notList.ok) expect(notList.state.mediaClips).toEqual([]);
+  });
+
   it('keeps a valid roster cache through v2 → v3 and drops a damaged one', () => {
     const cache = {
       fetchedAt: '2026-12-24T12:00:00.000Z',
@@ -326,6 +362,7 @@ describe('backup', () => {
           rankedSessions: 0,
           rankedSets: 0,
           replayNotes: 1,
+          mediaClips: 0,
           botAttempts: 1,
           reminders: 1,
           events: 1,
@@ -427,6 +464,26 @@ describe('backup', () => {
           },
         ],
         leaderboardSnapshots: [{ id: '1v1', bracket: '1v1', fetchedAt: nowIso, entries: [] }],
+        mediaClips: [
+          {
+            id: 'clip1',
+            fileName: 'match.mp4',
+            formatLabel: 'MP4 / MOV video',
+            signatureId: 'mp4',
+            container: 'ISO-BMFF',
+            extension: 'mp4',
+            sizeBytes: 1024,
+            width: 1280,
+            height: 720,
+            durationSeconds: 5,
+            codec: null,
+            fps: null,
+            probeNotes: [],
+            extMismatch: null,
+            importedAt: nowIso,
+            lastOpenedAt: nowIso,
+          },
+        ],
         planPins: [{ id: 'pin1', date: '2026-12-24', drillId: 'mv-dash-lines', repeat: 'mwf', createdAt: nowIso }],
         planSkips: [{ id: 'skip1', date: '2026-12-24', drillId: 'mv-dash-lines', movedTo: null, createdAt: nowIso }],
         restDays: ['2026-12-24'],
@@ -442,6 +499,7 @@ describe('backup', () => {
       assessments: ['assessments'],
       ranked: ['rankedSessions', 'rankedSets', 'preRankedChecklists'],
       'replay-notes': ['replayNotes'],
+      'my-clips': ['mediaClips'],
       'bot-attempts': ['botAttempts'],
       reminders: ['reminders'],
       events: ['events'],

@@ -10,7 +10,7 @@
 export const SUPPORT_ROWS = [
   { id: 'import-export', label: 'Import & export', meaning: 'Forge reads and writes it (only Forge’s own JSON backup format).' },
   { id: 'export', label: 'Export only', meaning: 'Forge writes it as a download; it is never imported back.' },
-  { id: 'viewer', label: 'Plays in viewer', meaning: 'Played on-device in the Replay viewer by the built-in media player when the codec is supported.' },
+  { id: 'viewer', label: 'Plays in viewer', meaning: 'Played on-device in the Replay viewer and My Gameplay by the built-in media player when the codec is supported; My Gameplay validates the file bytes first.' },
   { id: 'filename-only', label: 'Name only', meaning: 'Stored in a replay note by file name; the file is never opened.' },
   { id: 'catalogued', label: 'Catalogued', meaning: 'Reference only; never opened, parsed, run, stored or written.' },
   { id: 'blocked', label: 'Blocked', meaning: 'Refused by design.' },

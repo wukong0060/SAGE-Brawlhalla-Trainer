@@ -1,4 +1,5 @@
 import { sanitizeRosterCache } from './brawlhalla';
+import { sanitizeMediaClips } from './media';
 import { isValidDateKey } from './calendar';
 import {
   createEmptyState,
@@ -95,6 +96,7 @@ export function migrateState(raw: unknown, now: Date): MigrateResult {
     'rankedSessions',
     'rankedSets',
     'replayNotes',
+    'mediaClips',
     'botAttempts',
     'reminders',
     'events',
@@ -121,6 +123,17 @@ export function migrateState(raw: unknown, now: Date): MigrateResult {
       if (value !== undefined) note(`${key}: the saved value was not a list and was reset to empty.`);
       state[key] = [] as never;
     }
+  }
+
+  if (Array.isArray(working.mediaClips)) {
+    const clips = sanitizeMediaClips(state.mediaClips);
+    const dropped = state.mediaClips.length - clips.length;
+    if (dropped > 0) {
+      repaired = true;
+      const text = `mediaClips: ${dropped} invalid clip ${dropped === 1 ? 'row was' : 'rows were'} removed.`;
+      if (repairs.length < MAX_REPAIR_NOTES) repairs.push(text);
+    }
+    state.mediaClips = clips;
   }
 
   // restDays and toursSeen are lists of strings; keep only valid rows.
@@ -285,6 +298,7 @@ export const CLEAR_SECTIONS = [
   'assessments',
   'ranked',
   'replay-notes',
+  'my-clips',
   'bot-attempts',
   'reminders',
   'events',
@@ -301,6 +315,7 @@ export const CLEAR_SECTION_LABELS: Record<ClearableSection, string> = {
   assessments: 'Check-ins (self-assessments)',
   ranked: 'Ranked sessions & sets',
   'replay-notes': 'Replay notes',
+  'my-clips': 'My Gameplay clip list (metadata only)',
   'bot-attempts': 'Bot-gate attempts',
   reminders: 'Reminders',
   events: 'Event debriefs',
@@ -321,6 +336,8 @@ export function clearSection(state: PersistedState, section: ClearableSection): 
       return { ...state, rankedSessions: [], rankedSets: [], preRankedChecklists: [] };
     case 'replay-notes':
       return { ...state, replayNotes: [] };
+    case 'my-clips':
+      return { ...state, mediaClips: [] };
     case 'bot-attempts':
       return { ...state, botAttempts: [] };
     case 'reminders':

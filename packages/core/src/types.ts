@@ -3,9 +3,10 @@
  * Pure data shapes only: no DOM, no Node, no OS imports.
  */
 import type { LeaderboardSnapshot, TrackedPlayer } from './tracker';
+import type { MediaClip } from './media';
 
 export const APP_NAME = 'SAGE FORGE';
-export const APP_VERSION = '3.0.0-remake.17';
+export const APP_VERSION = '3.0.0-remake.18';
 
 /** Bump when the shape of PersistedState changes; add a migration in storage.ts. */
 export const SCHEMA_VERSION = 3;
@@ -817,6 +818,8 @@ export interface PersistedState {
   rankedSessions: RankedSession[];
   rankedSets: RankedSet[];
   replayNotes: ReplayNote[];
+  /** Metadata for local videos imported in My Gameplay (base name + technical facts only; never the file). */
+  mediaClips: MediaClip[];
   botAttempts: BotAttempt[];
   /** Player-written reminders shown in the in-app weekly calendar. */
   reminders: Reminder[];
@@ -866,6 +869,7 @@ export function createEmptyState(now: Date): PersistedState {
     rankedSessions: [],
     rankedSets: [],
     replayNotes: [],
+    mediaClips: [],
     botAttempts: [],
     reminders: [],
     events: [],

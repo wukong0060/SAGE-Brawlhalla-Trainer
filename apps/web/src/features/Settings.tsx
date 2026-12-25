@@ -76,6 +76,7 @@ function backupCountsLine(counts: BackupSummary['counts']): string {
     pluralize(counts.rankedSessions, 'ranked session'),
     pluralize(counts.rankedSets, 'ranked set'),
     pluralize(counts.replayNotes, 'replay note'),
+    pluralize(counts.mediaClips, 'clip'),
     pluralize(counts.botAttempts, 'bot attempt'),
     pluralize(counts.reminders, 'reminder'),
     pluralize(counts.events, 'event debrief'),

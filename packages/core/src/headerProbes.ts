@@ -463,6 +463,37 @@ function probeMp4(bytes: Uint8Array): HeaderProbeResult {
   return { ok: true, probe: p };
 }
 
+/**
+ * Read an MP4 movie header found in a tail window, for files whose moov box
+ * sits after the media data. Scans the window for a complete top-level moov
+ * box and runs the same box parser as the leading-bytes probe.
+ */
+export function probeMp4Tail(tail: Uint8Array): HeaderProbeResult {
+  if (tail.length < 16) return { ok: false, errors: ['the tail window is too small to hold a moov box'] };
+  for (let pos = 0; pos + 8 <= tail.length; pos++) {
+    if (fourcc(tail, pos + 4) !== 'moov') continue;
+    const size32 = u32be(tail, pos)!;
+    let header = 8;
+    let size = size32;
+    if (size32 === 1) {
+      if (pos + 16 > tail.length) continue;
+      const hi = u32be(tail, pos + 8)!;
+      const lo = u32be(tail, pos + 12)!;
+      size = hi * 0x100000000 + lo;
+      header = 16;
+    } else if (size32 === 0) {
+      size = tail.length - pos;
+    }
+    if (size < header || size > tail.length - pos) continue;
+    const r = probeMp4(tail.subarray(pos, pos + size));
+    if (r.ok) {
+      r.probe.notes.push('The moov box was found in the tail window, after the media data.');
+      return r;
+    }
+  }
+  return { ok: false, errors: ['no complete moov box found in the tail window'] };
+}
+
 /* ------------------------------------------------------------------ */
 /* Matroska / WebM (EBML)                                              */
 /* ------------------------------------------------------------------ */

@@ -841,7 +841,7 @@ describe('print builders and export-everything (R60, R63, R79)', () => {
 
 describe('what’s-new card and keyboard shortcuts (R90, R92, R99)', () => {
   it('shows the what’s-new entry for the current version until dismissed', () => {
-    expect(APP_VERSION).toBe('3.0.0-remake.17');
+    expect(APP_VERSION).toBe('3.0.0-remake.18');
     expect(WHATS_NEW[0]!.version).toBe(APP_VERSION);
     expect(whatsNewFor(null)?.version).toBe(APP_VERSION);
     expect(whatsNewFor(APP_VERSION)).toBeNull();
@@ -850,7 +850,7 @@ describe('what’s-new card and keyboard shortcuts (R90, R92, R99)', () => {
   });
 
   it('resolves shortcut overrides and finds the pressed shortcut', () => {
-    expect(SHORTCUT_DEFS.map((d) => d.defaultKey).join('')).toBe('?123456789hs');
+    expect(SHORTCUT_DEFS.map((d) => d.defaultKey).join('')).toBe('?1234567m89hs');
     expect(new Set(SHORTCUT_DEFS.map((d) => d.defaultKey)).size).toBe(SHORTCUT_DEFS.length);
     const defaults = resolveShortcuts({});
     expect(defaults.train).toBe('2');

@@ -69,6 +69,14 @@ export const TOURS: Record<Exclude<View, 'about'>, TourDef> = {
       { title: 'Add to your week', body: 'The plus button pins a suggested drill to a day. It never touches what you already logged.' },
     ],
   },
+  mygameplay: {
+    id: 'mygameplay',
+    label: 'My Gameplay',
+    steps: [
+      { title: 'Import a recording', body: 'Forge checks the file’s bytes and header, then plays it on this device. Only the clip’s base name and technical facts are saved.' },
+      { title: 'Facts, not analysis', body: 'Properties marked verified data come from the file header or the player. Frame analysis and coaching are not in this release.' },
+    ],
+  },
   replays: {
     id: 'replays',
     label: 'Replays',

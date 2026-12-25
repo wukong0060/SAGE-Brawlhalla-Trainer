@@ -63,8 +63,10 @@ player-started requests named in ADR 0012 only.
   damage or inputs. Audio analysis stays out of scope. No model weights or new
   dependency without a written proposal and owner approval. Cloud processing
   only through the per-request consent dialog (ADR 0012). The Replay viewer
-  plays ordinary local video files through an object URL; nothing is copied
-  into Forge storage.
+  and My Gameplay play ordinary local video files through an object URL; My
+  Gameplay runs the validation ladder first and keeps only a clip's base name
+  and verified header facts in `mediaClips` — never the video, its path or its
+  frames — and nothing is copied into Forge storage.
 - Never execute, unpack, unpickle, load as code or store imported files (ADR
   0014). Every file opened goes through the validation ladder (extension hint →
   magic bytes → header probe → size cap → typed reader); the extension never
@@ -120,7 +122,7 @@ player-started requests named in ADR 0012 only.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (487 tests in 32 files) +
+- `npm run check` — typecheck (core + web) + Vitest (507 tests in 33 files) +
   production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
   has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
 - `node scripts/write-file-types-doc.mjs --check`,

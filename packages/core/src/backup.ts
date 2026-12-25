@@ -110,6 +110,7 @@ export interface BackupCounts {
   rankedSessions: number;
   rankedSets: number;
   replayNotes: number;
+  mediaClips: number;
   botAttempts: number;
   reminders: number;
   events: number;
@@ -161,6 +162,7 @@ export function previewBackup(text: string, now: Date): BackupPreview {
         rankedSessions: state.rankedSessions.length,
         rankedSets: state.rankedSets.length,
         replayNotes: state.replayNotes.length,
+        mediaClips: state.mediaClips.length,
         botAttempts: state.botAttempts.length,
         reminders: state.reminders.length,
         events: state.events.length,

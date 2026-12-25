@@ -55,7 +55,7 @@ provenance field or uses a status outside the vocabulary.
 | File-signature table | 40 signatures in 10 families (34 `inspect-header`, 6 `refuse-run`) | `authored` | Forge-authored inspection table (ADR 0010): magic bytes, container framing and text heuristics from the public format specifications. Never changes a file-type registry level. | — |
 | Guide directory | 62 public links | `community` | Links only, curated from the research sweeps recorded in [`docs/research/guides-catalogue.md`](research/guides-catalogue.md): title, creator, source type, level, topics, an estimated patch-fragility and the date the link was last checked. Forge does not host, embed, endorse or verify them, and the app fetches nothing until a link is pressed. | 2026-12-24 |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.17`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.18`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 
@@ -93,9 +93,12 @@ Brawlhalla's terms first.
   levels are now capability-specific and rise only in the phase that ships the
   code path, tests and docs (`media-analyze` and `import-data` are defined in
   ADR 0014; none is used yet, so the counts above are unchanged in
-  `3.0.0-remake.17`). Files are never executed, unpacked, unpickled or loaded
-  as code; every opened file passes the validation ladder (extension hint →
-  magic bytes → header probe → size cap → typed reader). See
+  `3.0.0-remake.18`). The four `viewer` video rows play in the Replay viewer
+  and, after the validation ladder, in My Gameplay (phase 2), which keeps only
+  a clip's base name and verified header facts; `media-analyze` stays unused
+  until frame sampling ships in phase 4. Files are never executed, unpacked,
+  unpickled or loaded as code; every opened file passes the validation ladder
+  (extension hint → magic bytes → header probe → size cap → typed reader). See
   [`docs/AI_PLATFORM.md`](AI_PLATFORM.md) for the phases.
 - The human-readable list is [`docs/file-types.md`](file-types.md), generated
   from the registry by `scripts/write-file-types-doc.mjs`; `content.test.ts`
@@ -115,10 +118,14 @@ Brawlhalla's terms first.
   the inspector.
 - Header probes (`packages/core/src/headerProbes.ts`) read dimensions, frame
   rate, duration or sample rate for **13 formats** from the bytes already in
-  memory. A probe result is an on-screen observation and is never stored. No
-  payload is decoded by the probe; video frame decoding for authorised local
-  recordings is permitted only by the ADR 0013/0015 pipeline as its phases
-  ship (none ships in `3.0.0-remake.17`).
+  memory. In the Lab a probe result is an on-screen observation and is never
+  stored; My Gameplay (phase 2) runs the same probes during validation and
+  keeps a clip's base name plus its verified header facts in the local clip
+  list — never the video, its path or its frames. No payload is decoded by the
+  probe; video frame decoding for authorised local recordings is permitted only
+  by the ADR 0013/0015 pipeline as its phases ship (no frame decoding or
+  sampling ships in `3.0.0-remake.18`; phase 2 validates and plays local video
+  through the built-in media player).
 - Matching a signature never changes a level in the file-type registry above,
   and a `refuse-run` row is never opened, parsed, executed, loaded or stored.
 - The human-readable list is [`docs/file-signatures.md`](file-signatures.md),
@@ -164,9 +171,11 @@ Brawlhalla's terms first.
   `ai-interpretation`, `unknown` — and a visual estimate is never a game fact,
   frame-data value, hitbox, damage number or input.
 - **No game replay decoding.** `.bhreplay` and `.replay` files are referenced by
-  name only. The Replay viewer plays ordinary video files and says so.
-  Authorised local recordings may be decoded by the ADR 0013/0015 pipeline as
-  its phases ship; nothing is decoded today.
+  name only. The Replay viewer and My Gameplay play ordinary video files and
+  say so; My Gameplay validates the bytes first and saves only base name and
+  header facts. Authorised local recordings may be decoded and frame-sampled by
+  the ADR 0013/0015 pipeline as its phases ship; no frame decoding or sampling
+  ships today.
 - **No invented observations.** Forge never presents inferred coaching as
   observed events. Markers, summaries and next actions are the player's own
   words; coach insights are labelled as suggestions drawn from the player's logs

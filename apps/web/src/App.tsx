@@ -25,12 +25,14 @@ import {
   IconToday,
   IconTracker,
   IconTrain,
+  IconVideo,
   type IconProps,
 } from './shared/icons';
 import { clampText, downloadTextFile } from './shared/format';
 import { applyTheme } from './shared/theme';
 import { Onboarding } from './features/Onboarding';
 import { Today } from './features/Today';
+import { MyGameplay } from './features/MyGameplay';
 import { Train } from './features/Train';
 import { Lab } from './features/Lab';
 import { Ranked } from './features/Ranked';
@@ -51,6 +53,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { id: 'today', label: 'Home', icon: IconToday },
+  { id: 'mygameplay', label: 'My Gameplay', icon: IconVideo },
   { id: 'train', label: 'Train', icon: IconTrain },
   { id: 'lab', label: 'Lab', icon: IconLab },
   { id: 'ranked', label: 'Ranked', icon: IconRanked },
@@ -293,6 +296,7 @@ function Shell() {
           )}
 
           {view === 'today' && <Today go={go} />}
+          {view === 'mygameplay' && <MyGameplay go={go} />}
           {view === 'train' && <Train initialDrillId={pendingDrillId} go={go} />}
           {view === 'lab' && <Lab />}
           {view === 'ranked' && <Ranked go={go} />}

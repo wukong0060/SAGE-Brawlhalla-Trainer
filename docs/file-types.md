@@ -12,7 +12,7 @@ Forge's file-type registry lists **114 extensions in 12 categories**. Listing is
 | --- | --- | --- |
 | Import & export (`import-export`) | Forge reads and writes it (only Forge’s own JSON backup format). | 1 |
 | Export only (`export`) | Forge writes it as a download; it is never imported back. | 4 |
-| Plays in viewer (`viewer`) | Played on-device in the Replay viewer by the built-in media player when the codec is supported. | 4 |
+| Plays in viewer (`viewer`) | Played on-device in the Replay viewer and My Gameplay by the built-in media player when the codec is supported; My Gameplay validates the file bytes first. | 4 |
 | Name only (`filename-only`) | Stored in a replay note by file name; the file is never opened. | 3 |
 | Catalogued (`catalogued`) | Reference only; never opened, parsed, run, stored or written. | 81 |
 | Blocked (`blocked`) | Refused by design. | 21 |
@@ -40,10 +40,10 @@ Forge's file-type registry lists **114 extensions in 12 categories**. Listing is
 
 | Extension | Label | Support | What Forge does |
 | --- | --- | --- | --- |
-| `.mp4` | MP4 video | Plays in viewer | Plays on-device in the Replay viewer with the built-in media player; H.264/AAC is the safest codec choice. The file is never uploaded. |
-| `.webm` | WebM video | Plays in viewer | Plays on-device in the Replay viewer (VP8/VP9/AV1 with Vorbis or Opus). The file is never uploaded. |
-| `.mkv` | Matroska video | Plays in viewer | Plays in the Replay viewer only when the built-in media player supports the Matroska codec (often VP9/Opus); H.264 in MKV usually fails, and the viewer then says so. |
-| `.mov` | QuickTime video | Plays in viewer | Plays in the Replay viewer only when the built-in media player supports the QuickTime codec (often H.264/AAC on one platform and not another). |
+| `.mp4` | MP4 video | Plays in viewer | Plays on-device in the Replay viewer and My Gameplay with the built-in media player; My Gameplay validates the bytes first and saves only the base name and header facts. H.264/AAC is the safest codec choice. The file is never uploaded or stored. |
+| `.webm` | WebM video | Plays in viewer | Plays on-device in the Replay viewer and My Gameplay (VP8/VP9/AV1 with Vorbis or Opus); My Gameplay validates the bytes first and saves only the base name and header facts. The file is never uploaded or stored. |
+| `.mkv` | Matroska video | Plays in viewer | Plays in the Replay viewer and My Gameplay only when the built-in media player supports the Matroska codec (often VP9/Opus); H.264 in MKV usually fails, and the player then says so. |
+| `.mov` | QuickTime video | Plays in viewer | Plays in the Replay viewer and My Gameplay only when the built-in media player supports the QuickTime codec (often H.264/AAC on one platform and not another). |
 | `.avi` | AVI video | Catalogued | Forge does not open videos or extract frames. |
 | `.flv` | Flash video | Catalogued | Not opened; no scrubbing or frame extraction. |
 | `.ts` | MPEG transport stream | Catalogued | Not opened or parsed. |

@@ -3,6 +3,7 @@ import {
   APP_VERSION,
   DEFAULT_STOPPING_RULE,
   MAX_STATS_SYNCS,
+  MEDIA_CLIP_MAX_ROWS,
   addDrillToWeek,
   appendDrillResult,
   archiveSeason as archiveSeasonState,
@@ -60,6 +61,7 @@ import {
   type KeyValueStore,
   type LeaderboardSnapshot,
   type LegendRecord,
+  type MediaClip,
   type PersistedState,
   type PlanPinRepeat,
   type PlayMode,
@@ -142,6 +144,9 @@ export interface ForgeStore {
   endRankedSession: (sessionId: string, reason: EndReason) => void;
   saveReplayNote: (note: ReplayNote) => void;
   deleteReplayNote: (id: string) => void;
+  /** Store a clip's base name and header facts (metadata only, never the file). */
+  saveMediaClip: (clip: MediaClip) => void;
+  removeMediaClip: (id: string) => void;
   logBotAttempt: (tierId: string, passed: boolean, note: string) => void;
   /** Add an in-app reminder (shown in the weekly calendar; no system notification is ever sent). */
   addReminder: (input: ReminderInput) => { ok: true; id: string } | { ok: false; error: string };
@@ -372,6 +377,23 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
   const deleteReplayNote = useCallback(
     (id: string) => {
       update((current) => ({ ...current, replayNotes: current.replayNotes.filter((n) => n.id !== id) }));
+    },
+    [update],
+  );
+
+  const saveMediaClip = useCallback(
+    (clip: MediaClip) => {
+      update((current) => {
+        const rest = current.mediaClips.filter((c) => c.id !== clip.id);
+        return { ...current, mediaClips: [clip, ...rest].slice(0, MEDIA_CLIP_MAX_ROWS) };
+      });
+    },
+    [update],
+  );
+
+  const removeMediaClip = useCallback(
+    (id: string) => {
+      update((current) => ({ ...current, mediaClips: current.mediaClips.filter((c) => c.id !== id) }));
     },
     [update],
   );
@@ -807,6 +829,8 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       endRankedSession,
       saveReplayNote,
       deleteReplayNote,
+      saveMediaClip,
+      removeMediaClip,
       logBotAttempt,
       addReminder,
       toggleReminder,
@@ -871,6 +895,8 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       endRankedSession,
       saveReplayNote,
       deleteReplayNote,
+      saveMediaClip,
+      removeMediaClip,
       logBotAttempt,
       addReminder,
       toggleReminder,

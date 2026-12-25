@@ -16,6 +16,14 @@ export interface WhatsNew {
  */
 export const WHATS_NEW: readonly WhatsNew[] = [
   {
+    version: '3.0.0-remake.18',
+    items: [
+      'My Gameplay is here: import a local video, Forge checks its bytes and header first, then plays it with the built-in player — nothing is uploaded or copied into Forge storage.',
+      'Saved clips keep only the base name and the properties verified from the file header (format, size, duration, dimensions, codec and frame rate where stated). After a reload, choose the same file again to play it.',
+      'Frame sampling, event detection, analysis and coaching are not in this release; the view says so plainly.',
+    ],
+  },
+  {
     version: '3.0.0-remake.17',
     items: [
       'A new architecture for gameplay analysis, YouTube study, pro study and evidence-based coaching: ADRs 0012–0016 replace the old blanket exclusions with capability-specific rules (see docs/AI_PLATFORM.md).',
@@ -77,6 +85,7 @@ export const SHORTCUT_DEFS: readonly ShortcutDef[] = [
   { id: 'tracker', label: 'Go to Tracker', defaultKey: '5', view: 'tracker' },
   { id: 'review', label: 'Go to Review', defaultKey: '6', view: 'review' },
   { id: 'replays', label: 'Go to Replays', defaultKey: '7', view: 'replays' },
+  { id: 'mygameplay', label: 'Go to My Gameplay', defaultKey: 'm', view: 'mygameplay' },
   { id: 'progress', label: 'Go to Progress', defaultKey: '8', view: 'progress' },
   { id: 'library', label: 'Go to Library', defaultKey: '9', view: 'library' },
   { id: 'help', label: 'Go to Help', defaultKey: 'h', view: 'help' },

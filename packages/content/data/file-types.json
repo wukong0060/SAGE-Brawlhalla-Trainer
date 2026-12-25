@@ -3,9 +3,9 @@
     "origin": "Forge file-handling policy — capability registry (v3 remake)",
     "status": "authored",
     "patchScope": "patch-independent",
-    "evidence": "Authored from the requested file-type list. Support levels state what this build actually reads, writes or plays: packages/core/src/backup.ts (JSON backup in/out), packages/core/src/{reports,ics}.ts (Markdown, CSV, JSON Lines and iCalendar export) and the Replay viewer (apps/web/src/features/Replays.tsx) for local video playback.",
+    "evidence": "Authored from the requested file-type list. Support levels state what this build actually reads, writes or plays: packages/core/src/backup.ts (JSON backup in/out), packages/core/src/{reports,ics}.ts (Markdown, CSV, JSON Lines and iCalendar export) the Replay viewer (apps/web/src/features/Replays.tsx) and My Gameplay (apps/web/src/features/MyGameplay.tsx, after the ADR 0014 validation ladder) for local video playback.",
     "confidence": "high",
-    "limitations": "Recognised is not supported: 'catalogued' formats are listed for reference only — Forge never opens, parses, runs, stores or writes them. 'filename-only' means Forge keeps the file name in a replay note and never opens the file. 'blocked' formats are refused by design. 'viewer' means the file is played on-device in the Replay viewer by the app's built-in media player, and only if that player supports the codec; Forge never decodes .bhreplay or .replay game replays and is not a video editor, audio analyser, database client, ML runtime, packet-capture tool or script host.",
+    "limitations": "Recognised is not supported: 'catalogued' formats are listed for reference only — Forge never opens, parses, runs, stores or writes them. 'filename-only' means Forge keeps the file name in a replay note and never opens the file. 'blocked' formats are refused by design. 'viewer' means the file is played on-device in the Replay viewer and My Gameplay by the app's built-in media player, and only if that player supports the codec; My Gameplay also validates the bytes first and saves only a clip's base name and header facts, never the video, its path or its frames; Forge never decodes .bhreplay or .replay game replays and is not a video editor, audio analyser, database client, ML runtime, packet-capture tool or script host.",
     "retrievedAt": null
   },
   "categories": [
@@ -148,28 +148,28 @@
       "label": "MP4 video",
       "category": "video",
       "support": "viewer",
-      "note": "Plays on-device in the Replay viewer with the built-in media player; H.264/AAC is the safest codec choice. The file is never uploaded."
+      "note": "Plays on-device in the Replay viewer and My Gameplay with the built-in media player; My Gameplay validates the bytes first and saves only the base name and header facts. H.264/AAC is the safest codec choice. The file is never uploaded or stored."
     },
     {
       "ext": "webm",
       "label": "WebM video",
       "category": "video",
       "support": "viewer",
-      "note": "Plays on-device in the Replay viewer (VP8/VP9/AV1 with Vorbis or Opus). The file is never uploaded."
+      "note": "Plays on-device in the Replay viewer and My Gameplay (VP8/VP9/AV1 with Vorbis or Opus); My Gameplay validates the bytes first and saves only the base name and header facts. The file is never uploaded or stored."
     },
     {
       "ext": "mkv",
       "label": "Matroska video",
       "category": "video",
       "support": "viewer",
-      "note": "Plays in the Replay viewer only when the built-in media player supports the Matroska codec (often VP9/Opus); H.264 in MKV usually fails, and the viewer then says so."
+      "note": "Plays in the Replay viewer and My Gameplay only when the built-in media player supports the Matroska codec (often VP9/Opus); H.264 in MKV usually fails, and the player then says so."
     },
     {
       "ext": "mov",
       "label": "QuickTime video",
       "category": "video",
       "support": "viewer",
-      "note": "Plays in the Replay viewer only when the built-in media player supports the QuickTime codec (often H.264/AAC on one platform and not another)."
+      "note": "Plays in the Replay viewer and My Gameplay only when the built-in media player supports the QuickTime codec (often H.264/AAC on one platform and not another)."
     },
     {
       "ext": "avi",

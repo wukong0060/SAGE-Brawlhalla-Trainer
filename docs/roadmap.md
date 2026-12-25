@@ -21,6 +21,7 @@ are in [`docs/decisions/`](decisions/README.md).
 | Goals & targets | Goals the player writes for themselves on Progress: five weekly counts (sessions, minutes, drills, ranked sets, replay notes) that reset every Monday, an area check-in score (1–5 in 0.5 steps) and a ranked rating, each with an optional deadline. Measured from logged data only; Forge never edits the plan because of a goal. | `goals.test.ts`, preview add-goal flow |
 | Calendar & reminders | Monday-first weekly calendar on Progress (7 day cells, planned sessions for today and later, logged time, ticks); reminders with date, time and one-off/weekly repeat; today's reminders on Home. **In-app only** — no notification permission, no background run, no system notifications; *Calendar (.ics)* in Settings exports planned days and reminders as a one-way file with no `VALARM`. *Share this week* on the weekly calendar offers a read-only text summary and a `sage-forge-week-plan` v1 JSON file of dates, areas and drill ids only, and a picked shared file gets a read-only preview that never touches saved state. A drill can be **pinned** to a day or Mon/Wed/Fri (R33), a planned drill **skipped or moved** (R35) and a day marked a **rest day** (R38); reminders can link to a **drill** (R36) and chime once while the app is open (R40, off by default); the first open after a week ends shows a short **weekly review** prompt (R37); Progress prints a one-page **practice sheet** for the week (R60). | `calendar.test.ts`, `ics.test.ts`, `planshare.test.ts`, `release15.test.ts`, preview add-reminder flow |
 | Review | Replay notes by file name with markers, summary, next action and area tags; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). *Export all notes* writes one `sage-forge-replay-notes` v2 bundle (up to 2000 notes; v1 still imports); the import field accepts several `.forge.json` files at once — single-note sidecars or a bundle — keeping existing notes, replacing a note with the same id and listing per-file errors. The notes list has **search** (every word matches title, file name, summary, next action or marker text, case-insensitive) plus area and last-edited (7 / 30 days) filters, an "N of M" count, *Clear filters* and a no-match state. Markers take an optional **end time** ("0:42–0:51") and the sidecar and notes bundle are **version 2** — v1 files still import (R21); suggested **tag chips** sit beside the tag field (R22); the *From your notes* drill suggestions can **add a drill to a day's plan** in one press (R23 remainder); a note can be **compared with the previous review** of the same replay file name (R30). | `replays.test.ts` (`filterReplayNotes`, `markerRangeLabel`, `previousNoteForFile`, `compareNotes`), `fixtures.test.ts`, `release15.test.ts`, live browser check |
+| My Gameplay | Local video import, validation and playback (ADR 0013/0014, phase 2): import an MP4, WebM, MOV or MKV file up to 4 GB or try the bundled synthetic sample. The validation ladder runs before any player is created — extension hint → magic bytes → header probe (with a tail-window probe for MP4 files whose `moov` box sits after the media data) → size cap — and the bytes decide the container, not the extension (a mismatch is shown as a warning). Verified clip properties (format, container, size, duration, dimensions, codec, frame rate where the header states them) are labelled *Verified data*; the saved clip list keeps only the base name and those facts (additive `mediaClips` list under schema v3, cleared by Settings → Data → Clear one part → My Gameplay clip list), and *Open file again* re-validates the chosen file, which must match the saved base name and byte size. Playback uses the built-in media player on an in-memory object URL with speed 0.25×–2×; the video, its path and its frames are never stored or uploaded. Frame sampling, analysis and coaching are not in this release, and the four video rows stay at `viewer` level. | `media.test.ts` (19 tests), `headerProbes.test.ts` (tail probe), `storage-backup.test.ts`, `release15.test.ts`, `content.test.ts`, live browser check |
 | Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. One click **loops the selected marker range** (R24, session-only), a **shortcut sheet** opens inside the view (R28) and the **review streak** counts weeks with at least one note (R26). | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, `habits.test.ts` (`reviewStreak`), `release15.test.ts`, content tests; in-app browser on 24 Dec 2026 (sample clip and local-file input): decode, play/pause, +1 frame, A–B loop wrap during live playback, −1 frame after pause, marker saved from the playhead — see ADR 0004 |
 | Progress | Elo trend graph (same green/red line as Home, with the same 7 days / 30 days / All range selector), rating stats, dimension progress and summary cards. **Patterns in your log**: the player's own logged drills and ranked sets grouped by local time of day (counts and win rate per bucket), and a comparison of ranked sets per week in weeks with logged drills against weeks with ranked sets only — shown only with at least two of each week type in the last eight, and labelled as a hint from the log, not evidence of cause. **Week by week** compares this week with the last (R43, `compareWeeks`); **small multiples** draw one 14-day self-rated quality line per area (R41, `allDimensionTrends`); the rhythm strip and Elo graph have data-table fallbacks (R74); inline `?` links open the matching Help section (R93). | `progress.test.ts`, `habits.test.ts` (`timeOfDayPatterns`, `practiceOutcomeHint`, `compareWeeks`, `allDimensionTrends`), `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts`, `release15.test.ts`, live browser check |
 | Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. **Search everything** looks across articles, guides, directory links and file types (R53, `searchContent` in content); entry cards carry **provenance badges** (R59). **Community guide directory** (`.16`): 62 public guides, videos, wikis, threads and tournament pages as links only — creator, source, level, topics, an estimated patch-fragility and the date each link was last checked, with topic, level and text filters; Forge hosts, embeds and verifies none of them and opens a link in a new tab only when the player presses it. | `content.test.ts`, `release15.test.ts` |
@@ -29,19 +30,19 @@ are in [`docs/decisions/`](decisions/README.md).
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets, event debriefs, reminders and goals; JSON Lines event log; `.ics` calendar, one-way with no alarms), backup/restore with a confirm-first preview that shows the checksum (also named in the export confirmation), **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, **font size** (Compact / Comfortable / Large, R71), theme picker (Midnight default / Noir / Arena / Blueprint paper / **Contrast**, R72), **plain-language mode** (R78), **larger tap targets** (R80), the **chime** toggle (R07, R40), **keyboard shortcut remapping** with reset to defaults (R90), *Export everything* (R63), the **repair log** (R65) and the *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`, `release15.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
 | Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Lab, Tracker and About), Replay viewer limits, data & privacy with a table of **every explicit-press network request Forge can make** (R97), a **43-term glossary** (R57), shortcuts including the **global shortcuts and the `?` overlay** (R99), a 16-question FAQ with a note linking to the repository's issue form (R95), "what's planned" with the `.15` entry, and **seven practice guides** (training mode, replay review, screen and controls, session structure, observation procedure, building a warm-up, reviewing a loss — 7, 7, 7, 6, 6, 4 and 5 sections) rendered from typed content; each guide prints (**Print this guide**, R79) and sections with matching drills offer **Try it in Train** buttons (R54). A *Search this page* box filters the page, every guide section and the FAQ on-device (every typed word must match); matches show a snippet and a jump link that opens the section or FAQ answer. First-visit **tours** (R96) and the **`?` shortcut sheet** open over any view, ignoring keys typed into fields. | `content.test.ts`, `release15.test.ts`, preview |
 | Offline shell (web) | Production build ships `manifest.webmanifest`, authored shield icons (`public/icons/`, generated by `scripts/gen-app-icon.mjs` plus a hand-written SVG) and a shell-only service worker (`public/sw.js`, registered only in production over http(s)): same-origin GET shell responses are cached with a network-first navigation fallback, older `sage-forge-shell-*` caches are removed on activate, `api.brawlhalla.com` is never intercepted or cached, and there is no push, sync or analytics code (ADR 0010). Not yet exercised in a browser run. | production build; `sw.js` reviewed by hand |
-| Content | 26 drills (20 standard plus three `warm-up` and three `short` variants), 5 bot gates, 8 library articles, 7 practice guides (4 `community`, 3 `authored`), 49 legends, 14 weapons, 62 guide-directory links (`community`, links only), 114 file types and a 40-signature inspection table (34 `inspect-header`, 6 `refuse-run`) in 10 families — each with provenance. Content version `3.0.0-remake.17`. | `content.test.ts`, `release15.test.ts` |
-| Docs | Sixteen ADRs (ADR 0012–0016 supersede 0003/0004/0005/0009 and establish the AI platform; [AI_PLATFORM.md](AI_PLATFORM.md)), content policy, [content authoring checklist](content-authoring-checklist.md), [Forge simulator notes](FORGE_SIMULATOR.md), [Bifrost integration notes](BIFROST_INTEGRATION.md), [measurement pipeline notes](MEASUREMENT_PIPELINE.md), a [file-type capability page](file-types.md) and a [file-signature inspection page](file-signatures.md) generated from their tables by `scripts/write-file-types-doc.mjs` and `scripts/write-signatures-doc.mjs`, a [generated status page](status.md) rendered from the recommendations register by `scripts/write-status-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [remaining backlog](remaining-backlog.md), a five-layer [inventory triage](inventory-triage.md), five [draft ADR amendment proposals](proposals/README.md) (not adopted — owner review only), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated pages checked by `content.test.ts`; relative link check run on 25 Dec 2026 (51 Markdown files, 282 relative links, 0 broken) |
+| Content | 26 drills (20 standard plus three `warm-up` and three `short` variants), 5 bot gates, 8 library articles, 7 practice guides (4 `community`, 3 `authored`), 49 legends, 14 weapons, 62 guide-directory links (`community`, links only), 114 file types and a 40-signature inspection table (34 `inspect-header`, 6 `refuse-run`) in 10 families — each with provenance. Content version `3.0.0-remake.18`. | `content.test.ts`, `release15.test.ts` |
+| Docs | Sixteen ADRs (ADR 0012–0016 supersede 0003/0004/0005/0009 and establish the AI platform; [AI_PLATFORM.md](AI_PLATFORM.md)), content policy, [content authoring checklist](content-authoring-checklist.md), [Forge simulator notes](FORGE_SIMULATOR.md), [Bifrost integration notes](BIFROST_INTEGRATION.md), [measurement pipeline notes](MEASUREMENT_PIPELINE.md), a [file-type capability page](file-types.md) and a [file-signature inspection page](file-signatures.md) generated from their tables by `scripts/write-file-types-doc.mjs` and `scripts/write-signatures-doc.mjs`, a [generated status page](status.md) rendered from the recommendations register by `scripts/write-status-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [remaining backlog](remaining-backlog.md), a five-layer [inventory triage](inventory-triage.md), five [draft ADR amendment proposals](proposals/README.md) (not adopted — owner review only), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated pages checked by `content.test.ts`; relative link check run on 25 Dec 2026 (57 Markdown files, 332 relative links, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest, plus one by-hand measurement-extractor prototype (`extractor.py`, ADR 0009): colour-mask box fitting, centroid tracking and a self-check over synthetic PPM frames, with a stubbed damage-readout OCR step and no dependencies. Never started by the app. Synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts`; `python services/sidecar-python/extractor.py --selftest` (8 checks, synthetic 64×48 PPM frames) |
 
-Current automated check: **487 tests in 32 files** (480 before `3.0.0-remake.16`,
-plus the guide-directory, generated-status and backlog-consistency tests), TypeScript
-checks for core and web, and a production Vite build. GitHub Actions `CI`
+Current automated check: **507 tests in 33 files** (487 before `3.0.0-remake.18`,
+plus the My Gameplay media-validation, tail-probe, clip-metadata and storage-repair
+tests), TypeScript checks for core and web, and a production Vite build. GitHub Actions `CI`
 (`.github/workflows/ci.yml`) runs the same check on Node 20 (job `web`) and
 `cargo check` for the Tauri shell on Ubuntu (job `desktop`); first green run
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.17`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.18`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Five themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -59,11 +60,12 @@ shows a "sync again after more sets" note instead of a line.
 
 ## AI gameplay-intelligence platform (ADR 0012–0016)
 
-Phase 1 of the expansion brief is adopted in `3.0.0-remake.17`: the rule
-changes and the architecture are recorded, **no analysis, YouTube, pro-database
-or coaching code ships yet**. The full architecture, evidence model, privacy
-table and section mapping are in [`docs/AI_PLATFORM.md`](AI_PLATFORM.md); the
-binding rules are ADR 0012–0016.
+Phase 1 of the expansion brief is adopted in `3.0.0-remake.17` (the rule changes
+and the architecture), and Phase 2 ships in `3.0.0-remake.18`: **My Gameplay**
+imports, validates and plays local video and keeps only clip metadata. **No
+frame sampling, analysis, YouTube, pro-database or coaching code ships yet.**
+The full architecture, evidence model, privacy table and section mapping are in
+[`docs/AI_PLATFORM.md`](AI_PLATFORM.md); the binding rules are ADR 0012–0016.
 
 | Old rule | Superseded by | Standing rule |
 | --- | --- | --- |
@@ -73,11 +75,11 @@ binding rules are ADR 0012–0016.
 | ADR 0009 (synthetic PPM only) | [ADR 0015](decisions/0015-analysis-pipeline-and-evidence.md) | Modular pipeline (validation → decode → sampling → detection → tracking → event estimation → pattern analysis → coaching → dashboard); four evidence labels (`verified-data`, `visual-estimate`, `ai-interpretation`, `unknown`); missing detector means `unavailable`; no fabricated results; no bundled model or dependency without a proposal; sidecar stays a stub. |
 | — | [ADR 0016](decisions/0016-pro-database-comparison-and-platform-state.md) | Local pro database (public info + source/date), facts separate from interpretations, comparability gates for Player vs Pro, section mapping, additive schema-v3 state. |
 
-| Phase | Deliverable | Status in `3.0.0-remake.17` |
+| Phase | Deliverable | Status in `3.0.0-remake.18` |
 | --- | --- | --- |
 | 1 | ADRs 0012–0016, architecture page, rule and doc updates | **Adopted** |
-| 2 | Local video import, validation, metadata and playback in a new *My Gameplay* section | Planned (next) |
-| 3 | YouTube Study: click-to-load official embed, search with local key, bookmarks, study sessions, CSP update | Planned |
+| 2 | Local video import, validation, metadata and playback in a new *My Gameplay* section (video rows stay `viewer`; `media-analyze` unused until phase 4) | **Shipped** |
+| 3 | YouTube Study: click-to-load official embed, search with local key, bookmarks, study sessions, CSP update | Planned (next) |
 | 4 | Analysis pipeline and *Match Analysis* report (frame sampling, detector/tracker interfaces, estimates) | Planned |
 | 5 | Local pro database and tendency records | Planned |
 | 6 | *Player vs Pro* comparison with comparability gates and side-by-side | Planned |
@@ -479,6 +481,41 @@ points, and Help showed version `3.0.0-remake.17` with the new release bullet
 naming `docs/AI_PLATFORM.md`; no console errors or warnings and no
 cross-origin requests. Pointer clicks and screenshots were NOT RUN.
 
+Release pass (25 Dec 2026, `3.0.0-remake.18`): Phase 2 of the AI
+gameplay-intelligence expansion — **My Gameplay** (local video import,
+validation, metadata and playback). Added `packages/core/src/media.ts` (the
+ADR 0014 validation ladder, clip metadata, `sanitizeMediaClip(s)`),
+`probeMp4Tail` in `headerProbes.ts` for MP4 files whose `moov` box follows the
+media data, the additive `mediaClips` state list (schema v3, repair-on-load,
+backup counts, Clear one part → My Gameplay clip list), a shortcut (`m`), the
+new view with its tour and icon, and 20 tests (19 in `media.test.ts`, one
+storage-repair test). Video rows keep `viewer` level (their notes now name My
+Gameplay); `media-analyze` rises only when frame sampling ships. Content data
+changed (file-type notes, `CONTENT_PATCH_SCOPE`), so `CONTENT_VERSION` and the
+generated `docs/file-types.md` moved with it. **No frame sampling, detection,
+YouTube, pro-database, comparison or coaching code ships.** Verification:
+`npm run check` green with 507 tests in 33 files; the three generated-page
+checks pass; `extractor.py --selftest` 8/8; `sidecar.py --manifest` prints;
+link check __LINKCHECK__; `git diff --check` clean;
+in-app browser run on the production preview (hidden tab, DOM-driven, synthetic
+profile): Home showed the `.18` What's-new card; My Gameplay opened with the
+empty state (no video, 0 clips), the sample clip loaded through *Try the sample
+clip* (validated, *Sample loaded*, 640 × 360, 0:08.0, codec V_VP9, video
+readyState 4, playback advanced to 0.51 s, speed 1.5× applied to the video
+element, nothing saved), a fetched copy named `browser-check.webm` imported
+through the hidden file input was validated and saved as one clip (base name,
+208,968 bytes, Matroska/EBML, 640 × 360, 8.008 s, V_VP9, no path field, video
+never stored), and a synthetic PNG named `fake.mp4` was refused with “The bytes
+identify this as PNG image, not a video. Nothing was saved.” while the clip
+list stayed unchanged; after a reload the saved clip row was still listed with
+no video loaded; Help showed version `3.0.0-remake.18` with the `.18` release
+bullet, the new FAQ question and the updated network note; no console errors or
+warnings and no cross-origin requests. Pointer clicks, the native file picker,
+a real screen recording and screenshots were NOT RUN. (The browser run caught a
+picker bug — loading the sample left the picker target set to `sample`, so the
+next picked file was not saved — fixed in `MyGameplay.tsx` before the final
+build and re-run.)
+
 ## Deliberately out of scope
 
 These are not "todo" items; they are boundaries the product and its UI state.
@@ -496,7 +533,8 @@ ADR 0012–0016 superseded ADR 0003, ADR 0004 item 8, ADR 0005 and ADR 0009 on
   recordings is no longer refused in principle: ADR 0013 and ADR 0015 permit
   it in pipeline phases, always as `visual-estimate` output (method +
   confidence), never as exact game state, hitbox, frame-data or damage facts.
-  No such decoding code exists yet in `3.0.0-remake.17`.
+  No frame decoding or sampling code exists yet in `3.0.0-remake.18`; My
+  Gameplay validates and plays local video with the built-in player only.
 - **Downloading, proxying, recording or bypassing YouTube media, ads or access
   restrictions** ([ADR 0012](decisions/0012-network-external-services-and-consent.md)).
   Only the official embed loaded on press and the Data API with the player's

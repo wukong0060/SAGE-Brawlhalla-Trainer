@@ -68,6 +68,12 @@ export const IconReview = (p: IconProps) => (
     <path d="M8 5v14M16 5v14M3 12h5M16 12h5M11 10l2.5 2-2.5 2v-4Z" />
   </Svg>
 );
+export const IconVideo = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="6" width="12.5" height="12" rx="2" />
+    <path d="M15.5 10.2l5-2.7v9l-5-2.7" />
+  </Svg>
+);
 export const IconReplays = (p: IconProps) => (
   <Svg {...p}>
     <rect x="2.5" y="5" width="19" height="14" rx="2.5" />

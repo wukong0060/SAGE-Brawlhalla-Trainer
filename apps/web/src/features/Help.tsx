@@ -21,6 +21,7 @@ const QUICK_START: { title: string; text: string; go?: View }[] = [
 
 const VIEW_HELP: { id: View; name: string; what: string; how: string }[] = [
   { id: 'today', name: 'Home', what: 'Where you are today.', how: 'Shows today’s plan and focus, your synced ranked profile with the Elo trend graph, check-in reminders, and the last seven days.' },
+  { id: 'mygameplay', name: 'My Gameplay', what: 'Local video import, validation and playback.', how: 'Choose a local MP4, WebM, MOV or MKV file (up to 4 GB), or try the built-in sample. Forge checks the extension, then reads the leading bytes and header to confirm the container and its properties (format, size, duration, dimensions, codec and frame rate where the header states them), then plays the file on this device from an object URL. It saves only each clip’s base name and those verified facts — never the video, its path or its frames. Set the speed from 0.25× to 2×, open a saved clip again by choosing the same file (name and byte size must match), or remove its record. Frame sampling and analysis are not in this release.' },
   { id: 'train', name: 'Train', what: 'Drills, timers and the bot ladder.', how: 'Run a drill block with its timer, log reps or a self-rating, and work up the bot gates. Search the drills by title, summary or step, filter by area and tier, and use “Surprise me” to start a random drill from the matches. If a recent review note has a next action or a mistake marker, a matching drill is suggested under “From your review notes” — nothing opens until you press Open. Results feed the plan and Progress.' },
   { id: 'lab', name: 'Lab', what: 'Forge’s own practice simulator, trial tools and file inspector.', how: 'A deterministic 60 Hz arena for Forge’s original trainee character with model placeholder moves: step one frame at a time or run it live (also at half or quarter speed), try a notation in the trial runner, switch the opponent between the dummy, a captured ghost or a scripted partner, rewind one frame, and save up to four states to jump back to. You can load a trial, a drill pack, a dummy script, an opponent profile or an arena snapshot through the file inspector; the inspector reads the first bytes of any file you pick, refuses executables, plugins, pickles and PEM files by name, shows recognised header fields, and carries a searchable list of every signature and text kind it knows. Nothing here uses Brawlhalla data, touches the game or is uploaded.' },
   { id: 'ranked', name: 'Ranked', what: 'Sessions, stopping rules and event debriefs.', how: 'Start a session with an intention and a rule (max sets, max consecutive losses, max minutes). Log each set after it is played. If your newest event debrief wrote a next action, it appears above the intention field with a “Use as intention” button. Below that, write up tournaments and events.' },
@@ -87,12 +88,12 @@ const FAQ: { q: string; a: string }[] = [
     a: 'The graph draws only what was actually synced. With fewer than two rated snapshots for the connected player there is nothing honest to draw yet, so it tells you to sync again after more sets. The 7 days / 30 days / All buttons on Home and Progress only change which saved syncs are drawn — 7 and 30 days keep the latest earlier sync as the starting point — and nothing is re-fetched.',
   },
   {
-    q: 'Why did the viewer refuse my video file?',
-    a: 'The viewer plays MP4, WebM, MOV and MKV only. Other extensions are catalogued but not played, game replays and executables or scripts are refused by design, and MOV or MKV files play only when the built-in media player supports their codec. MP4 (H.264/AAC) and WebM are the safe choices.',
+    q: 'Why did Forge refuse my video file?',
+    a: 'The Replay viewer and My Gameplay play MP4, WebM, MOV and MKV only. My Gameplay also checks the file’s first bytes and header: a file whose bytes are not an MP4/MOV or WebM/Matroska video (an image, text, an executable or a renamed file) is refused before any player is created, and the header probe must succeed — for MP4 with its movie header at the end, Forge reads a window from the end of the file. Other extensions are catalogued but not played, game replays and executables or scripts are refused by design, files larger than 4 GB are refused, and MOV or MKV files play only when the built-in media player supports their codec. MP4 (H.264/AAC) and WebM are the safe choices.',
   },
   {
     q: 'Does Forge overlay hitboxes or analyse my video?',
-    a: 'No. The viewer shows the video and lets you control playback, loop and mark moments. It does not extract frames, draw overlays, analyse audio, or make coaching claims from footage — you write the conclusions.',
+    a: 'Not in this release. The Replay viewer shows the video and lets you control playback, loop and mark moments; My Gameplay validates a local file, plays it and lists the facts read from its header. Neither extracts frames, draws overlays, analyses audio, or makes coaching claims from footage — you write the conclusions. Frame sampling and analysis arrive only in later phases, each value labelled with its evidence and confidence.',
   },
   {
     q: 'Is Forge affiliated with Blue Mammoth Games?',
@@ -779,8 +780,8 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
             </table>
           </div>
           <p className="small muted" style={{ marginTop: 8 }}>
-            No other part of Forge makes a request. The replay sample clip is served from the app’s own files, not from the internet, and the web app’s
-            service worker never intercepts or caches <code>api.brawlhalla.com</code>. If a request fails, Forge says what went wrong and saves nothing.
+            No other part of Forge makes a request. The sample clip in the Replay viewer and My Gameplay is served from the app’s own files, not from
+            the internet, and My Gameplay makes no network request at all. The web app’s service worker never intercepts or caches <code>api.brawlhalla.com</code>. If a request fails, Forge says what went wrong and saves nothing.
             Export files and the calendar file (.ics) are created on your device and never uploaded.
           </p>
         </Card>
@@ -913,6 +914,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
         <div className="help-two-col">
           <Card title="Recently added">
             <ul className="guide-list">
+              <li><strong>3.0.0-remake.18:</strong> a new <strong>My Gameplay</strong> view: import a local video, Forge runs the validation ladder (extension hint, leading bytes, header probe, 4 GB size cap) before opening it, plays it with the built-in media player, and keeps only the clip’s base name and verified header facts (format, size, duration, dimensions, codec, frame rate) in your local clip list. The video, its path and its frames are never stored or uploaded; after a reload, choose the same file again to play it. Frame sampling, analysis, YouTube study and coaching are not in this release.</li>
               <li><strong>3.0.0-remake.17:</strong> a new architecture for the AI gameplay-intelligence expansion (ADRs 0012–0016, <code>docs/AI_PLATFORM.md</code>): authorised local recordings may be analysed in later phases, YouTube study uses only the official embed and Data API on your press, and every analysis value will carry an evidence label (verified data, visual estimate, AI interpretation or unknown) with a confidence. No analysis or YouTube code ships in this release; every current boundary still holds.</li>
               <li><strong>3.0.0-remake.16:</strong> a community guide directory in the Library: 62 public guides, videos, wikis, threads and tournament pages as reference links only, each tagged with its creator, source, level, topics, an estimated patch-fragility and the date the link was last checked. Forge hosts and verifies none of them and fetches nothing until you press a link, which opens in a new tab. “Search everything” now finds directory links too.</li>
               <li><strong>3.0.0-remake.15:</strong> drill variants and rotation mode, session templates, repeat last session, a synthesised timer chime (off by default), difficulty-ramp suggestions and the guided first-three-sessions walkthrough on Train and Home.</li>
