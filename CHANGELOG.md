@@ -174,9 +174,31 @@ trailing column. Every new setting is off or at its default until chosen.
 - Relative link check — PASS (see `docs/roadmap.md` for the counts).
 - `npm run typecheck -w @sage-forge/content` — FAIL on the pre-existing
   Node-type errors in `content.test.ts` (not part of `npm run check`).
-- In-app browser run — NOT RUN: the browser tool was not connected in this
-  session; the `.15` UI paths are covered by typecheck, build and the pure
-  core tests only.
+- In-app browser against `npm run dev` (25 Dec 2026, synthetic state, automated
+  tab hidden, so interactions were scripted DOM clicks and synthetic key
+  events) — PASS: What's new card and tours recorded in state; `?` sheet, Esc
+  and digit-key view switching; Contrast theme, Large font, plain-language,
+  larger-targets, reduce-motion and chime toggles, then back to defaults;
+  shortcut remap to `q` took effect and *Reset to defaults* restored `?`;
+  *Export everything* announced 10 files; Progress small multiples, week
+  comparison table (6 rows) and calendar pin/skip/remove pin; a ranked session
+  with two losses fired the stopping-rule warning, ended on the loss rule and
+  showed "Rule fired at set 2"; checklist, scrim log and season archive saved;
+  a ranged replay note (1:30–1:45) saved, Review suggested *Plan before you
+  drift* and *Add to 26 Dec* pinned it; Library *Search everything* returned 3
+  guide hits for "warm-up" (including *Building a warm-up*); a guide's *Try it
+  in Train* opened the `Dash lines — warm-up` variant in Train; a rotation
+  template saved; Help showed 43 glossary terms, 7 *Print this guide* buttons
+  and the network table; a corrupted saved state showed the boot banner and 7
+  repair-log entries with the profile kept. Console errors/warnings 0 after
+  reload; `fetch`/`xhr` 0; app storage key only `sage-forge.state` (schema 3).
+  The one error seen mid-run was the Vite HMR WebSocket when the dev server hit
+  its background time limit and was restarted; it did not recur.
+- In-app browser screenshots and pointer clicks — NOT RUN (hidden tab:
+  `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`; pointer clicks did not land). NOT RUN
+  there as well: the chime's audio output, the print dialog, video playback and
+  the Replay viewer, file pickers (backup restore, sidecar import) and the Lab
+  readers and signature inspector.
 
 ## 3.0.0-remake.14 — 2026-12-25
 

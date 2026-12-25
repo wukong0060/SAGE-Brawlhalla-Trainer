@@ -119,8 +119,34 @@ shows a "sync again after more sets" note instead of a line.
 templates, plan pins and skips, the ranked checklist and scrim log, ranged
 markers, tours, the `?` sheet and shortcut capture, the Settings toggles, the
 print dialog, the contrast theme and the chime — are covered by typecheck, the
-production build and the pure core tests; they were not exercised in a browser
-run because the browser tool was not connected in this session.
+production build and the pure core tests. Checked in the in-app browser against
+`npm run dev` on 25 Dec 2026 with a synthetic state (automated tab hidden):
+every view rendered; the What's new card and first-visit tours were recorded in
+`state.seenWhatsNew` / `state.toursSeen`; `?` opened the shortcut sheet, Esc
+closed it and digit keys switched views; Settings applied the Contrast theme
+and Large font, the plain-language, larger-targets, reduce-motion and chime
+toggles, a shortcut remap to `q` (the sheet then opened on `q` and not on `?`)
+and *Reset to defaults*, and all of it persisted in `state.settings`; *Export
+everything* announced 10 files; Progress drew the small multiples and the week
+comparison table, and the calendar showed a pin added from Review, a skipped
+block and a removed pin; a ranked session logged two losses, fired the
+stopping-rule warning and ended on the loss rule ("Rule fired at set 2"), and
+the checklist, scrim log and season archive saved; a ranged replay note
+(1:30–1:45) saved, and after an area tag was added Review suggested *Plan
+before you drift* with *Add to 26 Dec*, which pinned it; Library *Search
+everything* found 3 guide hits for "warm-up"; a guide's *Try it in Train*
+opened the `Dash lines — warm-up` variant in Train; a rotation template saved;
+Help showed 43 glossary terms, 7 *Print this guide* buttons and the network
+table; a corrupted saved state raised the boot banner and put 7 repairs in the
+Settings repair log while keeping the profile. Console errors/warnings were 0
+after a reload and `fetch`/`xhr` requests 0 across the run; the only app
+storage key was `sage-forge.state` (schema 3). Because the tab was hidden,
+pointer clicks did not land and screenshots returned
+`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`: interactions were scripted DOM clicks
+and synthetic key events. **Not** exercised in a browser: the chime's audio
+output, the print dialog, video playback and the Replay viewer, file pickers
+(backup restore, sidecar import), the Lab readers and the signature inspector,
+and any visual or pointer check.
 
 ## Open work
 
@@ -366,9 +392,13 @@ data-table fallbacks. Updated docs: CHANGELOG, recommendations register
 AGENTS.md, content policy and ADR 0011 with the decisions index. Verification:
 `npm run check` green with 480 tests in 32 files; generated-page checks pass;
 `extractor.py --selftest` 8/8; `sidecar.py --manifest` prints; link check
-43 Markdown files, 212 relative links, 0 broken; `git diff --check` clean; in-app browser run NOT RUN because
-the browser tool was not connected in this session — the new UI is covered by
-typecheck, build and the pure core tests only.
+43 Markdown files, 212 relative links, 0 broken; `git diff --check` clean;
+in-app browser run against `npm run dev` on 25 Dec 2026 in a hidden tab
+(scripted DOM clicks and synthetic key events; pointer clicks and screenshots
+not available) — PASS for the `.15` paths listed under "Built, but not
+verified" above, with 0 console errors after reload and 0 `fetch`/`xhr`
+requests; the chime audio, print dialog, video playback and file pickers were
+NOT RUN there.
 
 ## Deliberately out of scope
 
