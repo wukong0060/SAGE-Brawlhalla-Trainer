@@ -351,7 +351,6 @@ function Shell() {
               <IconHelp size={16} />
               Help
             </button>
-            <span className="pill">{tag}</span>
           </div>
         </header>
 

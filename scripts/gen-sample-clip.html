@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sage Forge sample clip generator</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 28px; background: #0b1220; color: #e6ecf7; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  p { margin: 0 0 12px; max-width: 900px; color: #9fb0c9; }
+  canvas { display: block; width: min(100%, 960px); height: auto; border: 1px solid #2a3a5c; border-radius: 10px; background: #0b1220; }
+  .row { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+  button { padding: 10px 18px; border-radius: 8px; border: 0; background: #f2a33a; color: #0b1220; font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: 0.55; cursor: default; }
+  #status { margin: 0; color: #c7d2e5; }
+  code { color: #ffd27a; }
+</style>
+</head>
+<body>
+<h1>Sage Forge sample clip generator</h1>
+<p>
+  Regenerates <code>apps/web/public/samples/forge-sample-clip.webm</code>: a 24-second, 1280×720, 30 fps synthetic clip (VP9 video + Opus audio) with an
+  abstract two-marker arena, three scripted clash points, a burned-in frame counter and timecode, and a quiet tone with a soft blip at each clash.
+  It is <strong>not gameplay, not Brawlhalla footage and not a recording of anyone’s match</strong>: every pixel and sample is generated below from code.
+</p>
+<p>
+  No dependencies: open this file in a recent Chromium-based browser (Chrome, Edge, Brave) with WebCodecs, press the button, then copy the downloaded
+  <code>forge-sample-clip.webm</code> over <code>apps/web/public/samples/forge-sample-clip.webm</code>. The encoding is deterministic in shape, but the
+  encoder’s output bytes can differ between browser versions and machines.
+</p>
+<canvas id="preview" width="1280" height="720"></canvas>
+<div class="row">
+  <button id="generate" type="button">Generate and download forge-sample-clip.webm</button>
+  <p id="status">Ready.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1280, H = 720, FPS = 30, DURATION = 24, FRAME_COUNT = FPS * DURATION;
+  var ARENA_TOP = 96, ARENA_BOTTOM = 600;
+  var SAMPLE_RATE = 48000, AUDIO_CHANNELS = 1;
+  var TONE_HZ = 330, TONE_LEVEL = 0.06, BLIP_LEVEL = 0.09;
+  var VIDEO_CODEC = 'vp09.00.30.08', VIDEO_CODEC_ID = 'V_VP9', VIDEO_BITRATE = 900000;
+  var AUDIO_BITRATE = 24000;
+
+  var FAMILY = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+  var MONO = 'Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace';
+  var INK = '#0b1220', MUTED = '#9fb0c9', SOFT = '#c7d2e5', AMBER = '#f2a33a', CYAN = '#3ec7e0';
+
+  // Chapter boundaries in seconds. Exchanges sit inside 9–16 s.
+  var CHAPTERS = [
+    { from: 0, to: 3, label: 'START', sub: '' },
+    { from: 3, to: 9, label: '1 · APPROACH', sub: 'Two abstract markers drift into the arena' },
+    { from: 9, to: 16, label: '2 · EXCHANGES', sub: 'Three scripted clash points — a good place to try Loop A–B' },
+    { from: 16, to: 22, label: '3 · RESET', sub: 'Markers drift back to their starting spots' },
+    { from: 22, to: 24, label: 'END', sub: '' },
+  ];
+  // Clash moments (seconds) and where each one happens on the arena.
+  var CLASHES = [10.5, 12.0, 13.5];
+  var CLASH_POINTS = [
+    { x: 560, y: 392 },
+    { x: 704, y: 404 },
+    { x: 612, y: 352 },
+  ];
+  var HOMES = [
+    { x: 330, y: 470 },
+    { x: 950, y: 470 },
+  ];
+  var MARKER_HALF = 34;
+
+  /* ---------------------------- helpers ---------------------------- */
+
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function smooth(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function hash(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123; return x - Math.floor(x); }
+  function pad(v, width) { var s = String(v); while (s.length < width) s = '0' + s; return s; }
+
+  // Shrinks the font from px down until text fits maxWidth, then leaves ctx.font set.
+  function fitFont(ctx, text, bold, px, family, maxWidth) {
+    var size = px;
+    var prefix = bold ? 'bold ' : '';
+    ctx.font = prefix + size + 'px ' + family;
+    while (size > 10 && ctx.measureText(text).width > maxWidth) {
+      size -= 1;
+      ctx.font = prefix + size + 'px ' + family;
+    }
+    return size;
+  }
+
+  /* ---------------------------- scene ------------------------------ */
+
+  function chapterIndexAt(t) {
+    for (var i = 0; i < CHAPTERS.length; i++) if (t >= CHAPTERS[i].from && t < CHAPTERS[i].to) return i;
+    return CHAPTERS.length - 1;
+  }
+
+  // 0 during START/END, 1 while the markers wander, smooth in between.
+  function wanderEnvelope(t) {
+    if (t <= 3) return 0;
+    if (t < 4.5) return smooth((t - 3) / 1.5);
+    if (t <= 19.5) return 1;
+    if (t < 22) return 1 - smooth((t - 19.5) / 2.5);
+    return 0;
+  }
+
+  function basePos(who, t) {
+    var env = wanderEnvelope(t);
+    var home = HOMES[who];
+    var wx, wy;
+    if (who === 0) {
+      wx = 430 + 130 * Math.sin(0.85 * t + 0.2);
+      wy = 380 + 82 * Math.sin(1.3 * t + 0.4);
+    } else {
+      wx = 850 + 130 * Math.sin(0.72 * t + 2.4);
+      wy = 380 + 82 * Math.sin(1.08 * t + 2.0);
+    }
+    return { x: lerp(home.x, wx, env), y: lerp(home.y, wy, env) };
+  }
+
+  function markerPos(who, t) {
+    var p = basePos(who, t);
+    for (var k = 0; k < CLASHES.length; k++) {
+      var u = (t - CLASHES[k]) / 0.28;
+      var w = Math.exp(-u * u);
+      if (w > 0.0005) {
+        var c = CLASH_POINTS[k];
+        var side = who === 0 ? -18 : 18;
+        p = { x: lerp(p.x, c.x + side, w), y: lerp(p.y, c.y, w) };
+      }
+    }
+    p.y += 6 * Math.sin(2 * t + who * 1.6);
+    return p;
+  }
+
+  // Frames drawn by number so a ±1 frame step visibly moves the markers.
+  function timecodeOf(n) {
+    var mm = Math.floor(n / (FPS * 60));
+    var ss = Math.floor((n % (FPS * 60)) / FPS);
+    var ms = Math.round(((n % FPS) / FPS) * 1000);
+    return pad(mm, 2) + ':' + pad(ss, 2) + '.' + pad(ms, 3);
+  }
+
+  function makeBackground() {
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(640, 340, 40, 640, 340, 760);
+    grad.addColorStop(0, '#131e38');
+    grad.addColorStop(1, INK);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(130,160,210,0.08)';
+    g.lineWidth = 1;
+    for (var x = 0; x <= W; x += 80) { g.beginPath(); g.moveTo(x + 0.5, ARENA_TOP); g.lineTo(x + 0.5, ARENA_BOTTOM); g.stroke(); }
+    for (var y = ARENA_TOP; y <= ARENA_BOTTOM; y += 80) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+    g.strokeStyle = 'rgba(160,190,240,0.10)';
+    g.setLineDash([8, 10]);
+    g.beginPath(); g.moveTo(W / 2 + 0.5, ARENA_TOP); g.lineTo(W / 2 + 0.5, ARENA_BOTTOM); g.stroke();
+    g.setLineDash([]);
+    g.strokeStyle = 'rgba(170,200,250,0.28)';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, ARENA_BOTTOM); g.lineTo(W, ARENA_BOTTOM); g.stroke();
+    g.fillStyle = 'rgba(6,10,20,0.55)';
+    g.fillRect(0, ARENA_BOTTOM, W, H - ARENA_BOTTOM);
+    return c;
+  }
+
+  var background = null;
+
+  function drawFrame(ctx, n) {
+    if (!background) background = makeBackground();
+    var t = n / FPS;
+    ctx.save();
+    ctx.drawImage(background, 0, 0);
+
+    // Trails: the same position function sampled on earlier frames.
+    for (var who = 0; who < 2; who++) {
+      ctx.fillStyle = who === 0 ? AMBER : CYAN;
+      for (var k = 14; k >= 1; k--) {
+        var tp = n - k;
+        if (tp < 0) continue;
+        var q = markerPos(who, tp / FPS);
+        ctx.globalAlpha = (1 - k / 15) * 0.28;
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, 17 - k * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Clash rings, drawn behind the markers.
+    for (var c = 0; c < CLASHES.length; c++) {
+      var dt = t - CLASHES[c];
+      if (dt < 0 || dt > 0.9) continue;
+      var pt = CLASH_POINTS[c];
+      var fade = 1 - dt / 0.9;
+      for (var r = 0; r < 2; r++) {
+        var rd = dt - r * 0.07;
+        if (rd < 0) continue;
+        ctx.globalAlpha = Math.max(0, fade - r * 0.15) * 0.85;
+        ctx.strokeStyle = r === 0 ? '#ffd27a' : '#ffffff';
+        ctx.lineWidth = 6 - r * 2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 18 + rd * 430, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Markers A and B: plain rounded squares with a letter, no game art.
+    for (var m = 0; m < 2; m++) {
+      var p = markerPos(m, t);
+      var col = m === 0 ? AMBER : CYAN;
+      ctx.save();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.roundRect(p.x - MARKER_HALF, p.y - MARKER_HALF, MARKER_HALF * 2, MARKER_HALF * 2, 14);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = INK;
+      ctx.font = 'bold 34px ' + FAMILY;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(m === 0 ? 'A' : 'B', p.x, p.y + 2);
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    // Clash sparks and a brief flash.
+    for (var c2 = 0; c2 < CLASHES.length; c2++) {
+      var d2 = t - CLASHES[c2];
+      if (d2 < 0 || d2 > 0.75) continue;
+      var pt2 = CLASH_POINTS[c2];
+      for (var j = 0; j < 20; j++) {
+        var ang = hash(c2 * 37 + j * 3 + 1) * Math.PI * 2;
+        var spd = 160 + hash(c2 * 53 + j * 7 + 2) * 520;
+        var dist = spd * d2 * (1 - d2 * 0.6);
+        var sx = pt2.x + Math.cos(ang) * dist;
+        var sy = pt2.y + Math.sin(ang) * dist + 160 * d2 * d2;
+        var tail = 10 + 26 * (1 - d2 / 0.75);
+        ctx.globalAlpha = Math.max(0, 1 - d2 / 0.7);
+        ctx.strokeStyle = j % 3 === 0 ? '#ffffff' : j % 3 === 1 ? '#ffd27a' : '#ff9d3a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - Math.cos(ang) * tail, sy - Math.sin(ang) * tail);
+        ctx.stroke();
+      }
+      if (d2 < 0.25) {
+        ctx.globalAlpha = 0.10 * (1 - d2 / 0.25);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, ARENA_TOP, W, ARENA_BOTTOM - ARENA_TOP);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Top-left: permanent synthetic watermark.
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px ' + FAMILY;
+    ctx.fillText('SAGE FORGE · SYNTHETIC SAMPLE', 40, 44);
+    ctx.fillStyle = MUTED;
+    ctx.font = '15px ' + FAMILY;
+    ctx.fillText('Not gameplay · not Brawlhalla footage · abstract shapes only', 40, 68);
+
+    // Top-right: burned-in frame counter and timecode for ±1 frame checks.
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 54px ' + MONO;
+    ctx.fillText('frame ' + pad(n, 3), W - 40, 62);
+    ctx.fillStyle = '#9db4ff';
+    ctx.font = 'bold 26px ' + MONO;
+    ctx.fillText(timecodeOf(n), W - 40, 98);
+    ctx.fillStyle = '#8797b3';
+    ctx.font = '15px ' + FAMILY;
+    ctx.fillText(DURATION + ' s · ' + W + '×' + H + ' · ' + FPS + ' fps · ' + FRAME_COUNT + ' frames', W - 40, 122);
+
+    // Chapter caption.
+    var ci = chapterIndexAt(t);
+    if (ci >= 1 && ci <= 3) {
+      var ch = CHAPTERS[ci];
+      ctx.textAlign = 'left';
+      ctx.fillStyle = AMBER;
+      ctx.font = 'bold 30px ' + FAMILY;
+      ctx.fillText(ch.label, 40, 136);
+      ctx.fillStyle = SOFT;
+      ctx.font = '18px ' + FAMILY;
+      ctx.fillText(ch.sub, 40, 164);
+    }
+
+    // Bottom band: progress bar with chapter ticks and clash diamonds.
+    var barX = 48, barW = W - 96, barY = 648, barH = 8, frac = n / (FRAME_COUNT - 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath();
+    ctx.roundRect(barX, barY, barW, barH, 4);
+    ctx.fill();
+    ctx.fillStyle = AMBER;
+    ctx.beginPath();
+    ctx.roundRect(barX, barY, Math.max(6, barW * frac), barH, 4);
+    ctx.fill();
+    for (var c3 = 1; c3 < CHAPTERS.length; c3++) {
+      var tx = barX + (CHAPTERS[c3].from / DURATION) * barW;
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(tx - 0.5, barY - 5, 1, barH + 10);
+    }
+    for (var c4 = 0; c4 < CLASHES.length; c4++) {
+      var cx = barX + (CLASHES[c4] / DURATION) * barW;
+      ctx.fillStyle = '#ffd27a';
+      ctx.beginPath();
+      ctx.moveTo(cx, barY - 8);
+      ctx.lineTo(cx + 5, barY - 3);
+      ctx.lineTo(cx, barY + 2);
+      ctx.lineTo(cx - 5, barY - 3);
+      ctx.closePath();
+      ctx.fill();
+    }
+    var hx = barX + barW * frac;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(hx, barY + barH / 2, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(hx, barY + barH / 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8797b3';
+    ctx.font = '13px ' + FAMILY;
+    for (var c5 = 0; c5 < CHAPTERS.length; c5++) {
+      var a0 = CHAPTERS[c5].from / DURATION, a1 = CHAPTERS[c5].to / DURATION;
+      ctx.fillText(CHAPTERS[c5].label, barX + barW * (a0 + a1) / 2, barY + 38);
+    }
+
+    // START card: visible from frame 0, fades out before 3 s.
+    if (t < 3) {
+      var oa = smooth((3 - t) / 0.5);
+      ctx.globalAlpha = oa;
+      ctx.fillStyle = 'rgba(8,12,24,0.74)';
+      ctx.beginPath();
+      ctx.roundRect(160, 196, 960, 212, 22);
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 52px ' + FAMILY;
+      ctx.fillText('SYNTHETIC SAMPLE CLIP', 640, 268);
+      ctx.fillStyle = SOFT;
+      fitFont(ctx, 'An abstract, generated test clip — not gameplay and not Brawlhalla footage', false, 22, FAMILY, 880);
+      ctx.fillText('An abstract, generated test clip — not gameplay and not Brawlhalla footage', 640, 314);
+      ctx.fillStyle = MUTED;
+      fitFont(ctx, DURATION + ' seconds · ' + FPS + ' fps · ' + FRAME_COUNT + ' frames · 1280×720 · frame counter at top right', false, 18, FAMILY, 880);
+      ctx.fillText(DURATION + ' seconds · ' + FPS + ' fps · ' + FRAME_COUNT + ' frames · 1280×720 · frame counter at top right', 640, 350);
+      ctx.fillText('Try markers, the A–B loop and frame stepping on the three exchanges', 640, 382);
+      ctx.globalAlpha = 1;
+    }
+
+    // END card.
+    if (t >= 22) {
+      ctx.globalAlpha = smooth((t - 22) / 0.35);
+      ctx.fillStyle = 'rgba(8,12,24,0.74)';
+      ctx.beginPath();
+      ctx.roundRect(220, 226, 840, 176, 22);
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 48px ' + FAMILY;
+      ctx.fillText('END OF SAMPLE', 640, 296);
+      ctx.fillStyle = SOFT;
+      fitFont(ctx, 'Synthetic test clip for the Replay viewer — not gameplay, not Brawlhalla footage', false, 20, FAMILY, 760);
+      ctx.fillText('Synthetic test clip for the Replay viewer — not gameplay, not Brawlhalla footage', 640, 340);
+      ctx.fillStyle = MUTED;
+      fitFont(ctx, 'Every pixel and sound here was generated from code in scripts/gen-sample-clip.html', false, 17, FAMILY, 760);
+      ctx.fillText('Every pixel and sound here was generated from code in scripts/gen-sample-clip.html', 640, 372);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  /* ---------------------------- audio ------------------------------ */
+
+  // Quiet 330 Hz tone with a soft, short blip at each clash.
+  function toneSample(i) {
+    var t = i / SAMPLE_RATE;
+    var fade = Math.min(1, t / 0.3, (DURATION - t) / 0.5);
+    var v = Math.sin(2 * Math.PI * TONE_HZ * t) * TONE_LEVEL * Math.max(0, fade);
+    for (var k = 0; k < CLASHES.length; k++) {
+      var dt = t - CLASHES[k];
+      if (dt >= 0 && dt < 0.22) {
+        var e = Math.exp(-dt * 18);
+        v += (Math.sin(2 * Math.PI * 660 * dt) * BLIP_LEVEL + Math.sin(2 * Math.PI * 990 * dt) * BLIP_LEVEL * 0.5) * e;
+      }
+    }
+    return v;
+  }
+
+  /* ---------------------------- encoding --------------------------- */
+
+  function frameTimestampUs(n) { return Math.round((n * 1e6) / FPS); }
+
+  // Yields to the event loop without a timer, so a background tab's timer throttling cannot stall encoding.
+  function yieldTask() {
+    if (typeof scheduler !== 'undefined' && typeof scheduler.yield === 'function') return scheduler.yield();
+    return new Promise(function (resolve) {
+      var channel = new MessageChannel();
+      channel.port1.onmessage = function () { resolve(); };
+      channel.port2.postMessage(0);
+    });
+  }
+
+  async function encodeVideo(canvas, ctx, onProgress) {
+    var chunks = [];
+    var failure = null;
+    var encoder = new VideoEncoder({
+      output: function (chunk) {
+        var data = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(data);
+        chunks.push({ tsUs: chunk.timestamp, ms: Math.round(chunk.timestamp / 1000), key: chunk.type === 'key', data: data });
+      },
+      error: function (e) { failure = e; },
+    });
+    encoder.configure({ codec: VIDEO_CODEC, width: W, height: H, bitrate: VIDEO_BITRATE, framerate: FPS, latencyMode: 'quality' });
+    for (var n = 0; n < FRAME_COUNT; n++) {
+      drawFrame(ctx, n);
+      var frame = new VideoFrame(canvas, { timestamp: frameTimestampUs(n), duration: Math.round(1e6 / FPS) });
+      encoder.encode(frame, { keyFrame: n % FPS === 0 });
+      frame.close();
+      if (encoder.encodeQueueSize > 8) await yieldTask();
+      if (failure) throw failure;
+      if (onProgress && n % 10 === 0) onProgress(n / FRAME_COUNT);
+    }
+    await encoder.flush();
+    encoder.close();
+    if (failure) throw failure;
+    return chunks;
+  }
+
+  async function encodeAudio() {
+    var chunks = [];
+    var description = null;
+    var failure = null;
+    var encoder = new AudioEncoder({
+      output: function (chunk, meta) {
+        if (!description && meta && meta.decoderConfig && meta.decoderConfig.description) {
+          var d = meta.decoderConfig.description;
+          description = d instanceof ArrayBuffer ? new Uint8Array(d.slice(0)) : new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+        }
+        if (chunk.byteLength > 0) {
+          var data = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(data);
+          chunks.push({ tsUs: chunk.timestamp, ms: Math.round(chunk.timestamp / 1000), data: data });
+        }
+      },
+      error: function (e) { failure = e; },
+    });
+    encoder.configure({ codec: 'opus', sampleRate: SAMPLE_RATE, numberOfChannels: AUDIO_CHANNELS, bitrate: AUDIO_BITRATE });
+    var perChunk = 960; // 20 ms at 48 kHz
+    var total = DURATION * SAMPLE_RATE;
+    for (var pos = 0; pos < total; pos += perChunk) {
+      var samples = new Float32Array(perChunk);
+      for (var k = 0; k < perChunk; k++) samples[k] = toneSample(pos + k);
+      var audio = new AudioData({
+        format: 'f32-planar', sampleRate: SAMPLE_RATE, numberOfFrames: perChunk, numberOfChannels: AUDIO_CHANNELS,
+        timestamp: Math.round((pos / SAMPLE_RATE) * 1e6), data: samples,
+      });
+      encoder.encode(audio);
+      audio.close();
+      if (failure) throw failure;
+    }
+    await encoder.flush();
+    encoder.close();
+    if (failure) throw failure;
+    return { chunks: chunks, description: description };
+  }
+
+  function defaultOpusHead() {
+    var b = new Uint8Array(19);
+    var magic = [0x4f, 0x70, 0x75, 0x73, 0x48, 0x65, 0x61, 0x64]; // "OpusHead"
+    for (var i = 0; i < 8; i++) b[i] = magic[i];
+    b[8] = 1; // version
+    b[9] = AUDIO_CHANNELS;
+    var preSkip = 312;
+    b[10] = preSkip & 0xff; b[11] = (preSkip >> 8) & 0xff;
+    var view = new DataView(b.buffer);
+    view.setUint32(12, SAMPLE_RATE, true);
+    view.setUint16(16, 0, true); // output gain
+    b[18] = 0; // mapping family
+    return b;
+  }
+
+  /* ---------------------------- WebM muxing ------------------------ */
+
+  function concat(parts) {
+    var len = 0, i;
+    for (i = 0; i < parts.length; i++) len += parts[i].length;
+    var out = new Uint8Array(len), p = 0;
+    for (i = 0; i < parts.length; i++) { out.set(parts[i], p); p += parts[i].length; }
+    return out;
+  }
+  function idBytes(id) {
+    var arr = [];
+    var v = id;
+    while (v > 0) { arr.unshift(v % 256); v = Math.floor(v / 256); }
+    return new Uint8Array(arr);
+  }
+  function size8(n) {
+    var b = new Uint8Array(8);
+    b[0] = 0x01;
+    var v = n;
+    for (var i = 7; i >= 1; i--) { b[i] = v % 256; v = Math.floor(v / 256); }
+    return b;
+  }
+  function el(id, payload) { return concat([idBytes(id), size8(payload.length), payload]); }
+  function uintBytes(value, fixedLen) {
+    var len = fixedLen || 1;
+    if (!fixedLen) while (value >= Math.pow(256, len)) len += 1;
+    var b = new Uint8Array(len), v = value;
+    for (var i = len - 1; i >= 0; i--) { b[i] = v % 256; v = Math.floor(v / 256); }
+    return b;
+  }
+  function uintEl(id, value, fixedLen) { return el(id, uintBytes(value, fixedLen)); }
+  function float64El(id, value) {
+    var b = new Uint8Array(8);
+    new DataView(b.buffer).setFloat64(0, value, false);
+    return el(id, b);
+  }
+  function strEl(id, s) {
+    var b = new Uint8Array(s.length);
+    for (var i = 0; i < b.length; i++) b[i] = s.charCodeAt(i) & 0xff;
+    return el(id, b);
+  }
+
+  function ebmlHeader() {
+    return el(0x1a45dfa3, concat([
+      uintEl(0x4286, 1), // EBMLVersion
+      uintEl(0x42f7, 1), // EBMLReadVersion
+      uintEl(0x42f2, 4), // EBMLMaxIDLength
+      uintEl(0x42f3, 8), // EBMLMaxSizeLength
+      strEl(0x4282, 'webm'), // DocType
+      uintEl(0x4287, 4), // DocTypeVersion
+      uintEl(0x4285, 2), // DocTypeReadVersion
+    ]));
+  }
+
+  function infoEl(durationMs) {
+    return el(0x1549a966, concat([
+      uintEl(0x2ad7b1, 1000000), // TimecodeScale: 1 ms
+      float64El(0x4489, durationMs), // Duration in TimecodeScale units
+      strEl(0x4d80, 'Sage Forge sample clip generator'), // MuxingApp
+      strEl(0x5741, 'Sage Forge sample clip generator'), // WritingApp
+    ]));
+  }
+
+  function tracksEl(opusHead) {
+    var video = el(0xae, concat([
+      uintEl(0xd7, 1), // TrackNumber
+      uintEl(0x73c5, 1), // TrackUID
+      uintEl(0x83, 1), // TrackType: video
+      strEl(0x86, VIDEO_CODEC_ID),
+      uintEl(0x23e383, Math.round(1e9 / FPS)), // DefaultDuration (ns)
+      el(0xe0, concat([uintEl(0xb0, W), uintEl(0xba, H)])),
+    ]));
+    var preSkip = opusHead.length >= 12 ? opusHead[10] | (opusHead[11] << 8) : 312;
+    var audio = el(0xae, concat([
+      uintEl(0xd7, 2),
+      uintEl(0x73c5, 2),
+      uintEl(0x83, 2), // TrackType: audio
+      strEl(0x86, 'A_OPUS'),
+      el(0x63a2, opusHead), // CodecPrivate: OpusHead
+      uintEl(0x56aa, Math.round((preSkip / SAMPLE_RATE) * 1e9)), // CodecDelay
+      uintEl(0x56bb, 80000000), // SeekPreRoll: 80 ms
+      el(0xe1, concat([float64El(0xb5, SAMPLE_RATE), uintEl(0x9f, AUDIO_CHANNELS), uintEl(0x6264, 16)])),
+    ]));
+    return el(0x1654ae6b, concat([video, audio]));
+  }
+
+  function simpleBlock(trackNo, relMs, key, data) {
+    var head = new Uint8Array(4);
+    head[0] = 0x80 | trackNo;
+    head[1] = (relMs >> 8) & 0xff;
+    head[2] = relMs & 0xff;
+    head[3] = key ? 0x80 : 0x00;
+    return el(0xa3, concat([head, data]));
+  }
+
+  var SEEK_IDS = [
+    [0x15, 0x49, 0xa9, 0x66], // Info
+    [0x16, 0x54, 0xae, 0x6b], // Tracks
+    [0x1c, 0x53, 0xbb, 0x6b], // Cues
+  ];
+
+  function seekHeadEl(positions) {
+    var parts = [];
+    for (var i = 0; i < SEEK_IDS.length; i++) {
+      parts.push(el(0x4dbb, concat([el(0x53ab, new Uint8Array(SEEK_IDS[i])), uintEl(0x53ac, positions[i], 8)])));
+    }
+    return el(0x114d9b74, concat(parts));
+  }
+
+  function muxWebm(videoChunks, audioChunks, opusHead) {
+    var info = infoEl(DURATION * 1000);
+    var tracks = tracksEl(opusHead);
+    var seekLen = seekHeadEl([0, 0, 0]).length; // fixed 8-byte positions keep this constant
+    var clustersBase = seekLen + info.length + tracks.length;
+
+    var audioSorted = audioChunks.slice().sort(function (a, b) { return a.tsUs - b.tsUs; });
+    var keyStarts = [];
+    for (var i = 0; i < videoChunks.length; i++) if (videoChunks[i].key) keyStarts.push(i);
+
+    var clusterEls = [];
+    var cuePositions = [];
+    var durationMs = DURATION * 1000;
+    var offset = clustersBase;
+    for (var k = 0; k < keyStarts.length; k++) {
+      var first = keyStarts[k];
+      var last = k + 1 < keyStarts.length ? keyStarts[k + 1] : videoChunks.length;
+      var from = videoChunks[first].ms;
+      var to = k + 1 < keyStarts.length ? videoChunks[last].ms : Infinity;
+      var blocks = [];
+      for (var v = first; v < last; v++) {
+        var vc = videoChunks[v];
+        blocks.push({ ms: vc.ms, el: simpleBlock(1, vc.ms - from, vc.key, vc.data) });
+      }
+      for (var a = 0; a < audioSorted.length; a++) {
+        var ac = audioSorted[a];
+        if (ac.ms >= from && ac.ms < to && ac.ms < durationMs) blocks.push({ ms: ac.ms, el: simpleBlock(2, ac.ms - from, true, ac.data) });
+      }
+      blocks.sort(function (x, y) { return x.ms - y.ms; });
+      var body = [uintEl(0xe7, from)];
+      for (var b = 0; b < blocks.length; b++) body.push(blocks[b].el);
+      var cluster = el(0x1f43b675, concat(body));
+      cuePositions.push(offset);
+      clusterEls.push(cluster);
+      offset += cluster.length;
+    }
+
+    var cueParts = [];
+    for (var c = 0; c < cuePositions.length; c++) {
+      cueParts.push(el(0xbb, concat([
+        uintEl(0xb3, videoChunks[keyStarts[c]].ms),
+        el(0xb7, concat([uintEl(0xf7, 1), uintEl(0xf1, cuePositions[c])])),
+      ])));
+    }
+    var cues = el(0x1c53bb6b, concat(cueParts));
+
+    var seek = seekHeadEl([seekLen, seekLen + info.length, seekLen + info.length + tracks.length + (offset - clustersBase)]);
+    var payload = concat([seek, info, tracks].concat(clusterEls).concat([cues]));
+    var segment = concat([idBytes(0x18538067), size8(payload.length), payload]);
+    return concat([ebmlHeader(), segment]);
+  }
+
+  /* ---------------------------- entry points ----------------------- */
+
+  async function generateClip(onProgress) {
+    if (typeof VideoEncoder !== 'function' || typeof AudioEncoder !== 'function') {
+      throw new Error('This browser does not provide WebCodecs (VideoEncoder/AudioEncoder). Use a recent Chromium-based browser.');
+    }
+    var canvas = document.getElementById('preview');
+    var ctx = canvas.getContext('2d');
+    var videoChunks = await encodeVideo(canvas, ctx, onProgress);
+    var audio = await encodeAudio();
+    var opusHead = audio.description && audio.description.length >= 19 ? audio.description : defaultOpusHead();
+    var bytes = muxWebm(videoChunks, audio.chunks, opusHead);
+    return bytes;
+  }
+
+  window.forgeSampleClip = {
+    spec: { width: W, height: H, fps: FPS, duration: DURATION, frames: FRAME_COUNT, clashes: CLASHES.slice(), videoCodecId: VIDEO_CODEC_ID },
+    drawFrame: drawFrame,
+    generateClip: generateClip,
+  };
+
+  var canvasEl = document.getElementById('preview');
+  var statusEl = document.getElementById('status');
+  var buttonEl = document.getElementById('generate');
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function renderPreview(n) {
+    drawFrame(canvasEl.getContext('2d'), n);
+  }
+  renderPreview(0);
+
+  if (typeof VideoEncoder !== 'function' || typeof AudioEncoder !== 'function') {
+    buttonEl.disabled = true;
+    setStatus('This browser does not provide WebCodecs (VideoEncoder/AudioEncoder). Use a recent Chromium-based browser.');
+  }
+
+  buttonEl.addEventListener('click', async function () {
+    buttonEl.disabled = true;
+    try {
+      setStatus('Encoding 720 frames of video…');
+      var bytes = await generateClip(function (frac) { setStatus('Encoding video… ' + Math.round(frac * 100) + '%'); });
+      var blob = new Blob([bytes], { type: 'video/webm' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'forge-sample-clip.webm';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      setStatus('Done: ' + bytes.length.toLocaleString('en-US') + ' bytes. Copy forge-sample-clip.webm over apps/web/public/samples/forge-sample-clip.webm.');
+    } catch (e) {
+      setStatus('Failed: ' + (e && e.message ? e.message : e));
+    } finally {
+      buttonEl.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -246,7 +246,7 @@ export function Replays({ go }: { go: Go }) {
       openVideoUrl(
         URL.createObjectURL(blob),
         SAMPLE_CLIP_NAME,
-        'Sample clip loaded from the app’s own files — a synthetic test pattern, not gameplay. Nothing was downloaded or uploaded.',
+        'Sample clip loaded from the app’s own files — a synthetic demo clip, not gameplay. Nothing was downloaded or uploaded.',
       );
     } catch {
       setFileError('The built-in sample clip could not be loaded from the app files. You can still open your own video file.');
@@ -430,8 +430,8 @@ export function Replays({ go }: { go: Go }) {
                   </Button>
                 </div>
                 <p className="small muted">
-                  No recording handy? The sample is a synthetic 8-second test pattern (moving block, burned-in frame numbers, quiet tone) that ships inside Forge — not
-                  gameplay, nothing downloaded.
+                  No recording handy? The sample is a synthetic 24-second demo clip (two abstract markers, a burned-in frame counter and timecode, three scripted
+                  clash points, a quiet tone) that ships inside Forge — not gameplay, nothing downloaded.
                 </p>
               </div>
             )}

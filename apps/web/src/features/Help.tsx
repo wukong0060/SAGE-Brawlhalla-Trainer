@@ -629,10 +629,10 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
         <div className="help-two-col">
           <Card title="Try it without a recording">
             <p className="guide-p">
-              The Replay viewer has a <strong>Try the sample clip</strong> button. It loads <code>forge-sample-clip.webm</code>, an 8-second synthetic test
-              pattern (a moving block, a burned-in frame number and timecode, and a quiet tone) that ships inside Forge. It is not gameplay and not a
-              recording of anyone’s match. It is served from the app’s own files, wrapped as a local blob and opened through exactly the same path as a video
-              you pick, so nothing is downloaded or uploaded.
+              The Replay viewer has a <strong>Try the sample clip</strong> button. It loads <code>forge-sample-clip.webm</code>, a 24-second synthetic demo
+              clip (two abstract markers, three scripted clash points, a burned-in frame number and timecode, and a quiet tone) that ships inside Forge. It is
+              not gameplay and not a recording of anyone’s match. It is served from the app’s own files, wrapped as a local blob and opened through exactly
+              the same path as a video you pick, so nothing is downloaded or uploaded.
             </p>
             <p className="guide-p">
               Because the frame number is burned into the picture, you can check frame stepping by eye: pause, press <kbd>→</kbd> once, and the counter
@@ -914,6 +914,7 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
         <div className="help-two-col">
           <Card title="Recently added">
             <ul className="guide-list">
+              <li><strong>3.0.0-remake.21:</strong> the bundled sample clip is now a 24-second, 1280×720 abstract demo — two plain markers, three scripted clash points (10.5 s, 12.0 s, 13.5 s), chapters on a progress bar, a burned-in frame counter and timecode, and a quiet tone with a short blip at each clash. It is still synthetic: not gameplay, not Brawlhalla footage, nothing downloaded. The topbar no longer repeats your player tag on every view (it stays in the sidebar player chip).</li>
               <li><strong>3.0.0-remake.20:</strong> pages open calmer — the repeated page-title header is gone, sidebar groups fold like subsections, and secondary cards on every view start collapsed so the main task stays in front. <strong>Forge calendar:</strong> seasonal and holiday windows (New Year, Valentine’s Day, spring, summer, autumn, Halloween, winter) shift the accent colour for the dark themes, and Home shows the current window with a short practice prompt; Paper and Contrast keep their palette, and the windows are not a game schedule. Settings → Appearance has a “Calendar event themes” switch, on by default, and older saved data loads unchanged.</li>
               <li><strong>3.0.0-remake.19:</strong> a refreshed look — darker Midnight surfaces, grouped sidebar navigation with labels, larger page titles, a new shield-and-diamond emblem and a wireframe lattice on the Home hero, all within the five themes. The Lab is reorganised into a card grid with a compact model-only note under the arena, the file inspector is rebuilt as a drop-or-browse panel with a structured result card (refused files show a red <em>Refused</em> result), and every file picker in the app is now a styled drop-or-browse control. Nothing changed in saved data, exports, network requests or the rules for imported files.</li>
               <li><strong>3.0.0-remake.18:</strong> a new <strong>My Gameplay</strong> view: import a local video, Forge runs the validation ladder (extension hint, leading bytes, header probe, 4 GB size cap) before opening it, plays it with the built-in media player, and keeps only the clip’s base name and verified header facts (format, size, duration, dimensions, codec, frame rate) in your local clip list. The video, its path and its frames are never stored or uploaded; after a reload, choose the same file again to play it. Frame sampling, analysis, YouTube study and coaching are not in this release.</li>

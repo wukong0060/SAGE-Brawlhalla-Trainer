@@ -152,7 +152,7 @@ export function MyGameplay({ go }: { go: Go }) {
             : `“${clip.fileName}” was validated and opened from this device. Its base name and technical properties are saved; the video itself is never stored or uploaded.`,
         );
       } else {
-        setNotice('Sample clip validated and opened from the app’s own files — a synthetic test pattern, not gameplay. Nothing was downloaded, uploaded or saved.');
+        setNotice('Sample clip validated and opened from the app’s own files — a synthetic demo clip, not gameplay. Nothing was downloaded, uploaded or saved.');
       }
     } catch {
       setError('The file could not be read on this device. Check that it is still available and try again. Nothing was saved.');
@@ -276,7 +276,8 @@ export function MyGameplay({ go }: { go: Go }) {
                   </Button>
                 </div>
                 <p className="small muted">
-                  No recording handy? The sample is a synthetic 8-second test pattern that ships inside Forge — not gameplay, nothing downloaded.
+                  No recording handy? The sample is a synthetic 24-second demo clip (two abstract markers, a burned-in frame counter, three scripted clash points)
+                  that ships inside Forge — not gameplay, nothing downloaded.
                 </p>
               </div>
             )}

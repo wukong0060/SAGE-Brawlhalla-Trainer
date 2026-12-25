@@ -5,6 +5,97 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.21 — 2026-12-25
+
+A richer synthetic sample clip and a quieter topbar. The bundled sample clip
+is replaced with a 24-second, 1280×720 abstract demo generated in a browser
+(WebCodecs, no ffmpeg, no new dependency), and the topbar no longer repeats the
+player tag on every view. No state field, export format, content record,
+network rule or Lab rule changed; the sample clip stays synthetic.
+
+### Added
+
+- **New synthetic sample clip** (`apps/web/public/samples/forge-sample-clip.webm`,
+  2,551,289 bytes; 24 s, 1280×720, 30 fps, 720 frames, VP9 `V_VP9` + Opus,
+  48 kHz mono): an abstract arena with two plain markers (amber A, cyan B),
+  chapters on a progress bar (START, 1 · APPROACH, 2 · EXCHANGES, 3 · RESET,
+  END), three scripted clash points (10.5 s, 12.0 s, 13.5 s), a burned-in frame
+  number (`frame 000`–`frame 719`) and timecode, a “SAGE FORGE · SYNTHETIC
+  SAMPLE” watermark, and a quiet 330 Hz tone with a short soft blip at each
+  clash. It is still synthetic — not gameplay, not Brawlhalla footage and not
+  a recording of anyone’s match, with no game art, audio or inputs.
+- **Browser generator** (`scripts/gen-sample-clip.html`): self-contained page
+  that draws every frame on a canvas, encodes video with WebCodecs
+  `VideoEncoder` (VP9) and audio with `AudioEncoder` (Opus), muxes a WebM in
+  the page (EBML header, Info, Tracks with OpusHead, clusters, cues) and
+  downloads `forge-sample-clip.webm`. Exposes `window.forgeSampleClip` (`spec`,
+  `drawFrame`, `generateClip`). No ffmpeg and no new dependency.
+- **`apps/web/test/sampleClip.test.ts`** (2 tests): the bundled clip is a WebM
+  inside the media size cap and its core header probe states format `webm`,
+  video kind, 1280×720, `V_VP9`, 24 s, 1 audio channel at 48000 Hz, 2 tracks
+  and doc type `webm` — the facts the app copy names.
+
+### Changed
+
+- **Topbar**: the player-tag pill is removed on every view; the topbar keeps
+  only the Help button, and the tag stays in the sidebar player chip. The
+  `.topbar > .pill` CSS rule was removed.
+- **Sample-clip copy** in My Gameplay, the Replay viewer and Help describes the
+  24-second clip (two abstract markers, a burned-in frame counter and timecode,
+  three scripted clash points, a quiet tone) and keeps the “not gameplay,
+  nothing downloaded” disclosure. The Home What’s-new card lists the changes.
+- **Docs**: `apps/web/public/samples/README.md` and ADR 0004 item 10 describe
+  the new clip and generator; an update note was added under ADR 0004, and
+  `AGENTS.md` records the sample-clip rule.
+
+### Removed
+
+- `scripts/gen-sample-clip.sh`, the ffmpeg-based generator of the earlier
+  8-second test pattern.
+
+### Tests
+
+- `apps/web/test/sampleClip.test.ts` (2 tests, see above). Suite total: 520
+  tests in 36 files.
+
+### Verification
+
+- `npm run check` green: typecheck for web and core, 520 tests in 36 files,
+  production build.
+- Generated-page checks pass (`file-types`, `file-signatures`, `status`),
+  link check 57 Markdown files / 332 relative links / 0 broken,
+  `git diff --check` clean (one CRLF notice for
+  `apps/web/public/samples/README.md`), `sidecar.py --manifest` prints,
+  `extractor.py --selftest` 8/8.
+- In-app browser run on the Vite dev server (`127.0.0.1:5173`): on 25 Dec 2026
+  every view’s topbar read “Help” with 0 `.pill` elements, and the sidebar
+  `.player-chip` kept the tag; the Home What’s-new card read
+  `3.0.0-REMAKE.21` with the new sample-clip text; Help listed the `.21` bullet
+  above `.20` with the updated Replays help text; About read
+  `SAGE FORGE 3.0.0-remake.21`. In My Gameplay, *Try the sample clip* opened
+  `forge-sample-clip.webm` from the app’s own files (`readyState` 4, 24 s,
+  1280×720; facts WebM/Matroska, 2.4 MB, 0:24.0, 1280×720, `V_VP9`, “Bundled
+  synthetic sample (not gameplay)”; header fields Timecode scale 1000000 ns,
+  EBML doc type `webm`, Tracks found in the header 2; notice “Sample clip
+  validated and opened…”); Play advanced the clock (0.0 → 0.96 s), and at
+  12.0 s the picture read `frame 360` / `00:12.000`. In the Replay viewer the
+  same button loaded the clip (notice “Sample clip loaded…”, no error banner,
+  `readyState` 4, duration 24, 1280×720, time label “0:00.0 / 0:24”); at
+  10.5 s the picture read `frame 315` / `00:10.500` (chapter “2 · EXCHANGES”);
+  Play from 2.0 s reached 3.95 s; “+1 frame” three times from 9.0 s moved
+  `currentTime` 9 → 9.0167 → 9.0333 → 9.05 s. The hidden-tab part of the run
+  delivered no `requestVideoFrameCallback` samples, so the documented 1/60 s
+  frame-step fallback applied; the measured 1/30 s path was not re-exercised
+  in this run. No console errors or warnings; 56 requests, all GET and all
+  same-origin (`image` 43, `media` 11, `fetch` 2 — the two fetches were
+  `/samples/forge-sample-clip.webm`, 200, `video/webm`); none cross-origin.
+  While the tab was hidden (`document.hidden = true`) real page screenshots
+  were NOT RUN; after it became visible (509 × 545) screenshots of Home, About,
+  My Gameplay (frame 360 / 00:12.000, “Sample loaded”) and Replays (frame 315 /
+  00:10.500, “Local video”) were captured and viewed, each with only the Help
+  button in the topbar. NOT RUN: the native OS file picker, and pointer clicks
+  (the buttons were activated through the DOM).
+
 ## 3.0.0-remake.20 — 2026-12-25
 
 A calmer default layout and a Forge calendar. The repeated page-title header

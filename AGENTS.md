@@ -131,10 +131,17 @@ player-started requests named in ADR 0012 only.
   so each view leads with its main task; cards holding unsaved drafts or the
   main task stay visible. Sidebar groups (`NAV_GROUPS`) collapse to their
   labels and reopen for the active view.
+- The bundled Replay viewer sample clip (`apps/web/public/samples/forge-sample-clip.webm`)
+  is a synthetic clip generated from code (`scripts/gen-sample-clip.html`,
+  WebCodecs VP9 + Opus, no ffmpeg and no new dependency). It is not gameplay,
+  not Brawlhalla footage and not a recording of anyone's match, and it carries
+  no game art, audio or inputs; copy, the samples README and ADR 0004 item 10
+  must keep that disclosure and match the facts its header states
+  (`apps/web/test/sampleClip.test.ts`).
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (518 tests in 35 files) +
+- `npm run check` — typecheck (core + web) + Vitest (520 tests in 36 files) +
   production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
   has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
 - `node scripts/write-file-types-doc.mjs --check`,

@@ -1286,12 +1286,6 @@ button.brand:hover .brand-mark {
 .pill {
   white-space: nowrap;
 }
-.topbar > .pill {
-  display: block;
-  max-width: 45%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* ------------------------------------------------------------------ */
 /* Home: ranked mini profile + week layout                             */
