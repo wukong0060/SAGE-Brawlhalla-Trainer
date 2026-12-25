@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DIMENSIONS, LEGEND_STAT_KEYS, LEGEND_STAT_MAX, LEGEND_STAT_TOTAL, RANK_TIERS } from '@sage-forge/core';
+import { DIMENSIONS, LEGEND_STAT_KEYS, LEGEND_STAT_MAX, LEGEND_STAT_TOTAL, RANK_TIERS, detectFileSignature } from '@sage-forge/core';
 import {
   BOT_TIERS,
   CONTENT_VERSION,
@@ -9,8 +9,11 @@ import {
   FILE_TYPES,
   FILE_TYPE_CATEGORIES,
   FILE_TYPE_POLICY,
+  FILE_SIGNATURES,
   FILE_SUPPORT_LABELS,
   GUIDES,
+  SIGNATURE_FAMILIES,
+  SIGNATURE_POLICY,
   LEGENDS,
   LIBRARY,
   WEAPONS,
@@ -272,7 +275,7 @@ describe('file-type capability registry', () => {
     replay: 12,
     video: 12,
     audio: 6,
-    reports: 13,
+    reports: 14,
     ml: 16,
     curriculum: 8,
     database: 9,
@@ -284,7 +287,7 @@ describe('file-type capability registry', () => {
   };
 
   it('lists every requested extension exactly once across the twelve categories', () => {
-    expect(FILE_TYPES).toHaveLength(113);
+    expect(FILE_TYPES).toHaveLength(114);
     const exts = FILE_TYPES.map((t) => t.ext);
     expect(new Set(exts).size).toBe(exts.length);
     for (const t of FILE_TYPES) expect(t.ext, t.ext).toBe(t.ext.toLowerCase().replace(/^\./, ''));
@@ -308,9 +311,9 @@ describe('file-type capability registry', () => {
 
   it('separates what Forge reads/writes from what it only recognises or refuses', () => {
     const counts = fileTypeCounts();
-    expect(counts).toEqual({ 'import-export': 1, export: 3, viewer: 4, 'filename-only': 3, catalogued: 81, blocked: 21 });
+    expect(counts).toEqual({ 'import-export': 1, export: 4, viewer: 4, 'filename-only': 3, catalogued: 81, blocked: 21 });
     expect(FILE_TYPES.filter((t) => t.support === 'import-export').map((t) => t.ext)).toEqual(['json']);
-    expect(FILE_TYPES.filter((t) => t.support === 'export').map((t) => t.ext).sort()).toEqual(['csv', 'jsonl', 'md']);
+    expect(FILE_TYPES.filter((t) => t.support === 'export').map((t) => t.ext).sort()).toEqual(['csv', 'ics', 'jsonl', 'md']);
     expect(FILE_TYPES.filter((t) => t.support === 'viewer').map((t) => t.ext).sort()).toEqual(['mkv', 'mov', 'mp4', 'webm']);
     expect(FILE_TYPES.filter((t) => t.support === 'filename-only').map((t) => t.ext).sort()).toEqual(['bhreplay', 'replay', 'rpl']);
     const blocked = FILE_TYPES.filter((t) => t.support === 'blocked').map((t) => t.ext).sort();
@@ -338,6 +341,19 @@ describe('file-type capability registry', () => {
     const counts = fileTypeCounts();
     for (const row of SUPPORT_ROWS) {
       expect(page).toContain(`| ${row.label} (\`${row.id}\`) | ${row.meaning} | ${counts[row.id]} |`);
+    }
+  });
+
+  it('keeps the generated inspection page (docs/file-signatures.md) in step with the signature table', async () => {
+    const { renderSignaturesDoc, DISPOSITION_ROWS } = await import('../../../scripts/signatures-doc.mjs');
+    const raw = JSON.parse(readFileSync(new URL('../data/file-signatures.json', import.meta.url), 'utf8'));
+    const page = readFileSync(new URL('../../../docs/file-signatures.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(page).toBe(renderSignaturesDoc(raw));
+    expect(page).toContain(`${FILE_SIGNATURES.length} signatures in ${SIGNATURE_FAMILIES.length} families`);
+    for (const s of FILE_SIGNATURES) expect(page, s.id).toContain(`| \`${s.id}\` |`);
+    for (const row of DISPOSITION_ROWS) {
+      const n = FILE_SIGNATURES.filter((s) => s.disposition === row.id).length;
+      expect(page).toContain(`| ${row.label} (\`${row.id}\`) | ${row.meaning} | ${n} |`);
     }
   });
 
@@ -548,5 +564,42 @@ describe('library', () => {
       expect(entry.whatIsUnverified.length, entry.id).toBeGreaterThan(10);
       for (const id of entry.relatedDrillIds) expect(getDrill(id), `${entry.id} → ${id}`).toBeDefined();
     }
+  });
+});
+
+describe('file-signature inspection table', () => {
+  it('has unique ids, known families, non-empty match clauses and a reason on every row', () => {
+    const families = new Set(SIGNATURE_FAMILIES.map((f) => f.id));
+    expect(families.size).toBe(SIGNATURE_FAMILIES.length);
+    expect(new Set(FILE_SIGNATURES.map((s) => s.id)).size).toBe(FILE_SIGNATURES.length);
+    for (const sig of FILE_SIGNATURES) {
+      expect(sig.label.length, sig.id).toBeGreaterThan(0);
+      expect(sig.container.length, sig.id).toBeGreaterThan(0);
+      expect(sig.magic.length, sig.id).toBeGreaterThan(0);
+      expect(sig.reason.length, sig.id).toBeGreaterThan(15);
+      expect(sig.ext.length, sig.id).toBeGreaterThan(0);
+      expect(families.has(sig.family), `${sig.id}: family ${sig.family}`).toBe(true);
+      expect(['inspect-header', 'refuse-run'], sig.id).toContain(sig.disposition);
+      expect(Array.isArray(sig.match) && sig.match.length > 0, `${sig.id}: match`).toBe(true);
+    }
+    expect(detectFileSignature(new Uint8Array(0), FILE_SIGNATURES)).toBeNull();
+  });
+
+  it('refuses executables, plugins, pickles and PEM material by name and never claims to parse', () => {
+    const refused = FILE_SIGNATURES.filter((s) => s.disposition === 'refuse-run').map((s) => s.id).sort();
+    expect(refused).toEqual(['elf', 'macho', 'pe', 'pem', 'pickle', 'wasm']);
+    for (const sig of FILE_SIGNATURES.filter((s) => s.disposition === 'refuse-run')) {
+      expect(sig.reason.toLowerCase(), sig.id).toContain('never');
+    }
+    expect(FILE_SIGNATURES.some((s) => (s.disposition as string) === 'parse')).toBe(false);
+  });
+
+  it('keeps ONNX out of the table (no magic bytes) and records the policy provenance honestly', () => {
+    expect(FILE_SIGNATURES.some((s) => s.id === 'onnx')).toBe(false);
+    checkProvenance('signature policy', SIGNATURE_POLICY, 'signature-policy');
+    expect(SIGNATURE_POLICY.status).toBe('authored');
+    expect(SIGNATURE_POLICY.status === 'authored' || SIGNATURE_POLICY.status === 'community' || SIGNATURE_POLICY.status === 'verified' || SIGNATURE_POLICY.status === 'deprecated').toBe(true);
+    expect(SIGNATURE_POLICY.retrievedAt).toBeNull();
+    expect(SIGNATURE_POLICY.limitations.toLowerCase()).toContain('extension');
   });
 });

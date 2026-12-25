@@ -4,14 +4,14 @@
 > Do not edit this page by hand: change the registry and run the script.
 > `packages/content/test/content.test.ts` fails when this page and the registry disagree.
 
-Forge's file-type registry lists **113 extensions in 12 categories**. Listing is not support: each row states what this build actually does with that format. The registry is policy, not a loader — no code path opens a file because it is listed. See [ADR 0005](decisions/0005-file-type-registry-and-exports.md) and the [content policy](content-policy.md).
+Forge's file-type registry lists **114 extensions in 12 categories**. Listing is not support: each row states what this build actually does with that format. The registry is policy, not a loader — no code path opens a file because it is listed. See [ADR 0005](decisions/0005-file-type-registry-and-exports.md) and the [content policy](content-policy.md).
 
 ## Summary
 
 | Support | What Forge does | Count |
 | --- | --- | --- |
 | Import & export (`import-export`) | Forge reads and writes it (only Forge’s own JSON backup format). | 1 |
-| Export only (`export`) | Forge writes it as a download; it is never imported back. | 3 |
+| Export only (`export`) | Forge writes it as a download; it is never imported back. | 4 |
 | Plays in viewer (`viewer`) | Played on-device in the Replay viewer by the built-in media player when the codec is supported. | 4 |
 | Name only (`filename-only`) | Stored in a replay note by file name; the file is never opened. | 3 |
 | Catalogued (`catalogued`) | Reference only; never opened, parsed, run, stored or written. | 81 |
@@ -68,10 +68,11 @@ Forge's file-type registry lists **113 extensions in 12 categories**. Listing is
 
 | Extension | Label | Support | What Forge does |
 | --- | --- | --- | --- |
-| `.json` | JSON data | Import & export | Forge's own backup (sage-forge-backup-*.json) is written and restored here; any other JSON is rejected on restore. |
-| `.csv` | CSV table | Export only | Forge exports the drill log and ranked sets as CSV. CSV is not imported. |
+| `.json` | JSON data | Import & export | Forge's own JSON files only: the backup (sage-forge-backup-*.json) and the replay-note sidecar and notes bundle (.forge.json) from Review. Any other JSON is rejected on import. |
+| `.csv` | CSV table | Export only | Forge exports the drill log, ranked sets, event debriefs, reminders, goals and filtered tracker tables as CSV. CSV is not imported. |
 | `.md` | Markdown document | Export only | Forge exports an analysis report as Markdown. Markdown is not imported. |
 | `.jsonl` | JSON Lines log | Export only | Forge exports every log record as one JSON object per line. Not imported. |
+| `.ics` | iCalendar file | Export only | Forge exports planned days and reminders as an .ics calendar file (no alarms). Export only; nothing is imported or synced back. |
 | `.yaml` | YAML document | Catalogued | Not imported or exported; content bundles are compiled into the app. |
 | `.xlsx` | Excel workbook | Catalogued | Not read or written. Use the CSV exports instead. |
 | `.pdf` | PDF document | Catalogued | Forge does not generate PDFs; print the Markdown report from another app if needed. |

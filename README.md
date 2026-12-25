@@ -16,8 +16,8 @@ npm run dev        # http://127.0.0.1:5173
 npm run check      # typecheck + tests + production build
 ```
 
-Build output: `apps/web/dist` (static site; open `index.html` or serve the
-folder). `wrangler.jsonc` serves that same folder as a static-asset Worker
+Build output: `apps/web/dist` (static site with `manifest.webmanifest`, icons
+and a shell-only service worker; open `index.html` or serve the folder). `wrangler.jsonc` serves that same folder as a static-asset Worker
 (`npx wrangler dev` locally, `npx wrangler deploy` from your own Cloudflare
 account). Desktop shell: see [`apps/desktop/README.md`](apps/desktop/README.md)
 (Tauri 2 sources; `cargo check` passes in CI — see the checks below; the desktop
@@ -33,10 +33,10 @@ window itself has not been launched yet).
 | `apps/desktop` | Tauri 2 shell around the same web build (status in [`apps/desktop/README.md`](apps/desktop/README.md)). |
 | `services/sidecar-python` | Design stub of the optional Python sidecar (prints a JSON capability manifest) plus one by-hand prototype, `extractor.py`, that fits boxes and tracks them over synthetic PPM frames. No dependencies, never started by the app. |
 | `tests/fixtures` | Synthetic fixtures (sidecar notes, a static-legends reply, a `.bhreplay` name placeholder) used by `packages/core/test/fixtures.test.ts`. |
-| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0009), [content policy](docs/content-policy.md), [Forge simulator notes](docs/FORGE_SIMULATOR.md), [Bifrost integration notes](docs/BIFROST_INTEGRATION.md), [measurement pipeline notes](docs/MEASUREMENT_PIPELINE.md), [file-type capability page](docs/file-types.md) (generated from the registry), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
+| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0010), [content policy](docs/content-policy.md), [content authoring checklist](docs/content-authoring-checklist.md), [Forge simulator notes](docs/FORGE_SIMULATOR.md), [Bifrost integration notes](docs/BIFROST_INTEGRATION.md), [measurement pipeline notes](docs/MEASUREMENT_PIPELINE.md), [file-type capability page](docs/file-types.md) and [file-signature inspection page](docs/file-signatures.md) (both generated from their tables), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [remaining backlog](docs/remaining-backlog.md), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
 | `CHANGELOG.md`, `AGENTS.md` | Version history, and the rules contributors and agents follow (privacy, boundaries, checks). |
 | `apps/web/public/samples` | `forge-sample-clip.webm` — a synthetic 8-second test pattern (burned-in frame number and timecode) that the Replay viewer loads with *Try the sample clip*. Not gameplay. |
-| `scripts/gen-app-icon.mjs` | Generates the desktop app icon PNG (no dependencies). |
+| `scripts/gen-app-icon.mjs` | Generates the desktop app icon PNG and the PWA icons under `apps/web/public/icons/` (no dependencies). |
 | `scripts/verify-roster.mjs` | Developer check (needs network, `node scripts/verify-roster.mjs`): compares the bundled legend roster, weapon pairs and base stats with the live Brawlhalla API and checks every portrait PNG against the official CMS artwork. Last run 24 Dec 2026: 49/49 legends matched and 49/49 portraits were byte-identical. |
 | `scripts/gen-sample-clip.sh` | Regenerates the sample clip with `ffmpeg` (VP9 + Opus). |
 
@@ -44,7 +44,7 @@ window itself has not been launched yet).
 
 | Command | What it runs |
 | --- | --- |
-| `npm run check` | TypeScript checks for core and web, 368 Vitest tests in 28 files, and the production Vite build. |
+| `npm run check` | TypeScript checks for core and web, 436 Vitest tests in 31 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
 | `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
@@ -58,11 +58,14 @@ window itself has not been launched yet).
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
 | [`AGENTS.md`](AGENTS.md) | The rules for contributors and agents: privacy, local-first storage, content provenance, boundaries, checks. |
 | [`docs/roadmap.md`](docs/roadmap.md) | Honest status ledger: shipped and how it is checked, built-but-unverified, open work, deliberately out of scope. |
-| [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0009 — the binding design decisions and what they do not promise. |
+| [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0010 — the binding design decisions and what they do not promise. |
 | [`docs/FORGE_SIMULATOR.md`](docs/FORGE_SIMULATOR.md) | The Forge-owned simulator, Lab view, numpad notation, mechanics records and change queue, dummy slots, trials, ghosts and scripted partners (ADR 0008). |
 | [`docs/BIFROST_INTEGRATION.md`](docs/BIFROST_INTEGRATION.md) | What Forge reads from a user-picked Bifrost export (stats JSON, notes, frame-data log, AVI header), the provenance labels and what it never does (ADR 0009). |
-| [`docs/MEASUREMENT_PIPELINE.md`](docs/MEASUREMENT_PIPELINE.md) | File-signature inspector, AVI header probe, the offline extractor prototype over synthetic PPM frames, the OCR stub and what stays closed (ADR 0009). |
-| [`docs/content-policy.md`](docs/content-policy.md) | Evidence vocabulary (`authored` / `community` / `verified`), provenance rules, what content may and may not claim. |
+| [`docs/MEASUREMENT_PIPELINE.md`](docs/MEASUREMENT_PIPELINE.md) | Signature table (40 signatures), text kinds, header probes for 13 formats, the offline extractor prototype over synthetic PPM frames, the OCR stub and what stays closed (ADR 0009, ADR 0010). |
+| [`docs/file-signatures.md`](docs/file-signatures.md) | Inspection page generated from the signature table by `scripts/write-signatures-doc.mjs`; `content.test.ts` fails if it drifts. Do not edit by hand. |
+| [`docs/content-authoring-checklist.md`](docs/content-authoring-checklist.md) | Tick-box routine for adding or changing bundled content within the content policy. |
+| [`docs/remaining-backlog.md`](docs/remaining-backlog.md) | Every open register item and plan idea, classified as buildable now, owner-gated or closed by rule. |
+| [`docs/content-policy.md`](docs/content-policy.md) | Evidence vocabulary (`authored` / `community` / `verified`), provenance rules, what content may and may not claim, plus the file-type registry and signature table policy. |
 | [`docs/file-types.md`](docs/file-types.md) | Capability page generated from the file-type registry by `scripts/write-file-types-doc.mjs`; `content.test.ts` fails if it drifts. Do not edit by hand. |
 | [`docs/recommendations.md`](docs/recommendations.md) | 100 candidate additions with size estimates and boundary notes; shipped items are marked. |
 | [`docs/plans/`](docs/plans/README.md) | Archive of earlier plans (client plan, unblock roadmap, file hub, Bifrost bridge, AI and coaching, ranked next steps) with a status per document. Reference only — nothing there is adopted or promised. |
@@ -155,7 +158,7 @@ No network request happens on its own: only when you press **Sync**,
 ## File types: what Forge actually reads, writes and plays
 
 Forge ships a file-type capability registry (`packages/content/data/file-types.json`,
-shown in Library → *File types*) covering 113 distinct extensions. The same list is
+shown in Library → *File types*) covering 114 distinct extensions. The same list is
 published as [`docs/file-types.md`](docs/file-types.md), generated from the registry by
 `node scripts/write-file-types-doc.mjs` and checked by `content.test.ts`. A format is only
 called supported if Forge really reads, writes or plays it:
@@ -163,7 +166,7 @@ called supported if Forge really reads, writes or plays it:
 | Level | Count | What it means |
 | --- | --- | --- |
 | Import & export | 1 | `.json` — only Forge's own `sage-forge-backup-*.json` envelope (checksum verified) is restored. Any other JSON is rejected. |
-| Export only | 3 | `.md` analysis report (includes goals, reminders and event debriefs), `.csv` drill log, ranked sets and event debriefs, `.jsonl` event log (Settings → Data). Created on-device; never imported back. |
+| Export only | 4 | `.md` analysis report (includes goals, reminders and event debriefs), `.csv` drill log, ranked sets, event debriefs, reminders and goals, `.jsonl` event log, `.ics` calendar (Settings → Data). Created on-device; never imported back. |
 | Plays in viewer | 4 | `.mp4`, `.webm`, `.mkv`, `.mov` — opened on-device in the Replay viewer with the app's built-in media player. MP4 (H.264/AAC) and WebM are the safest choices; MOV and MKV play only when that player supports their codec, and the viewer says so plainly when it cannot decode a file. |
 | Name only | 3 | `.bhreplay`, `.replay`, `.rpl` — game replays are referenced by name in a replay note; Forge never opens or decodes them. |
 | Catalogued | 81 | Recognised in the reference only — never opened, parsed, run, stored or written. |
@@ -171,7 +174,19 @@ called supported if Forge really reads, writes or plays it:
 
 Exports are plain reads of your local logs: CSV text is quoted and formula-leading
 characters (`= + - @ tab`) are prefixed with an apostrophe so notes cannot execute
-in a spreadsheet; the Markdown report deliberately omits replay file paths.
+in a spreadsheet; the Markdown report deliberately omits replay file paths. The
+`.ics` calendar holds plan days as all-day events and reminders as floating
+local-time events (weekly repeat as `RRULE`); it contains **no alarm** and is
+never synced back — reminders stay in-app (ADR 0007, ADR 0010).
+
+The Lab's file-signature inspector is a separate table from the registry: 40
+signatures (34 `inspect-header`, 6 `refuse-run`: ELF, Mach-O, PE, PEM, pickle,
+WASM) and 21 text kinds with PEM and shebang scripts refused. Header probes
+read dimensions, frame rate, duration or sample rate for 13 formats from the
+bytes already in memory, never payloads. See
+[`docs/file-signatures.md`](docs/file-signatures.md), generated from
+`packages/content/data/file-signatures.json` by
+`node scripts/write-signatures-doc.mjs` (ADR 0010).
 
 ## Where limits are explained
 
@@ -278,6 +293,25 @@ overlay hitboxes or analyse audio.
   check-ins, ranked sessions & sets, replay notes, bot-gate attempts, reminders,
   event debriefs, goals, tracked players & ladder cache) after a second
   confirming click. The player card, settings and every other section are kept.
+* **Share this week** (Progress → *Weekly calendar*): a read-only plain-text
+  summary of the week's areas, drills and planned minutes with a *Copy text*
+  button, and a small `sage-forge-week-plan` v1 JSON file (dates, weekday, area
+  and drill ids only — no profile, stats, notes or account). Choosing a shared
+  JSON file shows a read-only preview: week bounds, days, drill titles, unknown
+  drill ids and dropped days; it never changes your plan or saved data.
+* **Whole-notes bundle and bulk import** (Review): *Export all notes* writes one
+  `sage-forge-replay-notes` v1 `.forge.json` (up to 2000 notes); the import field
+  accepts several `.forge.json` files at once — single-note sidecars or a
+  bundle — keeping existing notes, replacing a note with the same id and listing
+  per-file errors.
+* **Help search**: a *Search this page* box filters the Help page, every guide
+  section and the FAQ on-device (every typed word must match); matches show a
+  snippet and a jump link.
+* **Installable, offline shell**: the production web build ships a
+  `manifest.webmanifest`, authored shield icons and a shell-only service worker
+  (`apps/web/public/sw.js`). It caches same-origin GET responses of the app's own
+  shell only; `api.brawlhalla.com` requests are never intercepted or cached, and
+  there is no push, sync or analytics code (ADR 0010).
 * `reminders`, `events` and `goals` are additive fields in the existing schema
   v3 state (missing → empty list without a repair notice) and travel with
   backups.
@@ -324,8 +358,9 @@ One localStorage key, `sage-forge.state` (schema v3). Migrations run on load
 (v1 → v2 stats sync, v2 → v3 legend roster cache); damaged fields are repaired
 and reported. Backups are a single JSON file with a checksum (Settings → Data).
 Before anything is replaced, *Restore from file* shows a preview of the chosen
-backup — export date, app version and counts — and restores only after you
-confirm; an older-schema file says it will be migrated. The same card shows the
+backup — export date, app version, checksum and counts — and restores only after
+you confirm; an older-schema file says it will be migrated. The same checksum
+appears in the *Export backup* confirmation so the two can be compared by hand. The same card shows the
 stored size and can clear one section at a time behind a confirming click.
 Reminders, event
 debriefs and goals are stored in the same envelope; they were added without a
@@ -337,7 +372,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.13`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.14`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

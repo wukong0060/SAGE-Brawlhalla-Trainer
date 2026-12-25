@@ -15,33 +15,33 @@ are in [`docs/decisions/`](decisions/README.md).
 | Home | Ranked mini-profile with synced Elo, tier banner, next-tier gap from labelled community cutoffs, and an **Elo trend line graph** built from saved syncs — segments are green when Elo rose and red when it dropped since the previous sync, grey on no change, with a "since first sync" summary and a **range selector** (7 days / 30 days / All, default All). Week plan and today's tasks. | `brawlhalla.test.ts` (`eloTrend` with and without a range window), live browser check with a synthetic 7-sync history |
 | Training | 20 authored drills with scoring, timers and a drill log; session logging; **search** by title, summary, step or success criteria (every word must match) plus area and tier filters; **Surprise me** starts a random drill from the filtered matches. **From your review notes**: when a replay note from the last 30 days has a next action or a mistake marker, a matching drill from that area is suggested (up to three, newest note first); nothing opens or is logged until the player presses Open. | `drills.test.ts` (`filterDrills`), `plan.test.ts`, `habits.test.ts` (`practiceSuggestions`), live browser check |
 | Guided assessment & planning | Self-assessment, dimension scores and a generated weekly plan. | `assessment.test.ts`, `plan.test.ts` |
-| Lab (Forge simulator) | A practice sandbox that runs **Forge's own** 60 Hz simulator on model placeholder values for its trainee character (not Brawlhalla data): keyboard-driven arena drawn with original shapes, step/play/reset, start presets, dummy guard modes, recorded dummy slots, numpad notation entry, frame meter labelled *Model placeholder*, three built-in trials, and a file reader for user-picked Bifrost exports, an AVI header probe and a file-signature inspector (refusing executables, plugins, pickles and PEM files by name). Session-only: nothing is written to `localStorage`. See [FORGE_SIMULATOR.md](FORGE_SIMULATOR.md), [BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md), [MEASUREMENT_PIPELINE.md](MEASUREMENT_PIPELINE.md), ADR 0008 and ADR 0009. | `fg.test.ts`, `mechanics.test.ts`, `sim.test.ts`, `training.test.ts`, `bifrost.test.ts`, `fileSignatures.test.ts`; in-app browser run on 25 Dec 2026 (hidden tab): nav entry, render of all six cards, step ×5 (`Frame 5`), arena key held (`d`) recorded in the input history, `99Q` rejected with "Unknown button “Q” at position 2", `236P` stepped 3 frames showing `↓`, `→↓`, `→L`, built-in *Close-range light* trial passed, and the file reader on a synthetic stats JSON, frame log, `.exe` (refused) and AVI header; `localStorage` length unchanged (991 → 991) throughout; 60 fps Play rate and a screenshot not observable in the hidden tab (see below) |
+| Lab (Forge simulator) | A practice sandbox that runs **Forge's own** 60 Hz simulator on model placeholder values for its trainee character (not Brawlhalla data): keyboard-driven arena drawn with original shapes, step/play/reset, start presets, dummy guard modes, recorded dummy slots, numpad notation entry, frame meter labelled *Model placeholder*, three built-in trials, and a file reader for user-picked Bifrost exports, a file-signature inspector driven by a data-driven table (40 signatures, 21 text kinds; refusing executables, plugins, pickles, PEM material and shebang scripts by name) and bounded header probes for 13 formats that read dimensions, frame rate, duration or sample rate from the bytes in memory and never payloads. Session-only: nothing is written to `localStorage`. See [FORGE_SIMULATOR.md](FORGE_SIMULATOR.md), [BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md), [MEASUREMENT_PIPELINE.md](MEASUREMENT_PIPELINE.md), ADR 0008, ADR 0009 and ADR 0010. | `fg.test.ts`, `mechanics.test.ts`, `sim.test.ts`, `training.test.ts`, `bifrost.test.ts`, `fileSignatures.test.ts`, `headerProbes.test.ts`, `content.test.ts`; in-app browser run on 25 Dec 2026 (hidden tab, before the `.14` table expansion): nav entry, render of all six cards, step ×5 (`Frame 5`), arena key held (`d`) recorded in the input history, `99Q` rejected with "Unknown button “Q” at position 2", `236P` stepped 3 frames showing `↓`, `→↓`, `→L`, built-in *Close-range light* trial passed, and the file reader on a synthetic stats JSON, frame log, `.exe` (refused) and AVI header; `localStorage` length unchanged (991 → 991) throughout; 60 fps Play rate and a screenshot not observable in the hidden tab (see below) |
 | Ranked | Ranked session and set logging, opponent observations, stopping rule. When the newest event debrief wrote a next action, the session start form shows it with a *Use as intention* button that fills the intention field. | `ranked.test.ts`, `events.test.ts` (`latestEventFocus`), live browser check |
 | Events & tournaments | Event debriefs (name, date, event type, format, placement, sets won/lost, what held up, what to fix, one next action) with totals and a history list on Ranked. Pure record keeping — no brackets or fetched results. | `events.test.ts`, preview form + saved debrief |
 | Goals & targets | Goals the player writes for themselves on Progress: five weekly counts (sessions, minutes, drills, ranked sets, replay notes) that reset every Monday, an area check-in score (1–5 in 0.5 steps) and a ranked rating, each with an optional deadline. Measured from logged data only; Forge never edits the plan because of a goal. | `goals.test.ts`, preview add-goal flow |
-| Calendar & reminders | Monday-first weekly calendar on Progress (7 day cells, planned sessions for today and later, logged time, ticks); reminders with date, time and one-off/weekly repeat; today's reminders on Home. **In-app only** — no notification permission, no background run, no system notifications. | `calendar.test.ts`, preview add-reminder flow |
-| Review | Replay notes by file name with markers, summary, next action and area tags; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). The notes list has **search** (every word matches title, file name, summary, next action or marker text, case-insensitive) plus area and last-edited (7 / 30 days) filters, an "N of M" count, *Clear filters* and a no-match state. | `replays.test.ts` (`filterReplayNotes`), `fixtures.test.ts`, live browser check |
+| Calendar & reminders | Monday-first weekly calendar on Progress (7 day cells, planned sessions for today and later, logged time, ticks); reminders with date, time and one-off/weekly repeat; today's reminders on Home. **In-app only** — no notification permission, no background run, no system notifications; *Calendar (.ics)* in Settings exports planned days and reminders as a one-way file with no `VALARM`. *Share this week* on the weekly calendar offers a read-only text summary and a `sage-forge-week-plan` v1 JSON file of dates, areas and drill ids only, and a picked shared file gets a read-only preview that never touches saved state. | `calendar.test.ts`, `ics.test.ts`, `planshare.test.ts`, preview add-reminder flow |
+| Review | Replay notes by file name with markers, summary, next action and area tags; each note can be exported as a dated `.forge.json` sidecar and a sidecar can be imported (adds the note, keeps existing notes; format/version checked). *Export all notes* writes one `sage-forge-replay-notes` v1 bundle (up to 2000 notes); the import field accepts several `.forge.json` files at once — single-note sidecars or a bundle — keeping existing notes, replacing a note with the same id and listing per-file errors. The notes list has **search** (every word matches title, file name, summary, next action or marker text, case-insensitive) plus area and last-edited (7 / 30 days) filters, an "N of M" count, *Clear filters* and a no-match state. | `replays.test.ts` (`filterReplayNotes`), `fixtures.test.ts`, live browser check |
 | Replays (viewer) | Local video playback (MP4/WebM/MKV/MOV) with speed, ±5 s, ±1 frame step, marker rail, marker add/remove saved to the note, an **A–B loop** (session-only, keys A/B/O), and a bundled **synthetic sample clip** (*Try the sample clip*) so the player can be tried without a recording. | `player.test.ts` (`loopRange`, `loopRewind`), `reports.test.ts`, content tests; in-app browser on 24 Dec 2026 (sample clip and local-file input): decode, play/pause, +1 frame, A–B loop wrap during live playback, −1 frame after pause, marker saved from the playhead — see ADR 0004 |
 | Progress | Elo trend graph (same green/red line as Home, with the same 7 days / 30 days / All range selector), rating stats, dimension progress and summary cards. **Patterns in your log**: the player's own logged drills and ranked sets grouped by local time of day (counts and win rate per bucket), and a comparison of ranked sets per week in weeks with logged drills against weeks with ranked sets only — shown only with at least two of each week type in the last eight, and labelled as a hint from the log, not evidence of cause. | `progress.test.ts`, `habits.test.ts` (`timeOfDayPatterns`, `practiceOutcomeHint`), `coach.test.ts`, `ranks.test.ts`, `brawlhalla.test.ts`, live browser check |
 | Library | Provenance-first articles, legend roster with official portrait PNGs and base stats, **legend cards** (open a legend for a game-style card with portrait, weapon icon PNGs and 10-block stat bars; *Save card as PNG* draws a 1000×600 image on a local canvas; compare two legends’ stats and shared weapons; *Roll a legend*, optionally narrowed to one weapon, never repeating the open legend). Roster, weapons and portraits checked against the live API and CMS with `scripts/verify-roster.mjs`. Weapons are roster tags with official glyphs; file-type capability registry. | `content.test.ts` |
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
-| Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
-| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Lab, Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and five practice guides (training mode, replay review, screen and controls, session structure, observation procedure — 7, 7, 7, 6 and 6 sections) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 5 practice guides (3 `community`, 2 `authored`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.13`. | `content.test.ts` |
-| Docs | Nine ADRs, content policy, [Forge simulator notes](FORGE_SIMULATOR.md), [Bifrost integration notes](BIFROST_INTEGRATION.md), [measurement pipeline notes](MEASUREMENT_PIPELINE.md), a [file-type capability page](file-types.md) generated from the registry by `scripts/write-file-types-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated page checked by `content.test.ts`; relative link check run on 25 Dec 2026 (161 links in 38 Markdown files, 0 broken) |
+| Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets, event debriefs, reminders and goals; JSON Lines event log; `.ics` calendar, one-way with no alarms), backup/restore with a confirm-first preview that shows the checksum (also named in the export confirmation), **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
+| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Lab, Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and five practice guides (training mode, replay review, screen and controls, session structure, observation procedure — 7, 7, 7, 6 and 6 sections) rendered from typed content. A *Search this page* box filters the page, every guide section and the FAQ on-device (every typed word must match); matches show a snippet and a jump link that opens the section or FAQ answer. | `content.test.ts`, preview |
+| Offline shell (web) | Production build ships `manifest.webmanifest`, authored shield icons (`public/icons/`, generated by `scripts/gen-app-icon.mjs` plus a hand-written SVG) and a shell-only service worker (`public/sw.js`, registered only in production over http(s)): same-origin GET shell responses are cached with a network-first navigation fallback, older `sage-forge-shell-*` caches are removed on activate, `api.brawlhalla.com` is never intercepted or cached, and there is no push, sync or analytics code (ADR 0010). Not yet exercised in a browser run. | production build; `sw.js` reviewed by hand |
+| Content | 20 drills, 5 bot gates, 8 library articles, 5 practice guides (3 `community`, 2 `authored`), 49 legends, 14 weapons, 114 file types and a 40-signature inspection table (34 `inspect-header`, 6 `refuse-run`) in 10 families — each with provenance. Content version `3.0.0-remake.14`. | `content.test.ts` |
+| Docs | Ten ADRs, content policy, [content authoring checklist](content-authoring-checklist.md), [Forge simulator notes](FORGE_SIMULATOR.md), [Bifrost integration notes](BIFROST_INTEGRATION.md), [measurement pipeline notes](MEASUREMENT_PIPELINE.md), a [file-type capability page](file-types.md) and a [file-signature inspection page](file-signatures.md) generated from their tables by `scripts/write-file-types-doc.mjs` and `scripts/write-signatures-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [remaining backlog](remaining-backlog.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated pages checked by `content.test.ts`; relative link check run on 25 Dec 2026 (42 Markdown files, 208 relative links, 0 broken) |
 | Sidecar contract | Stdlib-only Python stub printing its capability manifest, plus one by-hand measurement-extractor prototype (`extractor.py`, ADR 0009): colour-mask box fitting, centroid tracking and a self-check over synthetic PPM frames, with a stubbed damage-readout OCR step and no dependencies. Never started by the app. Synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts`; `python services/sidecar-python/extractor.py --selftest` (8 checks, synthetic 64×48 PPM frames) |
 
-Current automated check: **368 tests in 28 files** (293 before this release plus
-`fg.test.ts`, `mechanics.test.ts`, `sim.test.ts`, `training.test.ts`,
-`bifrost.test.ts`, `fileSignatures.test.ts`), TypeScript checks for
-core and web, and a production Vite build. GitHub Actions `CI`
+Current automated check: **436 tests in 31 files** (368 before `3.0.0-remake.14`
+plus `ics.test.ts`, `planshare.test.ts` and `headerProbes.test.ts`), TypeScript
+checks for core and web, and a production Vite build. GitHub Actions `CI`
 (`.github/workflows/ci.yml`) runs the same check on Node 20 (job `web`) and
 `cargo check` for the Tauri shell on Ubuntu (job `desktop`); first green run
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.13`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.14`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -86,12 +86,22 @@ shows a "sync again after more sets" note instead of a line.
   60 fps Play rate in a visible browser, a screenshot of the canvas drawing
   (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE` for a hidden tab), the native file
   picker dialog, and any real Bifrost export or real AVI file — the readers
-  were exercised with synthetic bytes only.
+  were exercised with synthetic bytes only. The `.14` expansion — the 40-signature
+   table, 21 text kinds and 13 header probes — is covered by tests on synthetic
+   bytes and was not re-run in a browser.
+- **Installed shell and offline behaviour (R87).** The manifest, icons and
+   service worker ship in the production build and the worker was reviewed by
+   hand, but installing the PWA, going offline and the navigation fallback were
+   not exercised in a browser run.
 - **Downloaded export contents.** Export buttons and their notices are checked
   in the preview; the bytes of the downloaded files are checked through the
   pure builders in `reports.test.ts`, not by opening the downloads in a
-  spreadsheet. The same applies to the Review tab's *Export sidecar* button and
-  its file-picker-based *Import sidecar* field.
+  spreadsheet or importing the `.ics` file into a calendar app. The same applies
+  to the Review tab's *Export sidecar*, *Export all notes* and multi-file
+  import field, and to the week-plan share prefill and preview: the builders and
+  parsers are tested (`reports.test.ts`, `ics.test.ts`, `planshare.test.ts`,
+  `replays.test.ts`), the buttons and preview were not exercised in a browser
+  in this release.
 - **Tracker UI against the live API from a browser.** The v1 endpoints, request
   URLs and response parsers were exercised against the live public API from
   this workspace on 24 Dec 2026 (player ID lookup, bad-ID message and the
@@ -119,9 +129,12 @@ Ordered roughly by value for a player.
    (ADR 0009). Not started by the app, no dependencies. Anything more — a vision
    package, damage OCR, video frame decoding — needs a written proposal first.
    Logic stays in core (ADR 0002).
-4. **Work through the [recommendations register](recommendations.md).** 100
-   candidate additions in ten areas, each with a size estimate and its boundary
-   note; pick by value, not by order.
+4. **Work through the [recommendations register](recommendations.md) and the
+   [remaining backlog](remaining-backlog.md).** The register holds 100 candidate
+   additions in ten areas; the backlog classifies every open one as buildable
+   now (56), owner-gated (12) or closed by rule, and lists what the owner needs
+   to provide (real Bifrost and AVI files, a capture decision, a dependency
+   decision, a Rust machine). Pick by value, not by order.
 
 Done since the last revision of this page: the weekly calendar and in-app
 reminders, the tournament/event debriefs, the Help view with two community
@@ -276,6 +289,41 @@ links in 38 files; in-app browser run of the Lab in a hidden tab (see the Lab
 row and the unverified list above); `npm run typecheck -w @sage-forge/content`
 still fails on its pre-existing Node-type errors in `content.test.ts` and is
 not part of `npm run check`.
+
+Release pass (25 Dec 2026, `3.0.0-remake.14`): the follow-through batch under
+[ADR 0010](decisions/0010-signature-inspection-and-share-formats.md) closed the
+register items that had been waiting on the `.13` contracts. The signature
+inspector became data: `packages/content/data/file-signatures.json` holds 40
+signatures in 10 families (34 `inspect-header`, 6 `refuse-run`), text heads are
+classified into 21 kinds (PEM and shebang scripts refused) and
+`packages/core/src/headerProbes.ts` probes headers for 13 formats (AVI, MP4,
+WebM, FLV, PNG, JPEG, WebP, BMP, TIFF, WAV, FLAC, Ogg, MP3) without decoding
+payloads; [`docs/file-signatures.md`](file-signatures.md) is generated from the
+table by `scripts/write-signatures-doc.mjs` and checked by `content.test.ts`.
+`packages/core/src/ics.ts` builds a one-way `text/calendar` export of plan days
+and reminders (floating local times, weekly `RRULE`, folded at 75 octets, **no
+`VALARM`**) — R34. `packages/core/src/planshare.ts` builds and validates the
+`sage-forge-week-plan` v1 JSON file and its plain-text summary — R39, R100 —
+shown on Progress → *Weekly calendar* with a read-only preview. `replays.ts`
+gained the `sage-forge-replay-notes` v1 bundle (`buildNoteBundle`,
+`parseNoteBundle`, 2000-note cap, duplicate ids refused) and the Review tab
+exports all notes and imports several sidecars or bundles at once — R25, R67.
+`reports.ts` gained reminders and goals CSV exports — R48 — and the backup
+checksum (`BackupSummary.checksum`) is shown in the export confirmation and the
+restore preview — R68. Help gained on-device search over the page, guides and
+FAQ — R94. The web build now ships `manifest.webmanifest`, authored shield icons
+and a shell-only service worker (`apps/web/public/sw.js`, same-origin GET only,
+never `api.brawlhalla.com`, no push or sync) — R87. The file-type registry
+gained `.ics` as export-only (114 types, 4 export) and
+[`docs/file-types.md`](file-types.md) was regenerated. New docs: the
+[content authoring checklist](content-authoring-checklist.md) (R58), ADR 0010 and
+the [remaining backlog](remaining-backlog.md). No state-schema change. Content
+data changed (signature table, registry), so `CONTENT_VERSION` moved with the
+release. Verification: `npm run check` green with 436 tests in 31 files;
+generated-page checks pass; `extractor.py --selftest` 8/8; link check
+(42 Markdown files, 208 relative links, 0 broken); in-app browser run NOT RUN because the browser tool was
+not connected in this session — the new UI is covered by typecheck, build and
+the pure core tests only.
 
 ## Deliberately out of scope
 

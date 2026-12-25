@@ -306,6 +306,7 @@ describe('backup', () => {
         exportedAt: at(24).toISOString(),
         appVersion: '3.0.0-remake.7',
         backupVersion: 1,
+        checksum: expect.stringMatching(/^[0-9a-f]{8}-\d+$/),
         schemaVersion: 3,
         migrated: false,
         warning: null,

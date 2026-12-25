@@ -13,7 +13,7 @@ must follow. Decisions that shaped it: [ADR 0002](decisions/0002-pure-core-and-c
 
 | Status | UI label | Use it for | Never use it for |
 | --- | --- | --- | --- |
-| `authored` | Forge-authored | Training design, coaching questions, drill structure, product policy (including the file-type registry and the file-type policy). Written for Forge; true by construction, not by measurement. | Anything presented as a game fact or a measured value. |
+| `authored` | Forge-authored | Training design, coaching questions, drill structure, product policy (including the file-type registry, the file-type policy and the file-signature inspection table). Written for Forge; true by construction, not by measurement. | Anything presented as a game fact or a measured value. |
 | `community` | Community knowledge | Roster or convention details that are widely used but not confirmed by an official source — e.g. the two authored weapon tags Battle Boots and Chakram, and community-maintained rank cutoffs. | Data that an official API returned. |
 | `verified` | Verified | Values taken from a named source on a stated date and reproducible: legend names, weapon pairs and base stats from the Brawlhalla Developer API static legend list (2026-12-24); weapon rows the API confirms. | Anything inferred, averaged or remembered. "Verified" means verified against that source on that date, not verified by play-testing. |
 | `deprecated` | Deprecated | Content kept only for migration or history; must not be shown as current advice. No bundled entry currently uses it. | Hiding an error — fix or remove the entry instead. |
@@ -49,9 +49,10 @@ provenance field or uses a status outside the vocabulary.
 | Practice guides | 5 (3 `community`, 2 `authored`) | `community` / `authored` | *Training mode* and *Replay review* are generalised from Brawl Academy community guides; *Screen and controls* documents in-game menus from the Brawlhalla Wiki Settings/Controls pages (read 2026-12-24) plus community preferences and says to check the current menu; *Session structure* and *Observation procedure* are Forge-authored training method. The observation procedure explains how to measure a move in Training Mode and bundles no frame numbers or damage values. No weapon-use, legend-specific or frame-data claims. | 2026-12-24 |
 | Legends | 49 | `verified` | Brawlhalla Developer API static legend list: names, weapon pairs, base stats (strength / dexterity / defense / speed, 0–10). `RANDOM` is excluded. | 2026-12-24 |
 | Weapons | 14 (12 API-confirmed, 2 `community` tags) | `verified` / `community` | Icon glyphs for the 12 API-confirmed weapons are the official in-game artwork from the Brawlhalla Wiki (Fandom). | 2026-12-24 |
-| File-type registry | 113 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
+| File-type registry | 114 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
+| File-signature table | 40 signatures in 10 families (34 `inspect-header`, 6 `refuse-run`) | `authored` | Forge-authored inspection table (ADR 0010): magic bytes, container framing and text heuristics from the public format specifications. Never changes a file-type registry level. | — |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.13`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.14`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 
@@ -82,12 +83,34 @@ Brawlhalla's terms first.
   stored or written) or `blocked` (refused by design: executables, scripts,
   model pickles, key material, encrypted blobs and packet captures).
 - The registry is policy, not a loader: no code path opens a file because it is
-  listed. Current counts: 1 import-export, 3 export, 4 viewer, 3 filename-only,
-  81 catalogued, 21 blocked (113 total).
+  listed. Current counts: 1 import-export, 4 export, 4 viewer, 3 filename-only,
+  81 catalogued, 21 blocked (114 total). `.ics` is export-only: Forge writes a
+  one-way calendar file with no alarms and never imports it.
 - The human-readable list is [`docs/file-types.md`](file-types.md), generated
   from the registry by `scripts/write-file-types-doc.mjs`; `content.test.ts`
   fails if the page and the registry disagree. Do not edit it by hand.
 - Full list and reasoning: [ADR 0005](decisions/0005-file-type-registry-and-exports.md).
+
+## Signature inspection policy (ADR 0010)
+
+- The Lab's file-signature inspector uses its own table,
+  `packages/content/data/file-signatures.json`: **40 signatures in 10 families**
+  — 34 `inspect-header` and 6 `refuse-run` (ELF, Mach-O, PE, PEM, pickle, WASM).
+  A signature says what a file claims to be from its leading bytes and nothing
+  more; the extension is a hint and never decides a match.
+- Text heads are classified into **21 kinds** in
+  `packages/core/src/fileSignatures.ts`; PEM blocks and shebang scripts are
+  refused (`refuse-run`). Nothing classified as text is imported or evaluated by
+  the inspector.
+- Header probes (`packages/core/src/headerProbes.ts`) read dimensions, frame
+  rate, duration or sample rate for **13 formats** from the bytes already in
+  memory. No pixel, audio or video payload is decoded; a probe result is an
+  on-screen observation and is never stored.
+- Matching a signature never changes a level in the file-type registry above,
+  and a `refuse-run` row is never opened, parsed, executed, loaded or stored.
+- The human-readable list is [`docs/file-signatures.md`](file-signatures.md),
+  generated from the table by `scripts/write-signatures-doc.mjs`; `content.test.ts`
+  fails if the page and the table disagree. Do not edit it by hand.
 
 ## Hard boundaries
 
@@ -117,6 +140,9 @@ Brawlhalla's terms first.
 
 ## Adding or changing content
 
+The step-by-step routine, with tick boxes per content type, is
+[`docs/content-authoring-checklist.md`](content-authoring-checklist.md). In short:
+
 1. Pick the status honestly and write every provenance field, including
    `limitations`.
 2. If the claim depends on a patch, say so in `patchScope` and do not bundle it
@@ -124,5 +150,7 @@ Brawlhalla's terms first.
 3. Keep authored content free of personal data and of the hard boundaries above.
 4. Bump `CONTENT_VERSION`, update `CONTENT_PATCH_SCOPE` if the bundle-level
    statement changed, and run `npm run check`.
-5. If the change touches the registry, update the counts and assertions in
-   `packages/content/test/content.test.ts` and ADR 0005.
+5. If the change touches the registry or the signature table, update the
+   counts and assertions in `packages/content/test/content.test.ts`, the ADR
+   (0005 or 0010) and regenerate the page with the matching `scripts/write-*-doc.mjs`
+   script.

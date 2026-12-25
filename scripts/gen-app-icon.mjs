@@ -6,6 +6,8 @@
  *
  * Output:
  *   apps/desktop/src-tauri/icons/icon.png   (512×512 app icon source for `tauri icon`)
+ *   apps/web/public/icons/icon-512.png      (PWA manifest icon)
+ *   apps/web/public/icons/icon-192.png      (PWA manifest icon)
  *
  * No dependencies: a tiny analytic rasteriser + PNG encoder on top of node:zlib.
  * Rank banners and weapon icons in apps/web/public are official Brawlhalla
@@ -189,8 +191,7 @@ function crestSample(x, y, color, opts) {
 /* Rasterise                                                           */
 /* ------------------------------------------------------------------ */
 
-function renderIcon() {
-  const SIZE = 512;
+function renderIcon(SIZE = 512) {
   const SS = 3;
   const bgTop = hex('#23232e');
   const bgBottom = hex('#101016');
@@ -254,8 +255,15 @@ function renderIcon() {
 /* ------------------------------------------------------------------ */
 
 const iconsDir = join(ROOT, 'apps/desktop/src-tauri/icons');
+const webIconsDir = join(ROOT, 'apps/web/public/icons');
 mkdirSync(iconsDir, { recursive: true });
-const icon = renderIcon();
-const iconFile = join(iconsDir, 'icon.png');
-writeFileSync(iconFile, encodePng(icon.size, icon.size, icon.data));
-console.log(`wrote ${iconFile}`);
+mkdirSync(webIconsDir, { recursive: true });
+for (const [file, size] of [
+  [join(iconsDir, 'icon.png'), 512],
+  [join(webIconsDir, 'icon-512.png'), 512],
+  [join(webIconsDir, 'icon-192.png'), 192],
+]) {
+  const icon = renderIcon(size);
+  writeFileSync(file, encodePng(icon.size, icon.size, icon.data));
+  console.log(`wrote ${file}`);
+}

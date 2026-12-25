@@ -229,6 +229,66 @@ export function parseSidecar(input: string | unknown): Parsed<ReplaySidecar> {
 }
 
 /* ------------------------------------------------------------------ */
+/* All-notes bundle (R25: move every note in one file)                 */
+/* ------------------------------------------------------------------ */
+
+export const BUNDLE_FORMAT = 'sage-forge-replay-notes';
+export const BUNDLE_VERSION = 1;
+export const BUNDLE_MAX_NOTES = 2000;
+
+/**
+ * One `.forge.json` file holding the whole replay-note collection. Written by Forge
+ * for moving notes between devices; import keeps existing notes and adds or replaces
+ * by note id, with the same format/version checks as a single sidecar.
+ */
+export interface ReplayNoteBundle {
+  format: typeof BUNDLE_FORMAT;
+  version: number;
+  exportedAt: string;
+  notes: ReplayNote[];
+}
+
+export function buildNoteBundle(notes: readonly ReplayNote[], now: Date): ReplayNoteBundle {
+  return { format: BUNDLE_FORMAT, version: BUNDLE_VERSION, exportedAt: now.toISOString(), notes: notes.map((n) => ({ ...n, tags: [...n.tags], markers: n.markers.map((m) => ({ ...m })) })) };
+}
+
+/** Parse and validate a whole-notes bundle from text or an already-parsed object. */
+export function parseNoteBundle(input: string | unknown): Parsed<ReplayNoteBundle> {
+  let raw: unknown = input;
+  if (typeof input === 'string') {
+    try {
+      raw = JSON.parse(input) as unknown;
+    } catch {
+      return { ok: false, error: 'Not valid JSON.' };
+    }
+  }
+  if (!isRecord(raw)) return { ok: false, error: 'Note bundle must be a JSON object.' };
+  if (raw.format !== BUNDLE_FORMAT) return { ok: false, error: 'Not a SAGE FORGE replay-notes bundle (format mismatch).' };
+  if (typeof raw.version !== 'number' || !Number.isInteger(raw.version) || raw.version < 1) {
+    return { ok: false, error: 'Bundle version is missing or invalid.' };
+  }
+  if (raw.version > BUNDLE_VERSION) {
+    return { ok: false, error: `Bundle version ${raw.version} was written by a newer Forge. Update the app before importing it.` };
+  }
+  if (typeof raw.exportedAt !== 'string') return { ok: false, error: 'Bundle exportedAt is missing.' };
+  if (!Array.isArray(raw.notes)) return { ok: false, error: 'Bundle notes must be a list.' };
+  if (raw.notes.length > BUNDLE_MAX_NOTES) return { ok: false, error: `Bundle holds more than ${BUNDLE_MAX_NOTES} notes; split it into smaller files.` };
+  const notes: ReplayNote[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < raw.notes.length; i += 1) {
+    const note = parseNote(raw.notes[i]);
+    if (!note.ok) return { ok: false, error: `Invalid note at notes[${i}]: ${note.error}` };
+    if (seen.has(note.value.id)) return { ok: false, error: `Invalid note at notes[${i}]: duplicate note id "${note.value.id}"` };
+    seen.add(note.value.id);
+    notes.push(note.value);
+  }
+  return {
+    ok: true,
+    value: { format: BUNDLE_FORMAT, version: raw.version, exportedAt: raw.exportedAt, notes },
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Finding a note in a long list                                       */
 /* ------------------------------------------------------------------ */
 

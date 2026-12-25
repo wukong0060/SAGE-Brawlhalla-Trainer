@@ -3,21 +3,32 @@ import {
   DIMENSION_LABELS,
   REMINDER_REPEAT_LABELS,
   addDays,
+  buildPlanShare,
+  buildPlanShareJson,
   isReminderDoneOn,
   localDateKey,
+  parsePlanShare,
+  planShareText,
   remindersForDate,
   startOfWeek,
   validateReminder,
   weekOverview,
+  type PlanShareParseResult,
   type ReminderRepeat,
 } from '@sage-forge/core';
 import { DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import { Button, Card, Field, Pill } from '../shared/ui';
 import { IconCalendar, IconChevronRight } from '../shared/icons';
-import { dateKeyLabel, formatMinutes, pluralize, weekdayShort } from '../shared/format';
+import { dateKeyLabel, downloadTextFile, formatMinutes, pluralize, weekdayShort } from '../shared/format';
 
 const MINUTES = minutesByDrill();
+const DRILL_BY_ID = new Map(DRILLS.map((d) => [d.id, d]));
+
+interface PlanImportView {
+  fileName: string;
+  result: PlanShareParseResult;
+}
 
 function shiftWeek(anchor: Date, weeks: number): Date {
   const start = startOfWeek(anchor);
@@ -41,6 +52,25 @@ export function WeekCalendarCard() {
   const [weekOffset, setWeekOffset] = useState(0);
   const anchor = useMemo(() => shiftWeek(now, weekOffset), [now, weekOffset]);
   const overview = useMemo(() => weekOverview(state, DRILLS, anchor, MINUTES), [state, anchor]);
+  const share = useMemo(() => buildPlanShare(state, DRILLS, anchor), [state, anchor]);
+  const shareText = useMemo(() => planShareText(share, DRILLS), [share]);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const [planImport, setPlanImport] = useState<PlanImportView | null>(null);
+
+  const copyShare = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setShareNote('Plan text copied to the clipboard.');
+    } catch {
+      setShareNote('Copying is not available here — select the text in the box and copy it by hand.');
+    }
+  };
+
+  const downloadShare = () => {
+    const fileName = `sage-forge-week-plan-${share.weekStart}.json`;
+    downloadTextFile(fileName, buildPlanShareJson(share), 'application/json');
+    setShareNote(`Plan file downloaded as ${fileName}.`);
+  };
 
   const [label, setLabel] = useState('');
   const [date, setDate] = useState(todayKey);
@@ -255,6 +285,96 @@ export function WeekCalendarCard() {
           </div>
         )}
       </div>
+
+      <details className="cal-share" style={{ marginTop: 16 }}>
+        <summary className="label" style={{ cursor: 'pointer' }}>
+          Share this week (text summary or small JSON file)
+        </summary>
+        <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+          <p className="small muted" style={{ margin: 0 }}>
+            A share holds only this week’s focus areas and drill ids — no player card, logs, notes or ratings. Paste the text into a chat, or send the small
+            JSON file; whoever previews it sees a read-only week and their own plan is not changed. Nothing is uploaded by Forge.
+          </p>
+          <label className="label" htmlFor="cal-share-text">
+            Text summary for this week
+          </label>
+          <textarea id="cal-share-text" className="input mono" rows={9} readOnly value={shareText} />
+          <div className="row" style={{ flexWrap: 'wrap' }}>
+            <Button variant="ghost" size="sm" onClick={() => void copyShare()}>
+              Copy text
+            </Button>
+            <Button variant="ghost" size="sm" onClick={downloadShare}>
+              Download plan (.json)
+            </Button>
+          </div>
+          {shareNote && (
+            <p className="small muted" role="status" style={{ margin: 0 }}>
+              {shareNote}
+            </p>
+          )}
+          <Field
+            label="Preview a shared week plan (.json)"
+            htmlFor="cal-plan-import"
+            hint="Read-only preview: nothing is applied, and your own plan, drills and saved data are not changed."
+          >
+            <input
+              id="cal-plan-import"
+              className="input"
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void file.text().then((text) => setPlanImport({ fileName: file.name, result: parsePlanShare(text, DRILLS) }));
+                e.target.value = '';
+              }}
+            />
+          </Field>
+          {planImport && planImport.result.ok && (
+            <div className="banner banner-info" role="region" aria-label="Shared plan preview">
+              <div className="stack" style={{ gap: 6 }}>
+                <div>
+                  <strong>Shared plan:</strong> {planImport.fileName} · {planImport.result.value.share.weekStart} to {planImport.result.value.share.weekEnd} ·{' '}
+                  {pluralize(planImport.result.value.share.days.length, 'planned day')}
+                </div>
+                {planImport.result.value.share.days.map((day) => (
+                  <div key={day.date} className="small">
+                    <strong>
+                      {weekdayShort(day.date)} {day.date} — {DIMENSION_LABELS[day.focus]}
+                    </strong>
+                    :{' '}
+                    {day.drillIds
+                      .map((id) => {
+                        const drill = DRILL_BY_ID.get(id);
+                        return drill ? `${drill.title} (${drill.minutes} min)` : id;
+                      })
+                      .join(', ')}
+                  </div>
+                ))}
+                {planImport.result.value.share.days.length === 0 && <div className="small">No planned days in this share.</div>}
+                {planImport.result.value.unknownDrillIds.length > 0 && (
+                  <div className="small">
+                    Not in this drill library, so skipped: {planImport.result.value.unknownDrillIds.join(', ')}.
+                  </div>
+                )}
+                {planImport.result.value.droppedDates.length > 0 && (
+                  <div className="small">Left out because no known drills were listed: {planImport.result.value.droppedDates.join(', ')}.</div>
+                )}
+                {planImport.result.value.warnings.map((w, i) => (
+                  <div key={i} className="small">
+                    {w}
+                  </div>
+                ))}
+                <div className="small muted">Read-only preview. Your own plan and saved data were not changed.</div>
+              </div>
+            </div>
+          )}
+          {planImport && !planImport.result.ok && (
+            <div className="error-text" role="alert">
+              Could not read a plan from {planImport.fileName}: {planImport.result.error}
+            </div>
+          )}
+        </div>
+      </details>
     </Card>
   );
 }

@@ -8,12 +8,12 @@ Brawlhalla public-API requests the player starts themselves.
 ## Read first
 
 - `README.md` — product, data sources, file-type policy, saved data.
-- `docs/decisions/` — ADRs 0001–0009. They are binding constraints, not history.
+- `docs/decisions/` — ADRs 0001–0010. They are binding constraints, not history.
 - `docs/content-policy.md` — the evidence vocabulary and content rules.
 - `docs/roadmap.md` — honest status ledger (shipped / unverified / out of scope).
 - `docs/plans/` and `docs/research/` — background archive from earlier planning
   and research. Reference only: each plan carries a status; what is built is
-  recorded there and in ADRs 0008/0009, the rest still conflicts with ADR
+  recorded there and in ADRs 0008–0010, the rest still conflicts with ADR
   0004/0005/0006, and nothing there is adopted content or an instruction.
 
 ## Non-negotiables
@@ -43,9 +43,15 @@ Brawlhalla public-API requests the player starts themselves.
   closed. The Replay viewer plays ordinary local video files through an object
   URL; nothing is copied into Forge storage.
 - Never open, run, convert or store catalogued or blocked file types (ADR 0005).
-  The Lab's file-signature inspector (ADR 0009) reads only the header bytes of a
-  user-picked file, refuses executables, plugins, pickles and PEM files by name,
-  and does not change any registry level.
+  The Lab's file-signature inspector (ADR 0009, ADR 0010) matches the
+  data-driven table of 40 signatures and 21 text kinds against the leading bytes
+  of a user-picked file, refuses executables, plugins, pickles, PEM material and
+  shebang scripts by name, reads header fields for 13 formats only, and does not
+  change any registry level. Change the table, never the rule: `refuse-run`
+  formats stay refused, and formats without magic bytes are not guessed.
+- The web shell's service worker caches the app's own same-origin shell only
+  (ADR 0010): never intercept or cache `api.brawlhalla.com`, and never add push,
+  background sync, periodic sync or analytics code.
 - Brawlhalla stays the authoritative game runtime: no process-memory access,
   input injection, anti-cheat bypass or ranked automation.
 - The desktop shell keeps `core:default` only — no filesystem, shell or HTTP
@@ -56,14 +62,20 @@ Brawlhalla public-API requests the player starts themselves.
   and retrieval date for any new asset instead of guessing.
 - No secrets, tokens, personal recordings or player identifiers in commits or
   prompts. `.gitignore` excludes `*.replay` except synthetic fixtures.
-- Changing a shared format (backup envelope, `.forge.json` sidecar, export
-  columns, state schema) needs a version bump and tests on both sides.
+- Changing a shared format (backup envelope, `.forge.json` sidecar, notes
+  bundle `sage-forge-replay-notes`, week plan `sage-forge-week-plan`, iCalendar
+  output, export columns, state schema) needs a version bump and tests on both
+  sides. Week-plan and bundle imports are validated and never touch saved state
+  until the player confirms; `.ics` exports carry no `VALARM`.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (368 tests in 28 files) +
+- `npm run check` — typecheck (core + web) + Vitest (436 tests in 31 files) +
   production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
   has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
+- `node scripts/write-file-types-doc.mjs --check` and
+  `node scripts/write-signatures-doc.mjs --check` — the generated registry and
+  signature pages match their tables (also enforced by `content.test.ts`).
 - `python3 services/sidecar-python/sidecar.py --manifest` — the stub prints its
   JSON capability manifest (stdlib only, never started by the app).
 - `python services/sidecar-python/extractor.py --selftest` — the extractor

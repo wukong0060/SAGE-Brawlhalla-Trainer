@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react';
 import {
+  BUNDLE_FORMAT,
   DIMENSIONS,
   DIMENSION_LABELS,
   MARKER_TAG_LABELS,
   MARKER_TAGS,
+  buildNoteBundle,
   classifyReplayFile,
   defaultIdFactory,
+  exportDateStamp,
   filterReplayNotes,
   markerAtLabel,
   parseMarkerTime,
+  parseNoteBundle,
   parseSidecar,
   validateReplayNoteDraft,
   type Dimension,
@@ -43,6 +47,7 @@ export function Review() {
   const [markers, setMarkers] = useState<MarkerDraft[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [tagFilter, setTagFilter] = useState<Dimension | 'all'>('all');
   const [rangeFilter, setRangeFilter] = useState<ReplayNoteRange>('all');
@@ -108,15 +113,48 @@ export function Review() {
 
   const formatInfo = replayFileName.trim() ? classifyReplayFile(replayFileName.trim()) : null;
 
-  const importSidecar = async (file: File) => {
-    const text = await file.text();
-    const parsed = parseSidecar(text);
-    if (!parsed.ok) {
-      setNotice(`Could not import: ${parsed.error}`);
-      return;
+  /** One or more sidecars, or whole-notes bundles: every valid note is added or replaced by id; everything else is reported. */
+  const importFiles = async (files: File[]) => {
+    const imported: string[] = [];
+    const failed: string[] = [];
+    for (const file of files) {
+      const text = await file.text();
+      let raw: unknown;
+      try {
+        raw = JSON.parse(text) as unknown;
+      } catch {
+        failed.push(`${file.name}: Not valid JSON.`);
+        continue;
+      }
+      const isBundle = typeof raw === 'object' && raw !== null && !Array.isArray(raw) && (raw as Record<string, unknown>).format === BUNDLE_FORMAT;
+      if (isBundle) {
+        const bundle = parseNoteBundle(raw);
+        if (!bundle.ok) {
+          failed.push(`${file.name}: ${bundle.error}`);
+          continue;
+        }
+        for (const n of bundle.value.notes) saveReplayNote(n);
+        imported.push(`${pluralize(bundle.value.notes.length, 'note')} from ${file.name}`);
+      } else {
+        const parsed = parseSidecar(raw);
+        if (!parsed.ok) {
+          failed.push(`${file.name}: ${parsed.error}`);
+          continue;
+        }
+        saveReplayNote(parsed.value.note);
+        imported.push(`“${parsed.value.note.title}”`);
+      }
     }
-    saveReplayNote(parsed.value.note);
-    setNotice(`Imported “${parsed.value.note.title}”.`);
+    setImportErrors(failed);
+    if (imported.length > 0) setNotice(`Imported ${imported.join('; ')}. Existing notes were kept.`);
+    else setNotice('Nothing was imported.');
+  };
+
+  const exportAllNotes = () => {
+    const now = new Date();
+    const fileName = `sage-forge-replay-notes-${exportDateStamp(now)}.forge.json`;
+    downloadTextFile(fileName, JSON.stringify(buildNoteBundle(notes, now), null, 2));
+    setNotice(`Exported ${pluralize(notes.length, 'note')} as ${fileName}.`);
   };
 
   const tagOptions = useMemo(() => DIMENSIONS.map((d) => ({ id: d, label: DIMENSION_LABELS[d] })), []);
@@ -351,19 +389,41 @@ export function Review() {
         )}
 
         <hr className="divider" style={{ margin: '16px 0' }} />
-        <Field label="Import a .forge.json sidecar" htmlFor="rv-import" hint="Adds the note from the file. Your current notes are kept.">
-          <input
-            id="rv-import"
-            className="input"
-            type="file"
-            accept=".json,application/json"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void importSidecar(file);
-              e.target.value = '';
-            }}
-          />
-        </Field>
+        <div className="stack" style={{ gap: 8 }}>
+          {notes.length > 0 && (
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <Button variant="ghost" size="sm" onClick={exportAllNotes}>
+                Export all notes (.forge.json)
+              </Button>
+              <span className="small muted">One file with every note in this list, for moving them to another device.</span>
+            </div>
+          )}
+          <Field
+            label="Import .forge.json files"
+            htmlFor="rv-import"
+            hint="Pick one or more single-note sidecars or a whole-notes bundle. Existing notes are kept; a note with the same id is replaced."
+          >
+            <input
+              id="rv-import"
+              className="input"
+              type="file"
+              accept=".json,application/json"
+              multiple
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                if (files.length > 0) void importFiles(files);
+                e.target.value = '';
+              }}
+            />
+          </Field>
+          {importErrors.length > 0 && (
+            <div className="error-text" role="alert">
+              {importErrors.map((line, i) => (
+                <div key={i}>{line}</div>
+              ))}
+            </div>
+          )}
+        </div>
       </Card>
     </div>
   );

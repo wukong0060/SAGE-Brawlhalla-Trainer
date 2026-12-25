@@ -5,13 +5,16 @@ import {
   HURTBOX,
   MAX_DUMMY_SLOTS,
   POSITION_PRESETS,
-  classifyTextHead,
+  TEXT_KINDS,
   createLabConfig,
   createLabState,
-  detectFileSignature,
   frameMeterFromRecords,
+  ghostProfileFromRecording,
+  inspectLeadingBytes,
+  knownSignatures,
   labStep,
-  looksLikeText,
+  labStepVsGhost,
+  labStepVsProfile,
   moveTotalFrames,
   neutralInput,
   notationToFrames,
@@ -19,30 +22,47 @@ import {
   parseBifrostNotesIndex,
   parseBifrostStats,
   parseNumpad,
-  probeAvi,
+  probeHeader,
   replaceDummySlot,
+  restoreSnapshot,
   runTrial,
+  scriptedProfile,
+  takeSnapshot,
+  validateDrillPack,
+  validateDummyScript,
+  validateOpponentProfile,
+  validateSnapshot,
+  validateTrial,
   worldHitbox,
+  type FgDrillPack,
   type FgDummyScript,
   type FgFrameInput,
   type FgMoveRecord,
+  type FgOpponentProfile,
   type FgTrial,
   type FgTrialCondition,
+  type FileSignature,
+  type HeaderProbe,
   type LabConfig,
+  type LabSnapshot,
   type LabState,
   type PositionPresetName,
   type SimFighter,
   type SimState,
+  type TextKindInfo,
   type TrialResult,
 } from '@sage-forge/core';
+import { FILE_SIGNATURES, SIGNATURE_FAMILIES } from '@sage-forge/content';
 import { Card, Pill, Banner, Field, Button } from '../shared/ui';
 
 /**
  * The Lab: Forge's own practice simulator plus the Track B groundwork tools (notation
- * trial runner, frame meter, dummy options, Bifrost export readers and a file-signature
- * inspector). Everything runs on Forge's clearly-labelled model data for its own
- * original trainee character — never on Brawlhalla data, art or inputs. Nothing in the
- * Lab is saved to Forge storage and nothing is uploaded.
+ * trial runner, drill packs, frame meter, dummy options, ghost and scripted sparring
+ * partners, save states and rewind) and the Track A file inspector (binary signatures,
+ * text kinds, bounded header probes, Forge format loaders). Everything runs on Forge's
+ * clearly-labelled model data for its own original trainee character — never on
+ * Brawlhalla data, art or inputs. Nothing in the Lab is saved to Forge storage and
+ * nothing is uploaded.
  */
 
 const CANVAS_W = 704;
@@ -164,6 +184,10 @@ function inputToken(f: FgFrameInput): string {
   return s === '' ? '·' : s;
 }
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
 interface BuiltInTrial {
   id: string;
   title: string;
@@ -180,41 +204,238 @@ const BUILT_IN_TRIALS: BuiltInTrial[] = [
   { id: 'whiff-check', title: 'Neutral-range check', goal: 'Enter the input without getting hit.', notation: '5LP', windowFrames: 20, condition: 'no-whiff', preset: 'neutral' },
 ];
 
+type OpponentMode = 'dummy' | 'ghost' | 'scripted';
+
+const OPPONENT_MODES: OpponentMode[] = ['dummy', 'ghost', 'scripted'];
+
+const OPPONENT_MODE_LABELS: Record<OpponentMode, string> = {
+  dummy: 'Training dummy',
+  ghost: 'Ghost recording',
+  scripted: 'Scripted partner',
+};
+
+const TENDENCY_KEYS = ['approach', 'retreat', 'jump', 'attack', 'dodge'] as const;
+type TendencyKey = (typeof TENDENCY_KEYS)[number];
+
+const TENDENCY_LABELS: Record<TendencyKey, string> = {
+  approach: 'Approach',
+  retreat: 'Retreat',
+  jump: 'Jump',
+  attack: 'Attack',
+  dodge: 'Dodge',
+};
+
+const DEFAULT_TENDENCIES: Record<TendencyKey, number> = { approach: 0.4, retreat: 0.2, jump: 0.15, attack: 0.35, dodge: 0.1 };
+
+const SPEEDS = [1, 0.5, 0.25] as const;
+type LabSpeed = (typeof SPEEDS)[number];
+
+const GHOST_PROVENANCE = 'Forge-authored ghost of your own recorded Lab inputs; model data only.';
+const SCRIPTED_PROVENANCE = 'Forge-authored scripted partner for the Lab; model data only.';
+
+/* ------------------------------------------------------------------ */
+/* File inspector report                                               */
+/* ------------------------------------------------------------------ */
+
+const MAX_INSPECT_BYTES = 1_000_000;
+
+type ImportApply =
+  | { kind: 'trial'; trial: FgTrial }
+  | { kind: 'pack'; pack: FgDrillPack }
+  | { kind: 'dummy'; script: FgDummyScript }
+  | { kind: 'profile'; profile: FgOpponentProfile }
+  | { kind: 'snapshot'; snapshot: LabSnapshot };
+
 interface ImportReport {
   ok: boolean;
   lines: string[];
   errors: string[];
+  warnings: string[];
+  apply?: ImportApply;
 }
 
-function readBifrostFile(name: string, bytes: Uint8Array): ImportReport {
-  const errors: string[] = [];
-  if (bytes.length === 0) return { ok: false, lines: [], errors: ['The file is empty.'] };
-  if (!looksLikeText(bytes)) {
-    const sig = detectFileSignature(bytes);
-    if (!sig) return { ok: false, lines: [], errors: ['Unrecognised binary file — nothing was opened.'] };
-    if (sig.id === 'avi') {
-      const probe = probeAvi(bytes);
-      if (!probe.ok) return { ok: false, lines: [], errors: probe.errors };
-      const v = probe.value;
+function probeLines(p: HeaderProbe): string[] {
+  const lines: string[] = [];
+  if (p.width !== null && p.height !== null) {
+    lines.push(`${p.kind === 'image' ? 'Image' : 'Video'} header: ${p.width}×${p.height}${p.codec ? ` · ${p.codec}` : ''}`);
+  } else if (p.kind === 'video' && p.codec) {
+    lines.push(`Video container header read; no dimensions in the header bytes (codec id ${p.codec}).`);
+  }
+  if (p.sampleRate !== null || p.channels !== null) {
+    lines.push(
+      `Audio header: ${p.sampleRate !== null ? `${p.sampleRate} Hz` : 'sample rate not stored'}${p.channels !== null ? ` · ${p.channels} channel${p.channels === 1 ? '' : 's'}` : ''}${p.bitsPerSample !== null ? ` · ${p.bitsPerSample}-bit` : ''}${p.codec ? ` · ${p.codec}` : ''}`,
+    );
+  } else if (p.kind === 'audio' && p.codec) {
+    lines.push(`Audio header read (${p.codec}).`);
+  }
+  if (p.fps !== null) lines.push(`Frame rate from the header: ${p.fps} fps.`);
+  if (p.durationSeconds !== null) lines.push(`Duration from the header: ${p.durationSeconds} s.`);
+  for (const f of p.fields) lines.push(`${f.label}: ${f.value}`);
+  for (const n of p.notes) lines.push(n);
+  lines.push('Header fields were read from the first bytes only; no frames, pixels or audio were decoded.');
+  return lines;
+}
+
+function forgeReport(obj: Record<string, unknown>): ImportReport | null {
+  const invalid = (format: string, errors: string[]): ImportReport => ({
+    ok: false,
+    lines: [`The file claims ${format} but did not validate; nothing was loaded.`],
+    errors: errors.slice(0, 6),
+    warnings: [],
+  });
+  switch (obj.format) {
+    case 'forge.fg-trial.v1': {
+      const check = validateTrial(obj);
+      if (!check.ok) return invalid('forge.fg-trial.v1', check.errors);
+      const t = obj as unknown as FgTrial;
       return {
         ok: true,
         lines: [
-          `AVI header read (no frames decoded): ${v.width}×${v.height}, ${v.totalFrames} frames in the header`,
-          v.fps !== null ? `Frame rate: ${v.fps.toFixed(2)} fps (${v.microSecPerFrame} µs per frame)` : 'Frame rate: not stored in the header',
-          v.durationSeconds !== null ? `Duration from the header: ${v.durationSeconds.toFixed(1)} s` : 'Duration: not stored in the header',
-          `Provenance: ${v.provenance}`,
+          `Forge drill trial: ${t.title} — ${t.goal}`,
+          `Notation ${t.notation} · window ${t.windowFrames} frames · condition ${t.condition}`,
+          'Loaded into the Trial runner below; its fields can be edited there before running it.',
         ],
         errors: [],
+        warnings: [],
+        apply: { kind: 'trial', trial: t },
       };
     }
-    if (sig.disposition === 'refuse-run') {
-      return { ok: false, lines: [`Matched ${sig.label} (${sig.magic}) — refused: Forge never opens, runs or loads this kind of file.`], errors: [] };
+    case 'forge.fg-drill-pack.v1': {
+      const check = validateDrillPack(obj);
+      if (!check.ok) return invalid('forge.fg-drill-pack.v1', check.errors);
+      const p = obj as unknown as FgDrillPack;
+      return {
+        ok: true,
+        lines: [
+          `Forge drill pack: ${p.title} — ${p.trials.length} trial${p.trials.length === 1 ? '' : 's'} (${p.kind})`,
+          ...p.trials.slice(0, 6).map((t, i) => `${i + 1}. ${t.title} — ${t.notation} · ${t.condition} · ${t.windowFrames} frames`),
+          'Loaded into the Trial runner below.',
+        ],
+        errors: [],
+        warnings: [],
+        apply: { kind: 'pack', pack: p },
+      };
     }
-    return { ok: true, lines: [`Detected ${sig.label} (${sig.magic}, ${sig.family}). The Lab reads headers only for AVI; nothing else is opened.`], errors: [] };
+    case 'forge.fg-dummy-script.v1': {
+      const check = validateDummyScript(obj);
+      if (!check.ok) return invalid('forge.fg-dummy-script.v1', check.errors);
+      const s = obj as unknown as FgDummyScript;
+      const filled = s.recordedSlots.filter((slot) => slot.length > 0).length;
+      return {
+        ok: true,
+        lines: [
+          `Forge dummy script: ${s.label}`,
+          `Guard ${DUMMY_GUARD_LABELS[s.guard].toLowerCase()}${s.guard === 'random-guard' ? ` at ${Math.round(s.randomGuardChance * 100)}%` : ''} · playback ${s.playback ? 'on' : 'off'} · ${filled} recorded slot${filled === 1 ? '' : 's'} of ${s.recordedSlots.length}`,
+          'Loaded as the dummy script in the drill setup.',
+        ],
+        errors: [],
+        warnings: [],
+        apply: { kind: 'dummy', script: s },
+      };
+    }
+    case 'forge.fg-opponent-profile.v1': {
+      const check = validateOpponentProfile(obj);
+      if (!check.ok) return invalid('forge.fg-opponent-profile.v1', check.errors);
+      const p = obj as unknown as FgOpponentProfile;
+      const t = p.tendencies;
+      const tend = `Tendencies — approach ${t.approach}, retreat ${t.retreat}, jump ${t.jump}, attack ${t.attack}, dodge ${t.dodge}`;
+      if (p.kind === 'notes') {
+        return {
+          ok: true,
+          lines: [`Opponent notes profile: ${p.label}`, tend, 'Profiles of kind "notes" are reference only; nothing was loaded into the arena.'],
+          errors: [],
+          warnings: [],
+        };
+      }
+      if (p.kind === 'ghost') {
+        return {
+          ok: true,
+          lines: [`Ghost profile: ${p.label} — ${p.recordedFrames.length} recorded frame${p.recordedFrames.length === 1 ? '' : 's'}`, 'Loaded as the arena opponent in ghost mode.'],
+          errors: [],
+          warnings: [],
+          apply: { kind: 'profile', profile: p },
+        };
+      }
+      return {
+        ok: true,
+        lines: [`Scripted sparring-partner profile: ${p.label}`, tend, 'Loaded as the arena opponent in scripted mode.'],
+        errors: [],
+        warnings: [],
+        apply: { kind: 'profile', profile: p },
+      };
+    }
+    case 'forge.fg-lab-snapshot.v1': {
+      const check = validateSnapshot(obj);
+      if (!check.ok) return invalid('forge.fg-lab-snapshot.v1', check.errors);
+      const s = obj as unknown as LabSnapshot;
+      return {
+        ok: true,
+        lines: [`Forge Lab snapshot: ${s.label || 'untitled'} at frame ${s.sim.frame}`, 'Restored into the arena below.'],
+        errors: [],
+        warnings: [],
+        apply: { kind: 'snapshot', snapshot: s },
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * First-pass inspection of a picked file from its leading bytes (at most
+ * MAX_INSPECT_BYTES are passed in). Names the format from its signature or text head,
+ * refuses executables, plugins, pickles, PEM files and scripts, reads header fields
+ * where a probe exists, and loads Forge's own JSON formats or Bifrost exports.
+ * Nothing is executed, decoded further, stored or sent anywhere.
+ */
+function readPickedFile(name: string, bytes: Uint8Array, truncated: boolean): ImportReport {
+  const warnings: string[] = [];
+  if (bytes.length === 0) return { ok: false, lines: [], errors: ['The file is empty.'], warnings };
+  const insp = inspectLeadingBytes(name, bytes, FILE_SIGNATURES);
+  if (insp.extMismatch) warnings.push(insp.extMismatch);
+  if (truncated) warnings.push(`Only the first ${MAX_INSPECT_BYTES.toLocaleString('en-US')} bytes were read; header fields stored after that point are not shown.`);
+
+  if (insp.kind === 'binary') {
+    const sig = insp.format as FileSignature | null;
+    if (!sig) {
+      return { ok: false, lines: [], errors: ['Unrecognised binary: no signature in the table matched the first bytes, so nothing was opened.'], warnings };
+    }
+    const family = SIGNATURE_FAMILIES.find((f) => f.id === sig.family)?.label ?? sig.family;
+    if (insp.refused) {
+      return {
+        ok: false,
+        lines: [`${sig.label} — ${sig.magic} (${sig.container})`, `Refused by design: ${sig.reason}`, 'The Lab named the file from its first bytes and stopped there.'],
+        errors: [],
+        warnings,
+      };
+    }
+    const lines = [`Detected ${sig.label} — ${sig.magic} (${sig.container}, ${family})`];
+    const probe = probeHeader(sig.id, bytes);
+    if (probe) {
+      if (probe.ok) lines.push(...probeLines(probe.probe));
+      else {
+        lines.push('The signature matched, but its header fields could not be read from the bytes available.');
+        return { ok: false, lines, errors: probe.errors, warnings };
+      }
+    } else {
+      lines.push(sig.reason, 'No header probe exists for this format; only the leading bytes were inspected.');
+    }
+    lines.push('Nothing was imported, opened further or stored.');
+    return { ok: true, lines, errors: [], warnings };
   }
 
+  const info = insp.format as TextKindInfo;
+  if (insp.refused) {
+    return {
+      ok: false,
+      lines: [`${info.label} — refused by design`, `Refused: ${info.note}`, 'The Lab classified the first lines of text and stopped there.'],
+      errors: [],
+      warnings,
+    };
+  }
+  const head = insp.textKind;
   const text = new TextDecoder().decode(bytes);
-  const head = classifyTextHead(text);
+
   if (head === 'json') {
     const stats = parseBifrostStats(text);
     if (stats.ok) {
@@ -227,6 +448,7 @@ function readBifrostFile(name: string, bytes: Uint8Array): ImportReport {
           `Provenance: ${s.provenance}`,
         ],
         errors: [],
+        warnings,
       };
     }
     const notes = parseBifrostNotesIndex(text);
@@ -240,9 +462,29 @@ function readBifrostFile(name: string, bytes: Uint8Array): ImportReport {
           `Provenance: ${n.provenance}`,
         ],
         errors: [],
+        warnings,
       };
     }
-    return { ok: false, lines: [], errors: ['JSON was read but is neither a Bifrost stats export nor a notes file:', ...stats.errors.slice(0, 4)] };
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+    if (isRecord(parsed)) {
+      const forge = forgeReport(parsed);
+      if (forge) return { ...forge, warnings };
+      return {
+        ok: false,
+        lines: [],
+        errors: [
+          `JSON was read but is not a Bifrost export or a Forge format the Lab knows${typeof parsed.format === 'string' ? ` (format "${parsed.format}")` : ''}; nothing was loaded.`,
+          ...stats.errors.slice(0, 3),
+        ],
+        warnings,
+      };
+    }
+    return { ok: false, lines: [], errors: ['JSON was read but is neither a Bifrost stats export nor a notes file:', ...stats.errors.slice(0, 4)], warnings };
   }
 
   if (head === 'fg-notation') {
@@ -250,11 +492,15 @@ function readBifrostFile(name: string, bytes: Uint8Array): ImportReport {
       const seq = parseNumpad(text.split(/\r?\n/, 1)[0] ?? text);
       return {
         ok: true,
-        lines: [`Numpad notation: ${seq.steps.length} step${seq.steps.length === 1 ? '' : 's'}`, ...seq.steps.map((s, i) => `Step ${i + 1}: direction ${s.dirs.join('')}${s.button ? ` + ${s.button}` : ''}${s.connectorAfter ? ` then ${s.connectorAfter}` : ''}`)],
+        lines: [
+          `Numpad notation: ${seq.steps.length} step${seq.steps.length === 1 ? '' : 's'}`,
+          ...seq.steps.map((s, i) => `Step ${i + 1}: direction ${s.dirs.join('')}${s.button ? ` + ${s.button}` : ''}${s.connectorAfter ? ` then ${s.connectorAfter}` : ''}`),
+        ],
         errors: [],
+        warnings,
       };
     } catch (e) {
-      return { ok: false, lines: [], errors: [(e as Error).message] };
+      return { ok: false, lines: [], errors: [(e as Error).message], warnings };
     }
   }
 
@@ -270,16 +516,111 @@ function readBifrostFile(name: string, bytes: Uint8Array): ImportReport {
           `Provenance: ${l.provenance}`,
         ],
         errors: [],
+        warnings,
       };
     }
-    return { ok: false, lines: [], errors: log.errors.slice(0, 5) };
+    return { ok: false, lines: [], errors: log.errors.slice(0, 5), warnings };
   }
 
-  return {
-    ok: true,
-    lines: [`Text file classified as ${head}. Nothing in it was imported.`],
-    errors: [],
+  return { ok: true, lines: [`Text file classified as ${info.label}. ${info.note}`], errors: [], warnings };
+}
+
+/** Searchable, read-only table of every signature and text kind the Lab knows. */
+function SignatureReference() {
+  const [query, setQuery] = useState('');
+  const familyLabel = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const f of SIGNATURE_FAMILIES) out[f.id] = f.label;
+    return out;
+  }, []);
+  const sigs = useMemo(() => knownSignatures(FILE_SIGNATURES), []);
+  const q = query.trim().toLowerCase();
+  const hit = (...parts: (string | readonly string[])[]): boolean => {
+    if (q === '') return true;
+    return parts
+      .flatMap((p) => (typeof p === 'string' ? [p] : [...p]))
+      .join(' ')
+      .toLowerCase()
+      .includes(q);
   };
+  const shownSigs = sigs.filter((s) => hit(s.id, s.label, familyLabel[s.family] ?? s.family, s.container, s.disposition, s.magic, s.reason, s.ext));
+  const shownKinds = TEXT_KINDS.filter((k) => hit(k.id, k.label, k.disposition, k.note, k.ext));
+
+  return (
+    <details style={{ marginTop: 12 }}>
+      <summary className="small">
+        Signature reference — {sigs.length} binary signatures and {TEXT_KINDS.length} text kinds (searchable)
+      </summary>
+      <label className="small" htmlFor="lab-sig-search" style={{ display: 'block', marginTop: 8 }}>
+        Filter the table
+      </label>
+      <input
+        id="lab-sig-search"
+        className="input"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="e.g. png, audio, refuse, archive"
+        style={{ display: 'block', marginTop: 4, maxWidth: 360 }}
+      />
+      <div style={{ overflowX: 'auto', marginTop: 8 }}>
+        <table className="table" aria-label="Binary signatures">
+          <thead>
+            <tr>
+              <th>Signature</th>
+              <th>Family</th>
+              <th>Container</th>
+              <th>Disposition</th>
+              <th>Magic bytes</th>
+              <th>Usually .ext</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shownSigs.map((s) => (
+              <tr key={s.id}>
+                <td>
+                  <code>{s.id}</code> · {s.label}
+                </td>
+                <td>{familyLabel[s.family] ?? s.family}</td>
+                <td>{s.container}</td>
+                <td>{s.disposition === 'refuse-run' ? 'Refused' : 'Inspect header'}</td>
+                <td>
+                  <code>{s.magic}</code>
+                </td>
+                <td>{s.ext.map((e) => `.${e}`).join(', ')}</td>
+                <td className="small">{s.reason}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ overflowX: 'auto', marginTop: 8 }}>
+        <table className="table" aria-label="Text kinds">
+          <thead>
+            <tr>
+              <th>Text kind</th>
+              <th>Disposition</th>
+              <th>Usually .ext</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shownKinds.map((k) => (
+              <tr key={k.id}>
+                <td>
+                  <code>{k.id}</code> · {k.label}
+                </td>
+                <td>{k.disposition === 'refuse-run' ? 'Refused' : 'Inspect text'}</td>
+                <td>{k.ext.map((e) => `.${e}`).join(', ')}</td>
+                <td className="small">{k.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {shownSigs.length === 0 && shownKinds.length === 0 && <p className="small muted">Nothing matches “{query}”.</p>}
+    </details>
+  );
 }
 
 export function Lab() {
@@ -288,17 +629,30 @@ export function Lab() {
     return { lab: createLabState(config), config };
   });
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<LabSpeed>(1);
   const [labMessage, setLabMessage] = useState<string | null>(null);
   const [trial, setTrial] = useState<BuiltInTrial>(BUILT_IN_TRIALS[0]!);
+  const [importedTrial, setImportedTrial] = useState<FgTrial | null>(null);
   const [customNotation, setCustomNotation] = useState('5LP');
   const [customWindow, setCustomWindow] = useState(20);
   const [customCondition, setCustomCondition] = useState<FgTrialCondition>('hit');
   const [trialResult, setTrialResult] = useState<TrialResult | null>(null);
   const [trialError, setTrialError] = useState<string | null>(null);
+  const [pack, setPack] = useState<FgDrillPack | null>(null);
+  const [packResults, setPackResults] = useState<TrialResult[] | null>(null);
+  const [packError, setPackError] = useState<string | null>(null);
   const [slotChoice, setSlotChoice] = useState(0);
+  const [opponentMode, setOpponentMode] = useState<OpponentMode>('dummy');
+  const [ghostProfile, setGhostProfile] = useState<FgOpponentProfile | null>(null);
+  const [tendencies, setTendencies] = useState<Record<TendencyKey, number>>({ ...DEFAULT_TENDENCIES });
+  const [snapshots, setSnapshots] = useState<{ key: number; snapshot: LabSnapshot }[]>([]);
   const [importReport, setImportReport] = useState<{ name: string; report: ImportReport } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const heldRef = useRef<Set<string>>(new Set());
+  const snapSeqRef = useRef(0);
+  const prevLabRef = useRef<LabState | null>(null);
+  const skipRewindRef = useRef(false);
+  const rewindBufRef = useRef<LabState[]>([]);
 
   const { lab, config } = session;
   const sim = lab.sim;
@@ -309,20 +663,50 @@ export function Lab() {
     if (canvas) drawArena(canvas, sim, config.catalog);
   }, [sim, config.catalog]);
 
+  // Rewind buffer: keep the previous LabState whenever the arena advances. Resets and
+  // snapshot restores clear the buffer instead of recording a step.
+  useEffect(() => {
+    const prev = prevLabRef.current;
+    prevLabRef.current = lab;
+    if (prev === null || prev === lab) return;
+    if (skipRewindRef.current) {
+      skipRewindRef.current = false;
+      rewindBufRef.current = [];
+      return;
+    }
+    rewindBufRef.current.push(prev);
+    if (rewindBufRef.current.length > 300) rewindBufRef.current.shift();
+  }, [lab]);
+
+  const stepLab = useCallback(
+    (labState: LabState, cfg: LabConfig, input: FgFrameInput): LabState => {
+      if (opponentMode === 'ghost' && ghostProfile && ghostProfile.recordedFrames.length > 0) {
+        return labStepVsGhost(labState, cfg, ghostProfile, input);
+      }
+      if (opponentMode === 'scripted') {
+        const profile = scriptedProfile('lab-scripted', 'Scripted sparring partner', tendencies, SCRIPTED_PROVENANCE);
+        return labStepVsProfile(labState, cfg, profile, input);
+      }
+      return labStep(labState, cfg, input);
+    },
+    [opponentMode, ghostProfile, tendencies],
+  );
+
   useEffect(() => {
     if (!playing) return;
     const id = window.setInterval(() => {
-      setSession((s) => (s.lab.sim.over ? s : { ...s, lab: labStep(s.lab, s.config, buildInput(heldRef.current)) }));
-    }, 1000 / 60);
+      setSession((s) => (s.lab.sim.over ? s : { ...s, lab: stepLab(s.lab, s.config, buildInput(heldRef.current)) }));
+    }, 1000 / 60 / speed);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, speed, stepLab]);
 
   const stepOnce = useCallback(() => {
-    setSession((s) => (s.lab.sim.over ? s : { ...s, lab: labStep(s.lab, s.config, buildInput(heldRef.current)) }));
-  }, []);
+    setSession((s) => (s.lab.sim.over ? s : { ...s, lab: stepLab(s.lab, s.config, buildInput(heldRef.current)) }));
+  }, [stepLab]);
 
   const resetAt = useCallback((preset: PositionPresetName) => {
     setPlaying(false);
+    skipRewindRef.current = true;
     setSession((s) => {
       const next = createLabConfig({ preset, dummy: s.config.dummy, slot: s.config.slot, seed: s.config.seed });
       return { lab: createLabState(next), config: next };
@@ -345,13 +729,14 @@ export function Lab() {
       }
       setPlaying(false);
       setSession((s) => {
+        // Notation entry is a deterministic demo of the player's input: the dummy stands still for it.
         let next = { ...s, config: { ...s.config, dummy: { ...s.config.dummy, guard: 'stand' as const } } };
-        for (const f of frames) next = { ...next, lab: labStep(next.lab, next.config, f) };
+        for (const f of frames) next = { ...next, lab: stepLab(next.lab, next.config, f) };
         return next;
       });
       setLabMessage(`Entered ${notation} from the current state.`);
     },
-    [],
+    [stepLab],
   );
 
   const saveSlot = useCallback(() => {
@@ -379,47 +764,178 @@ export function Lab() {
     }
   }, [config.dummy, slotChoice]);
 
+  const captureGhost = useCallback(() => {
+    const frames = lab.history.slice(-60);
+    if (frames.length === 0) {
+      setLabMessage('Nothing recorded yet — step the arena first.');
+      return;
+    }
+    try {
+      const profile = ghostProfileFromRecording('lab-ghost', 'Captured ghost', frames, GHOST_PROVENANCE);
+      setGhostProfile(profile);
+      setOpponentMode('ghost');
+      setLabMessage(`Captured your last ${frames.length} inputs as the ghost; it now replays them as the dummy slot.`);
+    } catch (e) {
+      setLabMessage((e as Error).message);
+    }
+  }, [lab.history]);
+
+  const takeSnap = useCallback(() => {
+    const snapshot = takeSnapshot(lab, config, `Frame ${lab.sim.frame}`);
+    snapSeqRef.current += 1;
+    setSnapshots((prev) => [...prev, { key: snapSeqRef.current, snapshot }].slice(-4));
+    setLabMessage(`Saved a state at frame ${lab.sim.frame}. Up to four are kept in this page only.`);
+  }, [lab, config]);
+
+  const restoreSnap = useCallback((snapshot: LabSnapshot) => {
+    try {
+      const restored = restoreSnapshot(snapshot);
+      setPlaying(false);
+      skipRewindRef.current = true;
+      setSession(restored);
+      setTrialResult(null);
+      setTrialError(null);
+      setLabMessage(`Restored the saved state at frame ${restored.lab.sim.frame}.`);
+    } catch (e) {
+      setLabMessage((e as Error).message);
+    }
+  }, []);
+
+  const removeSnap = useCallback((key: number) => {
+    setSnapshots((prev) => prev.filter((s) => s.key !== key));
+  }, []);
+
+  const rewindOne = useCallback(() => {
+    const prev = rewindBufRef.current.pop();
+    if (!prev) {
+      setLabMessage('Nothing to rewind yet — step the arena first.');
+      return;
+    }
+    setPlaying(false);
+    setSession((s) => ({ ...s, lab: prev }));
+    setLabMessage(`Rewound to frame ${prev.sim.frame}.`);
+  }, []);
+
   const runTrialNow = useCallback(() => {
     setTrialError(null);
     setTrialResult(null);
-    const built: FgTrial = {
-      format: 'forge.fg-trial.v1',
-      version: 1,
-      id: `lab-${trial.id}`,
-      title: trial.title,
-      goal: trial.goal,
-      notation: customNotation,
-      windowFrames: customWindow,
-      condition: customCondition,
-    };
+    const built: FgTrial = importedTrial
+      ? { ...importedTrial, notation: customNotation, windowFrames: customWindow, condition: customCondition }
+      : {
+          format: 'forge.fg-trial.v1',
+          version: 1,
+          id: `lab-${trial.id}`,
+          title: trial.title,
+          goal: trial.goal,
+          notation: customNotation,
+          windowFrames: customWindow,
+          condition: customCondition,
+        };
     try {
-      setTrialResult(runTrial(built, { preset: trial.preset, dummy: { guard: config.dummy.guard, randomGuardChance: config.dummy.randomGuardChance }, catalog: config.catalog }));
+      setTrialResult(
+        runTrial(built, {
+          preset: importedTrial ? 'close' : trial.preset,
+          dummy: { guard: config.dummy.guard, randomGuardChance: config.dummy.randomGuardChance },
+          catalog: config.catalog,
+        }),
+      );
     } catch (e) {
       setTrialError((e as Error).message);
     }
-  }, [trial, customNotation, customWindow, customCondition, config.dummy.guard, config.dummy.randomGuardChance, config.catalog]);
+  }, [importedTrial, trial, customNotation, customWindow, customCondition, config.dummy.guard, config.dummy.randomGuardChance, config.catalog]);
 
-  const onFile = useCallback((input: HTMLInputElement) => {
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-    if (file.size > 2_000_000) {
-      setImportReport({ name: file.name, report: { ok: false, lines: [], errors: ['The file is larger than 2 MB; the Lab reads small exports only.'] } });
-      return;
+  const runPackNow = useCallback(() => {
+    if (!pack) return;
+    setPackError(null);
+    setPackResults(null);
+    try {
+      const results = pack.trials.map((t) =>
+        runTrial(t, { preset: 'close', dummy: { guard: config.dummy.guard, randomGuardChance: config.dummy.randomGuardChance }, catalog: config.catalog }),
+      );
+      setPackResults(results);
+    } catch (e) {
+      setPackError((e as Error).message);
     }
-    void file
-      .arrayBuffer()
-      .then((buffer) => {
-        setImportReport({ name: file.name, report: readBifrostFile(file.name, new Uint8Array(buffer)) });
-      })
-      .catch(() => {
-        setImportReport({ name: file.name, report: { ok: false, lines: [], errors: ['The file could not be read.'] } });
-      });
+  }, [pack, config.dummy.guard, config.dummy.randomGuardChance, config.catalog]);
+
+  const clearPack = useCallback(() => {
+    setPack(null);
+    setPackResults(null);
+    setPackError(null);
   }, []);
+
+  const applyImport = useCallback((apply: ImportApply) => {
+    switch (apply.kind) {
+      case 'trial': {
+        const t = apply.trial;
+        setPlaying(false);
+        setImportedTrial(t);
+        setCustomNotation(t.notation);
+        setCustomWindow(t.windowFrames);
+        setCustomCondition(t.condition);
+        setTrialResult(null);
+        setTrialError(null);
+        setLabMessage(`Imported trial “${t.title}” is loaded in the Trial runner.`);
+        return;
+      }
+      case 'pack': {
+        setPack(apply.pack);
+        setPackResults(null);
+        setPackError(null);
+        setLabMessage(`Imported drill pack “${apply.pack.title}” (${apply.pack.trials.length} trials) is loaded in the Trial runner.`);
+        return;
+      }
+      case 'dummy': {
+        setSession((s) => ({ ...s, config: { ...s.config, dummy: apply.script, slot: 0 } }));
+        setOpponentMode('dummy');
+        setSlotChoice(0);
+        setLabMessage(`Dummy script “${apply.script.label}” was loaded.`);
+        return;
+      }
+      case 'profile': {
+        const p = apply.profile;
+        if (p.kind === 'ghost') {
+          setGhostProfile(p);
+          setOpponentMode('ghost');
+          setLabMessage(`Ghost profile “${p.label}” is now the arena opponent.`);
+        } else {
+          setTendencies({ ...p.tendencies });
+          setOpponentMode('scripted');
+          setLabMessage(`Scripted profile “${p.label}” is now the arena opponent; its tendencies were copied to the sliders.`);
+        }
+        return;
+      }
+      case 'snapshot': {
+        restoreSnap(apply.snapshot);
+        return;
+      }
+    }
+  }, [restoreSnap]);
+
+  const onFile = useCallback(
+    (input: HTMLInputElement) => {
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      void file
+        .slice(0, MAX_INSPECT_BYTES)
+        .arrayBuffer()
+        .then((buffer) => {
+          const report = readPickedFile(file.name, new Uint8Array(buffer), file.size > MAX_INSPECT_BYTES);
+          setImportReport({ name: file.name, report });
+          if (report.apply) applyImport(report.apply);
+        })
+        .catch(() => {
+          setImportReport({ name: file.name, report: { ok: false, lines: [], errors: ['The file could not be read.'], warnings: [] } });
+        });
+    },
+    [applyImport],
+  );
 
   const recent = lab.history.slice(-18).reverse();
   const player = sim.fighters[0];
   const dummy = sim.fighters[1];
+  const trialPreset: PositionPresetName = importedTrial ? 'close' : trial.preset;
 
   return (
     <div className="grid lab-grid">
@@ -483,7 +999,7 @@ export function Lab() {
               onPointerLeave={() => heldRef.current.clear()}
               onClick={() => {
                 if (playing) return;
-                setSession((s) => ({ ...s, lab: labStep(s.lab, s.config, { ...neutralInput(), ...c.input }) }));
+                setSession((s) => ({ ...s, lab: stepLab(s.lab, s.config, { ...neutralInput(), ...c.input }) }));
               }}
             >
               {c.glyph} <span className="muted">{c.label}</span>
@@ -498,6 +1014,7 @@ export function Lab() {
           <Pill>Frame {sim.frame}</Pill>
           <Pill tone="info">You · {Math.round(player.damage)}% · {player.stocks} stocks</Pill>
           <Pill tone="accent">Dummy · {Math.round(dummy.damage)}% · {dummy.stocks} stocks</Pill>
+          <Pill>Opponent: {OPPONENT_MODE_LABELS[opponentMode]}</Pill>
           <Pill>{sim.over ? `Match over — ${sim.winner === 0 ? 'you win' : 'dummy wins'}` : player.action === 'attack' ? `Attack ${player.moveId ?? ''} f${player.moveFrame}` : `You: ${player.action}`}</Pill>
         </div>
         <div className="lab-history" aria-label="Your last 18 inputs, newest first">
@@ -521,7 +1038,69 @@ export function Lab() {
             ))}
           </div>
         </Field>
-        <Field label="Dummy guard" htmlFor="lab-guard" hint="The dummy blocks incoming hits according to this behaviour.">
+        <Field
+          label="Arena opponent"
+          htmlFor="lab-opponent"
+          hint="The dummy slot is driven by one of: the training dummy (guard and playback below), a ghost that replays your own captured inputs, or a scripted sparring partner steered by the tendency weights."
+        >
+          <select id="lab-opponent" className="input" value={opponentMode} onChange={(e) => setOpponentMode(e.target.value as OpponentMode)}>
+            {OPPONENT_MODES.map((m) => (
+              <option key={m} value={m}>
+                {OPPONENT_MODE_LABELS[m]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {opponentMode === 'ghost' && (
+          <Field
+            label="Ghost recording"
+            htmlFor="lab-ghost"
+            hint="A ghost replays your own last 60 recorded inputs through the dummy slot. It is a Forge-authored model of your inputs, not a copy of any player."
+          >
+            <p className="small" id="lab-ghost" style={{ marginTop: 0 }}>
+              {ghostProfile && ghostProfile.recordedFrames.length > 0
+                ? `${ghostProfile.label} — ${ghostProfile.recordedFrames.length} frame${ghostProfile.recordedFrames.length === 1 ? '' : 's'} recorded.`
+                : 'No ghost captured yet; the dummy slot keeps using the dummy settings until you capture one.'}
+            </p>
+            <div className="row" style={{ marginTop: 6 }}>
+              <Button size="sm" onClick={captureGhost}>
+                Capture last 60 inputs
+              </Button>
+              {ghostProfile && (
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  onClick={() => {
+                    setGhostProfile(null);
+                    setLabMessage('Cleared the captured ghost.');
+                  }}
+                >
+                  Clear ghost
+                </Button>
+              )}
+            </div>
+          </Field>
+        )}
+        {opponentMode === 'scripted' && (
+          <Field label="Scripted partner tendencies" htmlFor="lab-tend-approach" hint="Weights control how often the partner picks each action: approach, retreat, jump, attack in range, dodge. Model behaviour only.">
+            {TENDENCY_KEYS.map((k) => (
+              <label key={k} className="small row" htmlFor={`lab-tend-${k}`} style={{ gap: 6, marginTop: 4 }}>
+                <span style={{ minWidth: 70 }}>{TENDENCY_LABELS[k]}</span>
+                <input
+                  id={`lab-tend-${k}`}
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={Math.round(tendencies[k] * 100)}
+                  onChange={(e) => setTendencies((t) => ({ ...t, [k]: Number(e.target.value) / 100 }))}
+                />
+                <span className="muted">{Math.round(tendencies[k] * 100)}%</span>
+              </label>
+            ))}
+          </Field>
+        )}
+        <Field label="Dummy guard" htmlFor="lab-guard" hint="The dummy blocks incoming hits according to this behaviour. Trials below always use this guard.">
           <select id="lab-guard" className="input" value={config.dummy.guard} onChange={(e) => setDummy({ guard: e.target.value as FgDummyScript['guard'] })}>
             {(Object.keys(DUMMY_GUARD_LABELS) as FgDummyScript['guard'][]).map((g) => (
               <option key={g} value={g}>
@@ -543,7 +1122,7 @@ export function Lab() {
             />
           </Field>
         )}
-        <Field label="Dummy playback" htmlFor="lab-slot" hint="Play back a slot of your own inputs instead of guarding. Record by stepping the arena, then saving the last 60 inputs.">
+        <Field label="Dummy playback" htmlFor="lab-slot" hint="Play back a slot of your own inputs instead of guarding (training dummy mode). Record by stepping the arena, then saving the last 60 inputs.">
           <div className="row">
             <select id="lab-slot" className="input" value={slotChoice} onChange={(e) => setSlotChoice(Number(e.target.value))}>
               {Array.from({ length: MAX_DUMMY_SLOTS }, (_, i) => (
@@ -564,6 +1143,35 @@ export function Lab() {
               Clear slot
             </Button>
           </div>
+        </Field>
+        <Field
+          label="Save states and rewind"
+          htmlFor="lab-save"
+          hint="Save a state to restore it later in this page; up to four are kept. Rewind steps back one frame through a short in-page buffer. Nothing is saved to storage."
+        >
+          <div className="row">
+            <Button id="lab-save" size="sm" onClick={takeSnap} disabled={sim.over}>
+              Save state
+            </Button>
+            <Button size="sm" onClick={rewindOne} disabled={playing || sim.over}>
+              Rewind 1 frame
+            </Button>
+          </div>
+          {snapshots.length > 0 && (
+            <div style={{ marginTop: 6 }}>
+              {snapshots.map((s) => (
+                <div key={s.key} className="row" style={{ marginTop: 4, gap: 6 }}>
+                  <span className="small">{s.snapshot.label}</span>
+                  <Button size="sm" onClick={() => restoreSnap(s.snapshot)}>
+                    Restore
+                  </Button>
+                  <Button size="sm" variant="quiet" onClick={() => removeSnap(s.key)}>
+                    Remove
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </Field>
         <Field label="Enter notation" htmlFor="lab-notation" hint="Numpad notation: digits 1–9 are directions (5 = neutral), then a button (P, K, LP, HP, LK, HK, L, H); ~ links steps, > chains them.">
           <NotationEntry onEnter={enterNotation} />
@@ -619,6 +1227,7 @@ export function Lab() {
             onChange={(e) => {
               const next = BUILT_IN_TRIALS.find((t) => t.id === e.target.value) ?? BUILT_IN_TRIALS[0]!;
               setTrial(next);
+              setImportedTrial(null);
               setCustomNotation(next.notation);
               setCustomWindow(next.windowFrames);
               setCustomCondition(next.condition);
@@ -633,7 +1242,27 @@ export function Lab() {
             ))}
           </select>
         </Field>
-        <p className="small muted" style={{ marginBottom: 8 }}>{trial.goal}</p>
+        {importedTrial ? (
+          <div style={{ marginBottom: 8 }}>
+            <p className="small">
+              Imported trial loaded: <strong>{importedTrial.title}</strong> — {importedTrial.goal}{' '}
+              <span className="muted">(runs from the close preset with the notation, window and condition set below.)</span>
+            </p>
+            <Button
+              size="sm"
+              variant="quiet"
+              onClick={() => {
+                setImportedTrial(null);
+                setTrialResult(null);
+                setTrialError(null);
+              }}
+            >
+              Use built-in trial
+            </Button>
+          </div>
+        ) : (
+          <p className="small muted" style={{ marginBottom: 8 }}>{trial.goal}</p>
+        )}
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <Field label="Notation" htmlFor="lab-trial-notation">
             <input id="lab-trial-notation" className="input" value={customNotation} onChange={(e) => setCustomNotation(e.target.value)} />
@@ -653,7 +1282,7 @@ export function Lab() {
           <Button variant="primary" size="sm" onClick={runTrialNow}>
             Run trial
           </Button>
-          <span className="small muted">Start position: {trial.preset}. Dummy guard: {DUMMY_GUARD_LABELS[config.dummy.guard].toLowerCase()}.</span>
+          <span className="small muted">Start position: {trialPreset}. Dummy guard: {DUMMY_GUARD_LABELS[config.dummy.guard].toLowerCase()}.</span>
         </div>
         {trialError && (
           <p className="small" role="alert" style={{ marginTop: 8 }}>
@@ -667,32 +1296,77 @@ export function Lab() {
             {trialResult.startFrame !== null ? `, sequence started at frame ${trialResult.startFrame}` : ''}.
           </Banner>
         )}
+        {pack && (
+          <div style={{ marginTop: 12 }}>
+            <p className="small">
+              <strong>Drill pack:</strong> {pack.title}{' '}
+              <span className="muted">
+                ({pack.kind} · {pack.trials.length} trial{pack.trials.length === 1 ? '' : 's'} · id {pack.id})
+              </span>
+            </p>
+            <div className="row" style={{ marginTop: 6 }}>
+              <Button size="sm" variant="primary" onClick={runPackNow}>
+                Run pack
+              </Button>
+              <Button size="sm" variant="quiet" onClick={clearPack}>
+                Clear pack
+              </Button>
+              <span className="small muted">Each trial runs from the close preset against the current dummy guard.</span>
+            </div>
+            {packError && (
+              <p className="small" role="alert" style={{ marginTop: 6 }}>
+                {packError}
+              </p>
+            )}
+            {packResults && (
+              <div style={{ marginTop: 6 }} role="status">
+                <p className="small">
+                  <strong>
+                    {packResults.filter((r) => r.passed).length} of {packResults.length} passed.
+                  </strong>
+                </p>
+                {pack.trials.map((t, i) => {
+                  const r = packResults[i];
+                  if (!r) return null;
+                  return (
+                    <p key={`${t.id}-${i}`} className="small" style={{ marginTop: 2 }}>
+                      {r.passed ? 'Passed' : 'Not yet'} — {t.title} ({t.notation}): {r.reason}.
+                    </p>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
         <p className="small muted" style={{ marginTop: 8 }}>
-          Trials are practice tasks over Forge’s own simulator inputs. They say nothing about real Brawlhalla combos or frame windows.
+          Trials are practice tasks over Forge’s own simulator inputs. They say nothing about real Brawlhalla combos or frame windows. Drill packs and trials load
+          through the file inspector below.
         </p>
       </Card>
 
-      <Card className="span-12" eyebrow="Bifrost export reader · file signature inspector" title="Read an exported file">
+      <Card className="span-12" eyebrow="Inspector · Bifrost readers · Forge formats" title="Inspect a file">
         <p className="small muted" style={{ marginBottom: 8 }}>
-          Pick a Bifrost <code>replay-stats</code> JSON, a <code>replay-notes.json</code>, a frame-data <code>.log</code> or an exported <code>.avi</code>. The file is
-          read here in your browser and shown as a summary; nothing is uploaded, saved, executed or decoded. Frame-data logs come back as low-confidence
-          candidates only; the AVI reader reads the header and no frames. Forge never installs, launches or hooks Bifrost.
+          Pick any file. The Lab names it from its first bytes (signature table or text head), never from the extension alone; a mismatched extension is shown as a
+          heads-up. Executables, plugins, pickles, PEM files and shebang scripts are refused by name and never read further. Images, audio and video have their{' '}
+          <strong>header fields</strong> read (dimensions, duration, sample rate, codec id) and nothing is decoded. JSON is read in memory: Bifrost{' '}
+          <code>replay-stats</code> and <code>replay-notes</code> exports are summarised, and Forge’s own <code>forge.fg-*.v1</code> files (trials, drill packs,
+          dummy scripts, opponent profiles, save states) load into the tools above. Only the first {MAX_INSPECT_BYTES.toLocaleString('en-US')} bytes are read;
+          nothing is uploaded, saved or executed, and Forge never installs, launches or hooks Bifrost.
         </p>
         <label className="small" htmlFor="lab-file">
           Choose a file to inspect
         </label>
-        <input
-          id="lab-file"
-          type="file"
-          accept=".json,.txt,.log,.avi,.csv,.tsv,.md"
-          onChange={(e) => onFile(e.currentTarget)}
-          style={{ display: 'block', marginTop: 4 }}
-        />
+        <input id="lab-file" type="file" onChange={(e) => onFile(e.currentTarget)} style={{ display: 'block', marginTop: 4 }} />
         {importReport && (
           <div role="status" style={{ marginTop: 10 }}>
             <p className="small">
               <strong>{importReport.name}</strong>
             </p>
+            {importReport.report.warnings.map((w, i) => (
+              <p key={`w${i}`} className="small" style={{ marginTop: 2, color: 'var(--warn, #d8a657)' }}>
+                <strong>Heads-up:</strong> {w}
+              </p>
+            ))}
             {importReport.report.lines.map((line, i) => (
               <p key={i} className="small" style={{ marginTop: 2 }}>
                 {line}
@@ -713,6 +1387,7 @@ export function Lab() {
           Not in the Lab: game replay decoding, extracting frames from video, hitbox overlays, audio analysis, input injection and anything that touches the running
           game.
         </p>
+        <SignatureReference />
       </Card>
     </div>
   );

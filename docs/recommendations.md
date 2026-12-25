@@ -59,7 +59,7 @@ notification model is revisited in a new ADR.
 | R22 | Replay-note tags (recovery, neutral, edge-guard, mindset) | Lets notes be grouped by theme | S | Theme tags only — no legend- or weapon-specific categories |
 | R23 | "One thing to practise" extracted from review notes into the plan — **Shipped (in part)**: when a replay note edited in the last 30 days has a next action or a mistake marker, Train suggests a matching drill from that area (up to three, newest note first) under *From your review notes*; nothing opens or is logged until you press Open, and the weekly plan is never edited automatically (`practiceSuggestions` in core) | Closes the loop from review to next session | M | — |
 | R24 | Replay viewer: loop the current marker range with one click | Study the exchange the marker already describes | S | Session-only, like A–B loop today |
-| R25 | Sidecar export of the whole note collection in one `.forge.json` | Move all notes between machines in one file | M | Same format/version checks as single-note import |
+| R25 | Sidecar export of the whole note collection in one `.forge.json` — **Shipped**: *Export all notes (.forge.json)* in Review writes every note as one bundle (`format: "sage-forge-replay-notes"`, version 1, at most 2000 notes; `buildNoteBundle` / `parseNoteBundle` in core); importing a bundle restores every note in it (R67) | Move all notes between machines in one file | M | Same format/version checks as single-note import |
 | R26 | Review streak: weeks with at least one review note | Rewards the habit that actually improves play | S | — |
 | R27 | Search and filter across replay notes by file name, date and tag — **Shipped**: every query word must match the title, file name, summary, next action or a marker's text (case-insensitive); area and last-edited (7 / 30 days) filters; the list reads "N of M replay notes" while filtering and *Clear filters* resets; `filterReplayNotes` in core | Notes stay usable after 50+ | S | — |
 | R28 | Keyboard shortcut sheet inside the Replays view | The viewer has many keys; discover them in place | S | — |
@@ -73,12 +73,12 @@ notification model is revisited in a new ADR.
 | R31 | Weekly calendar with today and upcoming planned sessions — **Shipped** (Progress → *Weekly calendar*) | The week is visible in one glance | M | Plan drawn for today and later only |
 | R32 | Reminders with date, time and optional weekly repeat — **Shipped** (calendar + Home) | A nudge that lives where the practice is logged | M | **In-app only**: no system notifications, no background run |
 | R33 | Multi-day plans: "start this drill on Tuesday", "rotate daily Mon/Wed/Fri" | Plans stop being the same seven days | M | Stored as plan variants; pure core scheduling |
-| R34 | ICS calendar export of planned sessions and reminders | The user's own calendar app can show the sessions | S | Export only, no two-way sync |
+| R34 | ICS calendar export of planned sessions and reminders — **Shipped**: *Calendar (.ics)* in Settings writes plan days (all-day, transparent, 14 by default, clamped 1–60) and reminders (floating local time, weekly repeat as `RRULE`) as `text/calendar` folded at 75 octets, with no `VALARM` and no sync back (`buildCalendarIcs` in core); export only, never re-imported | The user's own calendar app can show the sessions | S | Export only, no two-way sync |
 | R35 | Skip / move a planned session to another day | Life happens; the week should adapt | S | — |
 | R36 | Session reminders tied to a specific drill rather than free text | Opening the reminder opens the drill | S | — |
 | R37 | Weekly review prompt: "last week: 2 of 3 sessions — what is next week's target?" | A two-minute weekly ritual | S | — |
 | R38 | Holiday / rest-day markers | A planned rest is not a missed day | S | — |
-| R39 | Plan sharing as a small JSON file of drill IDs and days | Share a week's structure without sharing personal data | M | Drill IDs only; validated on import, unknown IDs skipped |
+| R39 | Plan sharing as a small JSON file of drill IDs and days — **Shipped**: Progress → Weekly calendar → *Share this week* offers a `sage-forge-week-plan` v1 JSON file (dates, weekday, area and drill ids only — no profile, stats, notes or account) and a read-only preview that validates a picked file, lists unknown drill ids and dropped days and changes nothing (`buildPlanShare` / `parsePlanShare` in core) | Share a week's structure without sharing personal data | M | Drill IDs only; validated on import, unknown IDs skipped |
 | R40 | Optional sound for due reminders while the app is open | A gentle in-app tone | S | Only while a tab is open and visible; still no system notifications |
 
 ## 5. Progress & insight (R41–R50)
@@ -92,7 +92,7 @@ notification model is revisited in a new ADR.
 | R45 | Time-of-day pattern: when your logged sets and drills happen — **Shipped**: *Patterns in your log* on Progress groups your own logged drills and ranked sets by local time of day, with counts and ranked win rate per bucket (`timeOfDayPatterns` in core) | Some players are better in the morning; let the data say | M | Self-logged times only |
 | R46 | Drill-to-outcome correlation hint ("weeks with warm-ups had more ranked sets") — **Shipped**: *Patterns in your log* compares ranked sets per week in weeks with logged drills against weeks with ranked sets only; shown only with at least two of each week type in the last eight weeks, and worded as a hint from your log, not evidence of cause (`practiceOutcomeHint` in core) | A plain-language hint, not a claim of causation | M | Wording must say "hint", never "proves" |
 | R47 | Goals & targets in Progress: weekly counts (sessions, minutes, drills, ranked sets, replay notes), an area check-in score or a ranked rating, each with an optional deadline — **Shipped** | Onboarding asks for a goal; this makes it something you can measure | M | Forge only measures — it never edits the plan because of a goal; rating goals compare the latest sync only |
-| R48 | CSV export that includes reminders and event debriefs — **Shipped (in part)**: *Event debriefs (.csv)* is a full export; reminders and goals are in the Markdown report and the JSON Lines event log, not yet in a CSV of their own | Complete data portability | S | Export only |
+| R48 | CSV export that includes reminders and event debriefs — **Shipped**: *Event debriefs (.csv)*, *Reminders (.csv)* and *Goals (.csv)* are separate exports in Settings (goals carry progress as measured at export time and a `met` / `missed` / `in progress` status); reminders and goals also stay in the Markdown report and the JSON Lines event log | Complete data portability | S | Export only |
 | R49 | Milestones card: first 7-day streak, first 10 reviews, first event | Small recognitions without gamified pressure | S | No points, no badges-as-a-service |
 | R50 | "Rest week" insight: when 7 days have no activity, show a gentle summary | Coming back after a break is easier without a guilt screen | S | Tone: informative, never nagging |
 
@@ -107,7 +107,7 @@ notification model is revisited in a new ADR.
 | R55 | Patch notes digest: one line per patch for roster changes that affect base stats | Stat changes are visible when they happen | M | Manual, dated entries with a source link; no scraped pages |
 | R56 | Roster refresh diff notice: which legends changed stats after a refresh | Tells the user what actually changed | S | Compares cached roster only |
 | R57 | Glossary of training terms used across the app (neutral, advantage, conditioning, …) | Plain language for newer players | S | Definitions only; no combo or frame-data claims |
-| R58 | Authoring checklist in docs for adding a drill or guide | Keeps new content inside the policy | S | Docs only |
+| R58 | Authoring checklist in docs for adding a drill or guide — **Shipped**: [`docs/content-authoring-checklist.md`](content-authoring-checklist.md) turns the content policy into tick-box steps for drills, guides, Library articles, bot tiers, file types, signatures and roster rows, plus the version and check routine | Keeps new content inside the policy | S | Docs only |
 | R59 | Content provenance badges shown in Train and Library cards | Trust that each item says where it comes from | S | — |
 | R60 | Printable one-page practice sheet (print stylesheet on the weekly plan) | Some players tape a plan to the desk | S | Pure CSS print styles; no PDF library |
 
@@ -121,8 +121,8 @@ notification model is revisited in a new ADR.
 | R64 | Storage usage indicator in Settings — **Shipped**: the Data card shows the stored size in bytes/KB (UTF-8 bytes of the JSON `saveState` writes; `storageBytes` in core) and it updates as data changes | Shows how much of the localStorage quota is used | S | — |
 | R65 | Data repair log viewer (what was repaired on last load) | Transparency when repair-on-load fires | S | — |
 | R66 | Per-section clear ("Clear replay notes", "Clear reminders") behind confirmation — **Shipped**: Settings → Data → *Clear one part* empties one of nine sections (training, check-ins, ranked, replay notes, bot attempts, reminders, events, goals, tracked players & ladder cache) after a second confirming click; the player card, settings and every other section are kept; `clearSection` in core | Users can tidy one part without starting over | S | Confirmation required; never deletes without it |
-| R67 | Import sidecars in bulk from a multi-file selection | Review notes from several sessions at once | M | Same format checks; existing notes kept |
-| R68 | Checksum shown in backup filename or summary for manual matching | Sanity check that the file is the one you think | S | — |
+| R67 | Import sidecars in bulk from a multi-file selection — **Shipped**: the Review import field accepts several `.forge.json` files at once (single-note sidecars or whole-notes bundles); each file is validated on its own, existing notes are kept, a note with the same id is replaced and per-file errors are listed | Review notes from several sessions at once | M | Same format checks; existing notes kept |
+| R68 | Checksum shown in backup filename or summary for manual matching — **Shipped**: *Export backup* names the checksum in its confirmation and the restore preview shows the checksum read from the file, so the two can be compared before restoring (`BackupSummary.checksum` in core) | Sanity check that the file is the one you think | S | — |
 | R69 | Optional passphrase-based encryption of backups | Backups sometimes live in cloud folders | L | Pure-TS AES-GCM via WebCrypto; clearly labelled as backup-only, not account security |
 | R70 | Desktop-only: backup on a schedule to an app-chosen folder | The reliable version of R61 for desktop users | M | Desktop shell only; off by default |
 
@@ -151,7 +151,7 @@ notification model is revisited in a new ADR.
 | R84 | Desktop auto-update channel with signed bundles | Keeps a local-first app current | L | Explicit check only; no telemetry |
 | R85 | Tray icon with an in-app reminder badge — **while the app is open** | A visible cue that does not require system notifications | M | No background daemon, no OS notification permission |
 | R86 | Open Forge at login (opt-in, off by default) | Routine without a system service | S | Desktop setting only |
-| R87 | PWA manifest + installable web build | Try on a phone/tablet without a store | M | Service worker caches the shell only; no background sync |
+| R87 | PWA manifest + installable web build — **Shipped**: `manifest.webmanifest`, authored shield icons and a shell-only service worker (`public/sw.js`, registered in production builds over http(s) only) cache same-origin GET responses and never intercept or cache `api.brawlhalla.com`; it has no push, sync or analytics code (ADR 0010). Installing and offline use were not exercised in a browser run in this release | Try on a phone/tablet without a store | M | Service worker caches the shell only; no background sync |
 | R88 | Platform builds in CI (Windows, macOS universal, Linux AppImage) | Users get a binary per platform | L | CI workflow exists and is green (checks only: web check + `cargo check`); bundling installers per platform is still open — **in part** |
 | R89 | Desktop storage adapter check: persistence under the Tauri origin | Confirms backups and autosave behave the same as web | S | Depends on a first `tauri dev` / window run (R81; `cargo check` already passes in CI) |
 | R90 | Optional keyboard shortcut remapping | Players have strong muscle memory | M | Stored locally; reset to defaults |
@@ -163,13 +163,13 @@ notification model is revisited in a new ADR.
 | R91 | Help section holding all trainer info, views, privacy, shortcuts and FAQ — **Shipped**; extended with the six-step training loop and a 22-term plain-language glossary | One place answers "how does this work?" | M | Static copy, version-stamped |
 | R92 | "What's new" card after an update, linking to Help | Returning users see changes without a changelog hunt | S | Local `APP_VERSION` compare; dismiss stored locally |
 | R93 | Inline help links: a small "?" beside complex controls that opens the matching Help section — **Shipped (in part)**: `go('help', 'help-data')` from Settings and `go('help', 'help-replays')` from Replays scroll straight to that Help section; other screens still route limits to Help through the Help link only | Contextual answers | S | Anchors already exist in Help (`#help-…`) |
-| R94 | Help search box across help, guides and FAQ | Help is now long enough to need it | S | Client-side only |
+| R94 | Help search box across help, guides and FAQ — **Shipped**: a *Search this page* box filters the Help page, every guide section and the FAQ on-device — every typed word must appear in the title, body or a table row; matches show the section, a snippet and a jump link (opening a matching FAQ answer), and Clear restores the full page (`HELP_INDEX` in Help) | Help is now long enough to need it | S | Client-side only |
 | R95 | FAQ "ask a question" note that opens a prefilled issue template | Users with problems know where to go | S | No in-app form posting; opens a link only on click |
 | R96 | Guided tour of each view (3–5 callouts, dismissible) on first visit | New users find the review → plan loop faster | M | Local flags per view; no telemetry |
 | R97 | Plain-English privacy page in Help (already partly in "Data & privacy") with a per-feature network table | Builds trust in "local-first" | S | Table generated from the same list of network actions |
 | R98 | Changelog in the repo and a short version line in Help — **Shipped**: [`CHANGELOG.md`](../CHANGELOG.md) at the root; Help footer shows `Version` and `content`, About shows the build block | Users and contributors see what changed | S | Markdown file at the repo root |
 | R99 | Keyboard-shortcut cheat sheet as a toggleable overlay (`?`) anywhere | Discoverable, interruptible | S | Disabled while typing in inputs |
-| R100 | Optional "share a plan" card with a screenshot-free text summary | Players can compare training weeks in a chat without sharing data | S | Text copy only, user-initiated |
+| R100 | Optional "share a plan" card with a screenshot-free text summary — **Shipped**: *Share this week* on Progress → Weekly calendar shows a read-only plain-text week summary with drill titles, minutes and totals and a *Copy text* button; nothing is uploaded (`planShareText` in core) | Players can compare training weeks in a chat without sharing data | S | Text copy only, user-initiated |
 
 ---
 
@@ -192,7 +192,18 @@ ghosts and scripted partners ([FORGE_SIMULATOR.md](FORGE_SIMULATOR.md)); Bifrost
 export importers, the AVI header probe, the file-signature inspector and the
 offline extractor prototype ([BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md),
 [MEASUREMENT_PIPELINE.md](MEASUREMENT_PIPELINE.md)). None of these was a
-register item, so no row above changed. Register items still open include the
-ICS calendar export (R34), multi-note sidecar export (R25), plan sharing (R39),
-the PWA manifest (R87), platform installer builds (R88), desktop storage check
-(R89), shortcut remapping (R90) and Help search (R94).
+register item, so no row above changed.
+
+`3.0.0-remake.14` (ADR 0010) closed the register items that followed from them:
+the signature inspector is now a data-driven table of 40 signatures in 10
+families with 21 text kinds and header probes for 13 formats
+([`docs/file-signatures.md`](file-signatures.md), generated from the table);
+ICS calendar export (R34), week-plan sharing with a read-only preview (R39,
+R100), the whole-notes bundle (R25) with multi-file import (R67), reminders and
+goals CSV (R48), the backup checksum shown at export and in the restore preview
+(R68), the authoring checklist (R58), Help search (R94) and the PWA manifest
+with a shell-only service worker (R87) shipped in the same batch.
+
+Register items still open include platform installer builds (R88), the desktop
+storage check (R89) and shortcut remapping (R90); the full classified list of
+every remaining item is in [`docs/remaining-backlog.md`](remaining-backlog.md).

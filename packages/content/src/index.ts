@@ -12,17 +12,20 @@ import type {
   LibraryEntry,
   Provenance,
   WeaponRecord,
+  FileSignatureSpec,
+  SignatureFamily,
 } from '@sage-forge/core';
 
 import rawBotLadder from '../data/bot-ladder.json';
 import rawDrills from '../data/drills.json';
+import rawFileSignatures from '../data/file-signatures.json';
 import rawFileTypes from '../data/file-types.json';
 import rawGuides from '../data/guides.json';
 import rawLegends from '../data/legends.json';
 import rawLibrary from '../data/library.json';
 import rawWeapons from '../data/weapons.json';
 
-export const CONTENT_VERSION = '3.0.0-remake.13';
+export const CONTENT_VERSION = '3.0.0-remake.14';
 
 /** Attach the shared roster provenance object to each roster row. */
 function withProvenance<T extends { id: string; name: string }>(rows: T[], provenance: Provenance): (T & { provenance: Provenance })[] {
@@ -200,6 +203,20 @@ export function viewerSupportForName(fileName: string): ViewerVerdict {
 export function isBlockedFileName(fileName: string): boolean {
   return fileTypeForName(fileName)?.support === 'blocked';
 }
+
+/* ------------------------------------------------------------------ */
+/* File-signature inspection table (ADR 0010; data module)             */
+/* ------------------------------------------------------------------ */
+
+export const SIGNATURE_POLICY: Provenance = rawFileSignatures.policy as Provenance;
+
+export const SIGNATURE_FAMILIES: readonly { id: SignatureFamily; label: string }[] = rawFileSignatures.families.map((f) => ({
+  id: f.id as SignatureFamily,
+  label: f.label,
+}));
+
+/** Signature table the Lab inspector matches against; it never changes a file-type registry level. */
+export const FILE_SIGNATURES: readonly FileSignatureSpec[] = rawFileSignatures.signatures as unknown as FileSignatureSpec[];
 
 export const CONTENT_PATCH_SCOPE =
   'Authored training design (patch-independent). Legend roster, weapon pairs and base stats (strength/dexterity/defense/speed) taken from the Brawlhalla Developer API static legend list on 2026-12-24 (49 legends). Portraits are official artwork from cms.brawlhalla.com/legends, weapon icons are the official in-game glyphs from the Brawlhalla Wiki (Fandom), both retrieved 2026-12-24. Brawlhalla art © Blue Mammoth Games. The file-type registry is an authored capability policy: it states which formats this build reads, writes, plays in the Replay viewer, or refuses. The Replay viewer plays ordinary local video files (MP4/WebM, plus MOV/MKV when the built-in media player supports the codec); it does not decode .bhreplay or .replay files. Practice guides are community knowledge or authored method: the screen-and-controls guide documents the in-game menus as shown on the Brawlhalla Wiki on 2026-12-24 and tells the reader to check the current menu; the session-structure guide and the observation-procedure guide are Forge-authored and patch-independent.';

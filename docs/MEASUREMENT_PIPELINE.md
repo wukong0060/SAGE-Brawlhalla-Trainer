@@ -1,39 +1,64 @@
 # Measurement pipeline — signatures, header probe and the extractor prototype
 
 > **Status:** first pieces built in `3.0.0-remake.13` under
-> [ADR 0009](decisions/0009-user-provided-file-contracts.md). The extractor is a
-> **prototype run by hand on synthetic PPM frames**; it has not seen a real
-> capture, and damage OCR is a stub. Game replay decoding and video frame
-> decoding stay closed (ADR 0004, ADR 0009).
+> [ADR 0009](decisions/0009-user-provided-file-contracts.md); widened in
+> `3.0.0-remake.14` under [ADR 0010](decisions/0010-signature-inspection-and-share-formats.md)
+> (data-driven signature table, 21 text kinds, header probes for 13 formats).
+> The extractor is a **prototype run by hand on synthetic PPM frames**; it has
+> not seen a real capture, and damage OCR is a stub. Game replay decoding and
+> video frame decoding stay closed (ADR 0004, ADR 0009).
 
 The plan (`docs/plans/client-plan.md`, the five-step vision pipeline, and the
 `docs/plans/file-hub-and-parity.md` file-inspection ideas) is split into small
 stages. Each stage below says what exists now, where it lives and what it
 refuses.
 
-## Stage 0 — What is the file? (`fileSignatures.ts`)
+## Stage 0 — What is the file? (`fileSignatures.ts`, `data/file-signatures.json`)
 
 `detectFileSignature(bytes)` classifies a file by its first bytes; it reads the
-header only and never opens a parser for the file. 24 signatures are known:
+header only and never opens a parser for the file. The rules are data:
+`packages/content/data/file-signatures.json` holds **40 signatures in 10
+families** (ADR 0010), each with its magic bytes, container, extension hints, a
+`match` clause and a `reason`:
 
-| Disposition | Types | What Forge does |
+| Disposition | Count | What Forge does |
 | --- | --- | --- |
-| `inspect-header` | AVI, WebP, WAV, PNG, JPEG, BMP, TIFF, MP4/MOV (`ftyp`), WebM/MKV, FLV, MPEG-TS (0x47 at 0 and 188), FLAC, Ogg, MP3 (`ID3` or `0xFF Ex`), SQLite, ZIP, gzip, PDF | Names the type in the Lab. Only AVI can be probed further. No media is decoded. |
-| `refuse-run` | PE (`MZ`), ELF, Mach-O, WebAssembly, Python pickle, PEM private key | Named refusal: Forge never opens, runs or loads this kind of file. |
+| `inspect-header` | 34 | Names the type in the Lab (video, image, audio, archive, document, data, font). 13 of them can be probed further (Stage 1). No media is decoded. |
+| `refuse-run` | 6 | Named refusal — ELF, Mach-O, PE, PEM, pickle, WebAssembly: Forge never opens, runs, loads or stores this kind of file. |
 
-`classifyTextHead(head)` labels a text file as JSON, XML, FG notation, CSV, TSV
-or plain text; `looksLikeText(bytes)` rejects bytes containing NUL or a high
-share of control characters. `knownSignatures()` lists every rule; the tests
-pin that the six `refuse-run` ids stay refused.
+`classifyTextHead(head)` labels a text head as one of **21 text kinds** in
+`TEXT_KINDS` (JSON, JSON Lines, GeoJSON, numpad notation, CSV, TSV, XML,
+GraphML, SVG, HTML, YAML, TOML, INI, reStructuredText, TeX, R Markdown, CUE,
+hash lists, plain text); PEM blocks and shebang scripts are `refuse-run`
+(`isRefusedTextKind`). `looksLikeText(bytes)` rejects bytes containing NUL or a
+high share of control characters. `knownSignatures()` lists every rule;
+`inspectLeadingBytes` combines the signature match with the extension hint and
+`extensionMismatch`; `crc32c` / `maskedCrc32c` back the TFRecord heuristic. The
+tests pin that the six `refuse-run` ids stay refused and that the page
+[`docs/file-signatures.md`](file-signatures.md), generated from the table by
+`scripts/write-signatures-doc.mjs`, matches it.
 
 This is **not** the ADR 0005 registry: the registry in
 `packages/content/data/file-types.json` still sets the capability level of
-every extension for the Library and Replay viewer. The inspector only names
-what a file is so the Lab can route or refuse it.
+every extension for the Library and Replay viewer, and neither a signature nor
+a probe changes a level. The inspector only names what a file is so the Lab can
+route or refuse it.
 
-## Stage 1 — Video header fields (`bifrost.ts`, `probeAvi`)
+## Stage 1 — Header fields (`bifrost.ts` `probeAvi`, `headerProbes.ts` `probeHeader`)
 
-`probeAvi(bytes)` accepts a user-picked AVI file (or its first bytes):
+`probeHeader(signatureId, bytes)` in `packages/core/src/headerProbes.ts`
+dispatches 13 signature ids — `avi`, `mp4`, `webm`, `flv`, `png`, `jpeg`,
+`webp`, `bmp`, `tiff`, `wav`, `flac`, `ogg`, `mp3` — and returns whichever of
+dimensions, frame rate, duration, sample rate, channels, bits per sample and
+codec id the header carries, plus `fields` for display and `notes` saying what
+could not be read. Fields a heuristic cannot confirm come back `null` with a
+note. It reads only the bytes already in memory; no pixel, audio or video
+payload is decoded, nothing is stored and nothing is sent. `probeHeader`
+returns `null` for an id without a probe and fails closed on bytes that do not
+match the format.
+
+The AVI branch reuses `probeAvi(bytes)` from `bifrost.ts`, which accepts a
+user-picked AVI file (or its first bytes):
 
 - checks `RIFF` and the `AVI ` form type;
 - scans the first `MAX_PROBE_BYTES` (65,536 bytes) for the `avih` chunk and reads

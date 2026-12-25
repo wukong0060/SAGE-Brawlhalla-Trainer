@@ -8,15 +8,19 @@ import {
   CLEAR_SECTION_LABELS,
   GOAL_LABELS,
   buildAnalysisReport,
+  buildCalendarIcs,
   buildDrillLogCsv,
   buildEventLogJsonl,
   buildEventsCsv,
+  buildGoalsCsv,
   buildRankedSetsCsv,
+  buildRemindersCsv,
   isSafeExternalUrl,
   latestSync,
   parseBrawlhallaId,
   previewBackup,
   ratingDelta,
+  stateChecksum,
   storageBytes,
   validateProfileDraft,
   type BackupSummary,
@@ -27,7 +31,7 @@ import {
   type PersistedState,
   type ProfileDraft,
 } from '@sage-forge/core';
-import { minutesByDrill } from '@sage-forge/content';
+import { DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
 import { Banner, Button, Card, ConfirmButton, Field, OptionButton, Pill } from '../shared/ui';
@@ -42,6 +46,7 @@ function backupExportLine(summary: BackupSummary): string {
   const when = summary.exportedAt ? shortDateTime(summary.exportedAt) : '—';
   const parts = [when === '—' ? 'Export date not recorded' : `Exported ${when}`];
   if (summary.appVersion) parts.push(`SAGE FORGE ${summary.appVersion}`);
+  if (summary.checksum) parts.push(`checksum ${summary.checksum}`);
   return parts.join(' · ');
 }
 
@@ -135,7 +140,7 @@ export function Settings({ go }: { go: Go }) {
   const doExport = () => {
     const out = exportBackup();
     downloadTextFile(out.fileName, out.text);
-    setNotice(`Backup downloaded as ${out.fileName}.`);
+    setNotice(`Backup downloaded as ${out.fileName}. Checksum ${stateChecksum(state)} — the same value is recorded in the file and shown in the restore preview.`);
   };
 
   /** Read-only exports (Markdown, CSV, JSON Lines). They are never imported back. */
@@ -336,15 +341,16 @@ export function Settings({ go }: { go: Go }) {
             edits; it is not encryption and does not hide your notes.
           </p>
           <p className="small muted">
-            You can also download copies of your logs: a Markdown report, CSV tables of drill results, ranked sets and event debriefs, and a JSON Lines event
-            log. They are created on this device and are meant for reading in other tools.
+            You can also download copies of your logs: a Markdown report, CSV tables of drill results, ranked sets, event debriefs, reminders and goals, a
+            JSON Lines event log, and a calendar file (.ics) of the next two weeks of planned sessions and your reminders. They are created on this device
+            and are meant for reading in other tools. The calendar file is export-only: Forge never reads a calendar back and sends no notifications.
           </p>
           <p className="small muted">
             Currently stored: {counts}. Stored size: {formatBytes(storageBytes(state))} (the JSON saved on this device).
           </p>
           <p className="small muted">
-            Restoring a backup first shows what the file contains — export date, app version and counts — and waits for you to confirm before anything
-            on this device is replaced.
+            Restoring a backup first shows what the file contains — export date, app version, checksum and counts — and waits for you to confirm before
+            anything on this device is replaced.
           </p>
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <Button variant="primary" size="sm" onClick={doExport}>
@@ -414,6 +420,11 @@ export function Settings({ go }: { go: Go }) {
                   <strong>Restore preview:</strong> {pendingRestore.fileName}
                 </div>
                 <div className="small">{backupExportLine(pendingRestore.summary)}</div>
+                {pendingRestore.summary.checksum && (
+                  <div className="small muted">
+                    Match this checksum against the one Forge showed when the backup was exported: <code>{pendingRestore.summary.checksum}</code>
+                  </div>
+                )}
                 <div className="small">{backupCountsLine(pendingRestore.summary.counts)}</div>
                 {pendingRestore.summary.migrated && (
                   <div className="small muted">
@@ -456,6 +467,15 @@ export function Settings({ go }: { go: Go }) {
             </Button>
             <Button variant="ghost" size="sm" onClick={() => doExportFormat('Event debriefs', (s, now) => buildEventsCsv(s, now))}>
               Event debriefs (.csv)
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => doExportFormat('Reminders', (s, now) => buildRemindersCsv(s, now))}>
+              Reminders (.csv)
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => doExportFormat('Goals', (s, now) => buildGoalsCsv(s, now, { minutesByDrill: minutesByDrill() }))}>
+              Goals (.csv)
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => doExportFormat('Calendar', (s, now) => buildCalendarIcs(s, DRILLS, now))}>
+              Calendar (.ics)
             </Button>
             <Button variant="ghost" size="sm" onClick={() => doExportFormat('Event log', (s, now) => buildEventLogJsonl(s, now))}>
               Event log (.jsonl)

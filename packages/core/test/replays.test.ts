@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUNDLE_FORMAT,
+  BUNDLE_MAX_NOTES,
+  BUNDLE_VERSION,
   SIDECAR_FORMAT,
   SIDECAR_VERSION,
+  buildNoteBundle,
   buildSidecar,
   classifyReplayFile,
   isReplayFileName,
   filterReplayNotes,
   markerAtLabel,
   parseMarkerTime,
+  parseNoteBundle,
   parseSidecar,
   sanitizeReplayFileName,
   sidecarFileName,
@@ -220,5 +225,60 @@ describe('replay note search and filters', () => {
     const broken: ReplayNote = { ...note, id: 'n4', updatedAt: 'not a date' };
     expect(filterReplayNotes([broken], { range: '30d' }, now)).toEqual([]);
     expect(filterReplayNotes([broken], { range: 'all' }, now).map((n) => n.id)).toEqual(['n4']);
+  });
+});
+
+describe('replay-notes bundle', () => {
+  const second: ReplayNote = { ...note, id: 'n2', title: 'Ranked win', markers: [{ id: 'm3', atSec: 12, tag: 'win', text: 'Clean edge guard' }] };
+
+  it('wraps every note in one versioned file and parses back unchanged', () => {
+    const bundle = buildNoteBundle([note, second], at(24, 12));
+    expect(bundle.format).toBe(BUNDLE_FORMAT);
+    expect(bundle.version).toBe(BUNDLE_VERSION);
+    expect(bundle.exportedAt).toBe(at(24, 12).toISOString());
+    expect(bundle.notes).toHaveLength(2);
+    // The bundle clones notes, so editing it later cannot touch the live list.
+    bundle.notes[0]!.markers[0]!.text = 'changed';
+    expect(note.markers[0]!.text).toBe('Gap collapsed here');
+
+    const parsed = parseNoteBundle(JSON.stringify(buildNoteBundle([note, second], at(24, 12))));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.value.notes).toEqual([note, second]);
+    expect(parsed.value.exportedAt).toBe(at(24, 12).toISOString());
+  });
+
+  it('accepts an empty collection', () => {
+    const parsed = parseNoteBundle(buildNoteBundle([], at(24, 12)));
+    expect(parsed).toMatchObject({ ok: true, value: { notes: [] } });
+  });
+
+  it('rejects malformed files and wrong format or version', () => {
+    const good = { ...buildNoteBundle([note], at(24, 12)) } as Record<string, unknown>;
+    expect(parseNoteBundle('{oops')).toEqual({ ok: false, error: 'Not valid JSON.' });
+    expect(parseNoteBundle('[]')).toEqual({ ok: false, error: 'Note bundle must be a JSON object.' });
+    expect(parseNoteBundle({ ...good, format: 'other' })).toEqual({ ok: false, error: 'Not a SAGE FORGE replay-notes bundle (format mismatch).' });
+    expect(parseNoteBundle({ ...good, version: '1' })).toEqual({ ok: false, error: 'Bundle version is missing or invalid.' });
+    expect(parseNoteBundle({ ...good, version: 1.5 })).toEqual({ ok: false, error: 'Bundle version is missing or invalid.' });
+    expect(parseNoteBundle({ ...good, version: BUNDLE_VERSION + 1 })).toEqual({
+      ok: false,
+      error: `Bundle version ${BUNDLE_VERSION + 1} was written by a newer Forge. Update the app before importing it.`,
+    });
+    expect(parseNoteBundle({ ...good, exportedAt: 5 })).toEqual({ ok: false, error: 'Bundle exportedAt is missing.' });
+    expect(parseNoteBundle({ ...good, notes: {} })).toEqual({ ok: false, error: 'Bundle notes must be a list.' });
+  });
+
+  it('refuses bundles over the note cap before validating notes', () => {
+    const good = buildNoteBundle([], at(24, 12));
+    const tooMany = { ...good, notes: Array.from({ length: BUNDLE_MAX_NOTES + 1 }, () => null) };
+    expect(parseNoteBundle(tooMany)).toEqual({ ok: false, error: `Bundle holds more than ${BUNDLE_MAX_NOTES} notes; split it into smaller files.` });
+  });
+
+  it('reports the index of an invalid note and refuses duplicate ids', () => {
+    const good = buildNoteBundle([note, second], at(24, 12));
+    const badSecond = { ...good, notes: [note, { ...second, title: 7 }] };
+    expect(parseNoteBundle(badSecond)).toEqual({ ok: false, error: 'Invalid note at notes[1]: note.title must be a string' });
+    const duplicated = { ...good, notes: [note, { ...second, id: note.id }] };
+    expect(parseNoteBundle(duplicated)).toEqual({ ok: false, error: 'Invalid note at notes[1]: duplicate note id "n1"' });
   });
 });

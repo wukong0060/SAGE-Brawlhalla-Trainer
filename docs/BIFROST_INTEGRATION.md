@@ -1,8 +1,10 @@
 # Bifrost integration — user-provided exports, read on-device
 
 > **Status:** built in `3.0.0-remake.13` under
-> [ADR 0009](decisions/0009-user-provided-file-contracts.md). The importer tests
-> run on **synthetic** JSON, not on a real Bifrost export.
+> [ADR 0009](decisions/0009-user-provided-file-contracts.md); the signature
+> table and header probes were widened in `3.0.0-remake.14` under
+> [ADR 0010](decisions/0010-signature-inspection-and-share-formats.md). The
+> importer tests run on **synthetic** JSON, not on a real Bifrost export.
 > **Hard line:** Forge never ships, installs, launches, hooks or plugs into
 > Bifrost or the game. It only reads files the player exports and picks in the
 > Lab.

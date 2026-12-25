@@ -123,6 +123,8 @@ export interface BackupSummary {
   exportedAt: string | null;
   appVersion: string | null;
   backupVersion: number;
+  /** Checksum recorded in the file ("<fnv1a>-<length>"), shown so a person can match it by eye. */
+  checksum: string | null;
   /** Schema version the file was written in, before any migration. */
   schemaVersion: number;
   /** True when restoring will migrate an older schema to the current one. */
@@ -148,6 +150,7 @@ export function previewBackup(text: string, now: Date): BackupPreview {
       exportedAt: typeof envelope.exportedAt === 'string' ? envelope.exportedAt : null,
       appVersion: typeof envelope.app?.version === 'string' ? envelope.app.version : null,
       backupVersion: envelope.backupVersion,
+      checksum: typeof envelope.checksum === 'string' ? envelope.checksum : null,
       schemaVersion: typeof envelope.schemaVersion === 'number' ? envelope.schemaVersion : state.schemaVersion,
       migrated: parsed.migrated,
       warning: parsed.warning,

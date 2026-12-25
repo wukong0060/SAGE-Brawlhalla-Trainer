@@ -1,0 +1,496 @@
+{
+  "policy": {
+    "origin": "Forge-authored file-signature inspection table (ADR 0010)",
+    "status": "authored",
+    "patchScope": "Product policy, patch-independent. Signatures are fixed by the formats themselves, not by any game patch.",
+    "evidence": "Magic bytes, container framing and text heuristics from the public format specifications for each listed type. Tests pin the invariants of this table (unique ids, known family, non-empty match clauses, a reason on every row).",
+    "confidence": "high",
+    "limitations": "A signature says what a file claims to be, from its first bytes or first lines, and nothing more. It does not prove the file is well-formed, safe or complete; extensions are hints and never decide a match; formats without magic bytes (e.g. ONNX protobuf) are not guessed. The Lab reads headers of inspect-header types only and never opens, runs or stores a refused type.",
+    "retrievedAt": null
+  },
+  "families": [
+    { "id": "video", "label": "Video" },
+    { "id": "image", "label": "Image" },
+    { "id": "audio", "label": "Audio" },
+    { "id": "data", "label": "Data" },
+    { "id": "font", "label": "Font" },
+    { "id": "document", "label": "Document" },
+    { "id": "archive", "label": "Archive" },
+    { "id": "crypto", "label": "Key material" },
+    { "id": "executable", "label": "Executable / code" },
+    { "id": "text", "label": "Text" }
+  ],
+  "signatures": [
+    {
+      "id": "avi",
+      "label": "AVI video",
+      "family": "video",
+      "container": "RIFF",
+      "ext": ["avi"],
+      "disposition": "inspect-header",
+      "magic": "RIFF….AVI ",
+      "reason": "Header fields may be read (dimensions, frame count, frame rate); frames are never decoded.",
+      "match": [{ "all": [{ "offset": 0, "text": "RIFF" }, { "offset": 8, "text": "AVI " }] }]
+    },
+    {
+      "id": "webp",
+      "label": "WebP image",
+      "family": "image",
+      "container": "RIFF",
+      "ext": ["webp"],
+      "disposition": "inspect-header",
+      "magic": "RIFF….WEBP",
+      "reason": "Header fields (dimensions) may be read; pixel data is never decoded.",
+      "match": [{ "all": [{ "offset": 0, "text": "RIFF" }, { "offset": 8, "text": "WEBP" }] }]
+    },
+    {
+      "id": "wav",
+      "label": "WAV audio",
+      "family": "audio",
+      "container": "RIFF",
+      "ext": ["wav"],
+      "disposition": "inspect-header",
+      "magic": "RIFF….WAVE",
+      "reason": "Header fields (channels, sample rate, duration in the header) may be read; samples are never decoded.",
+      "match": [{ "all": [{ "offset": 0, "text": "RIFF" }, { "offset": 8, "text": "WAVE" }] }]
+    },
+    {
+      "id": "aiff",
+      "label": "AIFF audio",
+      "family": "audio",
+      "container": "IFF",
+      "ext": ["aif", "aiff", "aifc"],
+      "disposition": "inspect-header",
+      "magic": "FORM….AIFF / AIFC",
+      "reason": "Named by its signature; nothing is decoded, imported or stored.",
+      "match": [
+        { "all": [{ "offset": 0, "text": "FORM" }, { "offset": 8, "text": "AIFF" }] },
+        { "all": [{ "offset": 0, "text": "FORM" }, { "offset": 8, "text": "AIFC" }] }
+      ]
+    },
+    {
+      "id": "png",
+      "label": "PNG image",
+      "family": "image",
+      "container": "raw",
+      "ext": ["png"],
+      "disposition": "inspect-header",
+      "magic": "89 50 4E 47 0D 0A 1A 0A",
+      "reason": "Header fields (dimensions, bit depth, colour type) may be read; pixel data is never decoded.",
+      "match": [{ "offset": 0, "bytes": [137, 80, 78, 71, 13, 10, 26, 10] }]
+    },
+    {
+      "id": "jpeg",
+      "label": "JPEG image",
+      "family": "image",
+      "container": "raw",
+      "ext": ["jpg", "jpeg", "jpe"],
+      "disposition": "inspect-header",
+      "magic": "FF D8 FF",
+      "reason": "Header fields (dimensions, components) may be read; pixel data is never decoded.",
+      "match": [{ "offset": 0, "bytes": [255, 216, 255] }]
+    },
+    {
+      "id": "bmp",
+      "label": "Windows bitmap",
+      "family": "image",
+      "container": "raw",
+      "ext": ["bmp", "dib"],
+      "disposition": "inspect-header",
+      "magic": "BM",
+      "reason": "Header fields (dimensions, bits per pixel) may be read; pixel data is never decoded.",
+      "minBytes": 15,
+      "match": [{ "offset": 0, "text": "BM" }]
+    },
+    {
+      "id": "tiff",
+      "label": "TIFF image",
+      "family": "image",
+      "container": "raw",
+      "ext": ["tif", "tiff"],
+      "disposition": "inspect-header",
+      "magic": "II*\\0 / MM\\0*",
+      "reason": "Header fields (dimensions) may be read; pixel data is never decoded.",
+      "match": [
+        { "offset": 0, "bytes": [73, 73, 42, 0] },
+        { "offset": 0, "bytes": [77, 77, 0, 42] }
+      ]
+    },
+    {
+      "id": "exr",
+      "label": "OpenEXR image",
+      "family": "image",
+      "container": "raw",
+      "ext": ["exr"],
+      "disposition": "inspect-header",
+      "magic": "76 2F 31 01",
+      "reason": "Named by its signature; nothing is decoded, imported or stored.",
+      "match": [{ "offset": 0, "bytes": [118, 47, 49, 1] }]
+    },
+    {
+      "id": "ico",
+      "label": "Windows icon",
+      "family": "image",
+      "container": "raw",
+      "ext": ["ico"],
+      "disposition": "inspect-header",
+      "magic": "00 00 01 00",
+      "reason": "Named by its signature; nothing is decoded, imported or stored.",
+      "minBytes": 6,
+      "match": [{ "offset": 0, "bytes": [0, 0, 1, 0] }]
+    },
+    {
+      "id": "mp4",
+      "label": "MP4 / MOV video",
+      "family": "video",
+      "container": "ISO-BMFF",
+      "ext": ["mp4", "mov", "m4v", "m4a"],
+      "disposition": "inspect-header",
+      "magic": "….ftyp",
+      "reason": "Header fields (brand, duration, track dimensions) may be read when the movie header is inside the bytes read; frames are never decoded.",
+      "match": [{ "offset": 4, "text": "ftyp" }]
+    },
+    {
+      "id": "webm",
+      "label": "WebM / Matroska video",
+      "family": "video",
+      "container": "Matroska / EBML",
+      "ext": ["webm", "mkv"],
+      "disposition": "inspect-header",
+      "magic": "1A 45 DF A3",
+      "reason": "Header fields (duration, track dimensions, codec id) may be read; frames are never decoded.",
+      "match": [{ "offset": 0, "bytes": [26, 69, 223, 163] }]
+    },
+    {
+      "id": "flv",
+      "label": "FLV video",
+      "family": "video",
+      "container": "FLV",
+      "ext": ["flv"],
+      "disposition": "inspect-header",
+      "magic": "FLV\\x01",
+      "reason": "Header fields (audio/video flags, dimensions from the first metadata tag) may be read; frames are never decoded.",
+      "minBytes": 9,
+      "match": [{ "all": [{ "offset": 0, "text": "FLV" }, { "offset": 3, "bytes": [1] }] }]
+    },
+    {
+      "id": "mpeg-ts",
+      "label": "MPEG transport stream",
+      "family": "video",
+      "container": "MPEG-TS",
+      "ext": ["ts", "m2ts", "mts"],
+      "disposition": "inspect-header",
+      "magic": "47 … 47 (188-byte sync)",
+      "reason": "Named by its sync bytes; nothing is decoded, imported or stored.",
+      "minBytes": 189,
+      "match": [{ "all": [{ "offset": 0, "bytes": [71] }, { "offset": 188, "bytes": [71] }] }]
+    },
+    {
+      "id": "flac",
+      "label": "FLAC audio",
+      "family": "audio",
+      "container": "raw",
+      "ext": ["flac"],
+      "disposition": "inspect-header",
+      "magic": "fLaC",
+      "reason": "Header fields (sample rate, channels, bit depth, total samples) may be read; samples are never decoded.",
+      "match": [{ "offset": 0, "text": "fLaC" }]
+    },
+    {
+      "id": "ogg",
+      "label": "Ogg audio",
+      "family": "audio",
+      "container": "Ogg",
+      "ext": ["ogg", "oga", "opus"],
+      "disposition": "inspect-header",
+      "magic": "OggS",
+      "reason": "Header fields (codec, channels, sample rate) may be read from the first page; packets are never decoded.",
+      "match": [{ "offset": 0, "text": "OggS" }]
+    },
+    {
+      "id": "mp3",
+      "label": "MP3 audio",
+      "family": "audio",
+      "container": "raw",
+      "ext": ["mp3"],
+      "disposition": "inspect-header",
+      "magic": "ID3 / FF Ex",
+      "reason": "Header fields (version, layer, bitrate, sample rate, channel mode) may be read; audio frames are never decoded and duration is not estimated.",
+      "minBytes": 4,
+      "match": [
+        { "offset": 0, "text": "ID3" },
+        { "offset": 0, "bytes": [255, 224], "mask": [255, 224] }
+      ]
+    },
+    {
+      "id": "zip",
+      "label": "ZIP archive",
+      "family": "archive",
+      "container": "ZIP",
+      "ext": ["zip", "xlsx", "docx", "pptx", "npz", "jar", "apk"],
+      "disposition": "inspect-header",
+      "magic": "PK\\x03\\x04",
+      "reason": "Named by its signature; the archive is never unpacked, imported or stored.",
+      "match": [
+        { "offset": 0, "bytes": [80, 75, 3, 4] },
+        { "offset": 0, "bytes": [80, 75, 5, 6] }
+      ]
+    },
+    {
+      "id": "gzip",
+      "label": "gzip archive",
+      "family": "archive",
+      "container": "gzip",
+      "ext": ["gz", "tgz"],
+      "disposition": "inspect-header",
+      "magic": "1F 8B",
+      "reason": "Named by its signature; the archive is never unpacked, imported or stored.",
+      "match": [{ "offset": 0, "bytes": [31, 139] }]
+    },
+    {
+      "id": "pdf",
+      "label": "PDF document",
+      "family": "document",
+      "container": "raw",
+      "ext": ["pdf"],
+      "disposition": "inspect-header",
+      "magic": "%PDF-",
+      "reason": "Named by its signature; nothing is decoded, imported or stored.",
+      "match": [{ "offset": 0, "text": "%PDF-" }]
+    },
+    {
+      "id": "sqlite",
+      "label": "SQLite database",
+      "family": "data",
+      "container": "SQLite",
+      "ext": ["sqlite", "sqlite3", "db"],
+      "disposition": "inspect-header",
+      "magic": "SQLite format 3",
+      "reason": "Named by its signature; the database is never opened or queried.",
+      "match": [{ "offset": 0, "text": "SQLite format 3" }]
+    },
+    {
+      "id": "parquet",
+      "label": "Apache Parquet",
+      "family": "data",
+      "container": "raw",
+      "ext": ["parquet"],
+      "disposition": "inspect-header",
+      "magic": "PAR1",
+      "reason": "Named by its signature; the file is never read as a dataset.",
+      "match": [{ "offset": 0, "text": "PAR1" }]
+    },
+    {
+      "id": "feather",
+      "label": "Apache Feather (Arrow IPC v1)",
+      "family": "data",
+      "container": "raw",
+      "ext": ["feather"],
+      "disposition": "inspect-header",
+      "magic": "FEA1",
+      "reason": "Named by its signature; the file is never read as a dataset.",
+      "match": [{ "offset": 0, "text": "FEA1" }]
+    },
+    {
+      "id": "arrow",
+      "label": "Apache Arrow IPC",
+      "family": "data",
+      "container": "Arrow IPC",
+      "ext": ["arrow", "arrows"],
+      "disposition": "inspect-header",
+      "magic": "ARROW1",
+      "reason": "Named by its signature; the file is never read as a dataset.",
+      "match": [{ "offset": 0, "text": "ARROW1" }]
+    },
+    {
+      "id": "orc",
+      "label": "Apache ORC",
+      "family": "data",
+      "container": "raw",
+      "ext": ["orc"],
+      "disposition": "inspect-header",
+      "magic": "ORC",
+      "reason": "Named by its signature; the file is never read as a dataset.",
+      "match": [{ "offset": 0, "text": "ORC" }]
+    },
+    {
+      "id": "hdf5",
+      "label": "HDF5 data",
+      "family": "data",
+      "container": "HDF5",
+      "ext": ["h5", "hdf5", "hdf"],
+      "disposition": "inspect-header",
+      "magic": "89 48 44 46 0D 0A 1A 0A",
+      "reason": "Named by its signature; the file is never read as a dataset.",
+      "match": [{ "offset": 0, "bytes": [137, 72, 68, 70, 13, 10, 26, 10] }]
+    },
+    {
+      "id": "npy",
+      "label": "NumPy array",
+      "family": "data",
+      "container": "raw",
+      "ext": ["npy"],
+      "disposition": "inspect-header",
+      "magic": "93 NUMPY",
+      "reason": "Named by its signature; the array is never loaded.",
+      "match": [{ "offset": 0, "bytes": [147, 78, 85, 77, 80, 89] }]
+    },
+    {
+      "id": "mcap",
+      "label": "MCAP log",
+      "family": "data",
+      "container": "MCAP",
+      "ext": ["mcap"],
+      "disposition": "inspect-header",
+      "magic": "89 MCAP0",
+      "reason": "Named by its signature; the log is never read.",
+      "match": [{ "offset": 0, "bytes": [137, 77, 67, 65, 80, 48] }]
+    },
+    {
+      "id": "pcap",
+      "label": "pcap packet capture",
+      "family": "data",
+      "container": "pcap",
+      "ext": ["pcap", "cap"],
+      "disposition": "inspect-header",
+      "magic": "D4 C3 B2 A1 / A1 B2 C3 D4",
+      "reason": "Named by its signature; packet captures can hold network traffic and are never parsed, imported or stored.",
+      "match": [
+        { "offset": 0, "bytes": [212, 195, 178, 161] },
+        { "offset": 0, "bytes": [161, 178, 195, 212] },
+        { "offset": 0, "bytes": [77, 60, 178, 161] },
+        { "offset": 0, "bytes": [161, 178, 60, 77] }
+      ]
+    },
+    {
+      "id": "pcapng",
+      "label": "pcapng packet capture",
+      "family": "data",
+      "container": "pcapng",
+      "ext": ["pcapng"],
+      "disposition": "inspect-header",
+      "magic": "0A 0D 0D 0A",
+      "reason": "Named by its signature; packet captures can hold network traffic and are never parsed, imported or stored.",
+      "match": [{ "offset": 0, "bytes": [10, 13, 13, 10] }]
+    },
+    {
+      "id": "tfrecord",
+      "label": "TFRecord (weak heuristic)",
+      "family": "data",
+      "container": "TFRecord",
+      "ext": ["tfrecord"],
+      "disposition": "inspect-header",
+      "magic": "length + masked CRC32C",
+      "reason": "Heuristic only: the first record's length and masked CRC32C agree. It may be a false positive; nothing is read.",
+      "minBytes": 16,
+      "match": [{ "test": "tfrecord-crc" }]
+    },
+    {
+      "id": "blend",
+      "label": "Blender file",
+      "family": "data",
+      "container": "raw",
+      "ext": ["blend"],
+      "disposition": "inspect-header",
+      "magic": "BLENDER",
+      "reason": "Named by its signature; nothing is loaded.",
+      "match": [{ "offset": 0, "text": "BLENDER" }]
+    },
+    {
+      "id": "ttf",
+      "label": "TrueType font",
+      "family": "font",
+      "container": "sfnt",
+      "ext": ["ttf"],
+      "disposition": "inspect-header",
+      "magic": "00 01 00 00 00",
+      "reason": "Named by its signature; the font is never loaded or installed.",
+      "match": [{ "offset": 0, "bytes": [0, 1, 0, 0, 0] }]
+    },
+    {
+      "id": "otf",
+      "label": "OpenType font",
+      "family": "font",
+      "container": "sfnt",
+      "ext": ["otf"],
+      "disposition": "inspect-header",
+      "magic": "OTTO",
+      "reason": "Named by its signature; the font is never loaded or installed.",
+      "match": [{ "offset": 0, "text": "OTTO" }]
+    },
+    {
+      "id": "pem",
+      "label": "PEM key or certificate",
+      "family": "crypto",
+      "container": "PEM",
+      "ext": ["pem", "crt", "cer", "key", "pub", "sig"],
+      "disposition": "refuse-run",
+      "magic": "-----BEGIN ",
+      "reason": "Recognised as key or certificate material — never opened, imported or stored.",
+      "match": [{ "offset": 0, "text": "-----BEGIN " }]
+    },
+    {
+      "id": "pe",
+      "label": "Windows executable or library",
+      "family": "executable",
+      "container": "PE",
+      "ext": ["exe", "dll", "sys", "cpl", "scr"],
+      "disposition": "refuse-run",
+      "magic": "MZ",
+      "reason": "Recognised as a Windows executable or library — never opened, loaded or run.",
+      "match": [{ "offset": 0, "text": "MZ" }]
+    },
+    {
+      "id": "elf",
+      "label": "ELF executable or library",
+      "family": "executable",
+      "container": "ELF",
+      "ext": ["so", "elf", "o"],
+      "disposition": "refuse-run",
+      "magic": "7F ELF",
+      "reason": "Recognised as an ELF executable or library — never opened, loaded or run.",
+      "match": [{ "offset": 0, "bytes": [127, 69, 76, 70] }]
+    },
+    {
+      "id": "macho",
+      "label": "Mach-O executable",
+      "family": "executable",
+      "container": "Mach-O",
+      "ext": ["dylib", "bundle", "macho"],
+      "disposition": "refuse-run",
+      "magic": "FE ED FA CE / CF",
+      "reason": "Recognised as a Mach-O executable — never opened, loaded or run.",
+      "match": [
+        { "offset": 0, "bytes": [254, 237, 250, 206] },
+        { "offset": 0, "bytes": [254, 237, 250, 207] },
+        { "offset": 0, "bytes": [206, 250, 237, 254] },
+        { "offset": 0, "bytes": [207, 250, 237, 254] }
+      ]
+    },
+    {
+      "id": "wasm",
+      "label": "WebAssembly module",
+      "family": "executable",
+      "container": "wasm",
+      "ext": ["wasm"],
+      "disposition": "refuse-run",
+      "magic": "00 61 73 6D",
+      "reason": "Recognised as a WebAssembly module — never opened, instantiated or run.",
+      "match": [{ "offset": 0, "bytes": [0, 97, 115, 109] }]
+    },
+    {
+      "id": "pickle",
+      "label": "Python pickle data",
+      "family": "executable",
+      "container": "pickle",
+      "ext": ["pkl", "pickle"],
+      "disposition": "refuse-run",
+      "magic": "80 02–05",
+      "reason": "Recognised as a Python pickle (protocol 2–5) — pickles can execute code on load, so it is never opened or loaded.",
+      "match": [
+        { "offset": 0, "bytes": [128, 2], "mask": [255, 254] },
+        { "offset": 0, "bytes": [128, 4], "mask": [255, 254] }
+      ]
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import {
   PLAY_MODE_LABELS,
   REMINDER_REPEAT_LABELS,
   SCHEMA_VERSION,
+  TRAINING_GOAL_METRIC_LABELS,
   type DrillResult,
   type EventDebrief,
   type PersistedState,
@@ -20,10 +21,10 @@ import {
 } from './types';
 
 /**
- * Read-only exports of the player's own logs. These are the only formats
- * Forge writes besides its own JSON backup: Markdown, CSV and JSON Lines.
- * Nothing here is ever imported back into the app, and nothing leaves the
- * device unless the player downloads the file.
+ * Read-only exports of the player's own logs. These are the formats
+ * Forge writes besides its own JSON backup and the planner files: Markdown,
+ * CSV and JSON Lines. Nothing here is ever imported back into the app, and
+ * nothing leaves the device unless the player downloads the file.
  */
 export interface ExportFile {
   fileName: string;
@@ -136,6 +137,59 @@ export function buildEventsCsv(state: PersistedState, now: Date): ExportFile {
     fileName: `sage-forge-event-debriefs-${exportDateStamp(now)}.csv`,
     mime: 'text/csv',
     text: toCsv(eventDebriefRows(state)),
+  };
+}
+
+export function reminderRows(state: PersistedState): (string | number | null)[][] {
+  const rows: (string | number | null)[][] = [['date', 'time', 'label', 'repeat', 'done', 'done_at']];
+  const sorted = [...state.reminders].sort((a, b) => byTime(a.date, b.date) || byTime(a.time, b.time) || byTime(a.id, b.id));
+  for (const r of sorted) {
+    rows.push([r.date, r.time, r.label, REMINDER_REPEAT_LABELS[r.repeat], r.doneAt ? 'yes' : 'no', r.doneAt ?? '']);
+  }
+  return rows;
+}
+
+/** In-app reminders, one row per reminder. */
+export function buildRemindersCsv(state: PersistedState, now: Date): ExportFile {
+  return {
+    fileName: `sage-forge-reminders-${exportDateStamp(now)}.csv`,
+    mime: 'text/csv',
+    text: toCsv(reminderRows(state)),
+  };
+}
+
+export interface GoalExportOptions {
+  /** Minutes per drill id, from the content bundle; only used in the sentence for minute goals. */
+  minutesByDrill?: Readonly<Record<string, number>>;
+}
+
+export function goalRows(state: PersistedState, now: Date, options: GoalExportOptions = {}): (string | number | boolean | null)[][] {
+  const rows: (string | number | boolean | null)[][] = [['goal', 'metric', 'metric_label', 'target', 'current', 'progress', 'status', 'has_data', 'deadline', 'created_at']];
+  const minutes = options.minutesByDrill ?? {};
+  for (const g of sortTrainingGoals(state.goals)) {
+    const p = goalProgress(g, state, now, minutes);
+    rows.push([
+      p.title,
+      g.metric,
+      TRAINING_GOAL_METRIC_LABELS[g.metric],
+      g.target,
+      p.current,
+      p.detail,
+      p.met ? 'met' : p.expired ? 'missed' : 'in progress',
+      p.hasData,
+      g.deadline ?? '',
+      g.createdAt,
+    ]);
+  }
+  return rows;
+}
+
+/** Training goals with their progress as measured at export time, one row per goal. */
+export function buildGoalsCsv(state: PersistedState, now: Date, options: GoalExportOptions = {}): ExportFile {
+  return {
+    fileName: `sage-forge-goals-${exportDateStamp(now)}.csv`,
+    mime: 'text/csv',
+    text: toCsv(goalRows(state, now, options)),
   };
 }
 

@@ -4,6 +4,7 @@ import { CONTENT_VERSION, GUIDES, statusLabel } from '@sage-forge/content';
 import type { Go, View } from '../types';
 import { Button, Card, Pill } from '../shared/ui';
 import { IconArrowRight, IconHelp } from '../shared/icons';
+import { clampText } from '../shared/format';
 
 /* ------------------------------------------------------------------ */
 /* Static trainer documentation (everything about how Forge works)     */
@@ -20,15 +21,15 @@ const QUICK_START: { title: string; text: string; go?: View }[] = [
 const VIEW_HELP: { id: View; name: string; what: string; how: string }[] = [
   { id: 'today', name: 'Home', what: 'Where you are today.', how: 'Shows today’s plan and focus, your synced ranked profile with the Elo trend graph, check-in reminders, and the last seven days.' },
   { id: 'train', name: 'Train', what: 'Drills, timers and the bot ladder.', how: 'Run a drill block with its timer, log reps or a self-rating, and work up the bot gates. Search the drills by title, summary or step, filter by area and tier, and use “Surprise me” to start a random drill from the matches. If a recent review note has a next action or a mistake marker, a matching drill is suggested under “From your review notes” — nothing opens until you press Open. Results feed the plan and Progress.' },
-  { id: 'lab', name: 'Lab', what: 'Forge’s own practice simulator and training-parity tools.', how: 'A deterministic 60 Hz arena for Forge’s original trainee character with model placeholder moves: step one frame at a time or run it live, try a notation in the trial runner, switch the dummy’s guard or play back a recorded slot, and read the frame meter. The file reader inspects Bifrost exports (stats JSON, notes, frame-data log, AVI header) and file signatures in the page only. Nothing here uses Brawlhalla data, touches the game, is saved or is uploaded.' },
+  { id: 'lab', name: 'Lab', what: 'Forge’s own practice simulator, trial tools and file inspector.', how: 'A deterministic 60 Hz arena for Forge’s original trainee character with model placeholder moves: step one frame at a time or run it live (also at half or quarter speed), try a notation in the trial runner, switch the opponent between the dummy, a captured ghost or a scripted partner, rewind one frame, and save up to four states to jump back to. You can load a trial, a drill pack, a dummy script, an opponent profile or an arena snapshot through the file inspector; the inspector reads the first bytes of any file you pick, refuses executables, plugins, pickles and PEM files by name, shows recognised header fields, and carries a searchable list of every signature and text kind it knows. Nothing here uses Brawlhalla data, touches the game or is uploaded.' },
   { id: 'ranked', name: 'Ranked', what: 'Sessions, stopping rules and event debriefs.', how: 'Start a session with an intention and a rule (max sets, max consecutive losses, max minutes). Log each set after it is played. If your newest event debrief wrote a next action, it appears above the intention field with a “Use as intention” button. Below that, write up tournaments and events.' },
   { id: 'tracker', name: 'Tracker', what: 'Brawlhalla player lookup, ladders and power rankings.', how: 'Look a player up in the public Brawlhalla v1 API by their numeric Brawlhalla ID (the API has no search by name), keep a short list of tracked players (up to 12) with a Refresh button and load their stats, fetch the top 100 of the 1v1, 2v2, 3v3 or solo 2v2 ladder for a region, filter the rows, export the table as CSV, and read power rankings built from the cached rows (including the main legends of the players you track). Every lookup runs only when you press its button.' },
-  { id: 'review', name: 'Review', what: 'Replay notes by file name.', how: 'A note holds the match title, the replay file name, what happened, markers and one next action. Search your notes by any word in the title, file name, summary, next action or marker, and filter by area or last edited (7 or 30 days). Export a note as a .forge.json sidecar or import one back.' },
+  { id: 'review', name: 'Review', what: 'Replay notes by file name.', how: 'A note holds the match title, the replay file name, what happened, markers and one next action. Search your notes by any word in the title, file name, summary, next action or marker, and filter by area or last edited (7 or 30 days). Export a note as a .forge.json sidecar, export all notes as one bundle file, or import one or more sidecars or bundles at once — existing notes are kept and a note with the same id is replaced.' },
   { id: 'replays', name: 'Replays', what: 'The video viewer.', how: 'Open an MP4, WebM, MKV or MOV from your device, or try the built-in sample clip. Set A and B to loop one exchange, add markers at the playhead.' },
-  { id: 'progress', name: 'Progress', what: 'Goals, the weekly calendar and your trend.', how: 'Set goals for yourself, plan the week, tick off your own in-app reminders, see activity by day, the Elo graph, self-rated quality by area and milestones. “Patterns in your log” groups your own logged entries by time of day and compares ranked sets in weeks with logged drills against weeks without — reported as a hint from your log, not proof of cause.' },
+  { id: 'progress', name: 'Progress', what: 'Goals, the weekly calendar and your trend.', how: 'Set goals for yourself, plan the week, tick off your own in-app reminders, see activity by day, the Elo graph, self-rated quality by area and milestones. “Patterns in your log” groups your own logged entries by time of day and compares ranked sets in weeks with logged drills against weeks without — reported as a hint from your log, not proof of cause. Under the weekly calendar, “Share this week” copies a plain-text summary or downloads a small week-plan JSON holding only focus areas and drill ids; a shared plan file can be previewed read-only and never changes your own plan.' },
   { id: 'library', name: 'Library', what: 'What Forge knows, and how sure it is.', how: 'Short Q&A articles with provenance, the legend roster with official portraits, weapon icons and base stats, weapon tags, and the file-type reference. Open any legend for its card: save it as a PNG (portrait, weapons and stat bars), compare it with another legend, or press “Roll a legend” (optionally narrowed to one weapon) to pick one at random for a session.' },
-  { id: 'help', name: 'Help', what: 'This page.', how: 'How the trainer works, the practice guides, shortcuts, privacy and answers to common questions.' },
-  { id: 'settings', name: 'Settings', what: 'Profile, sync, appearance and data.', how: 'Edit your profile and legends, connect a Brawlhalla id for stats sync, pick one of four themes (Midnight, Noir, Arena or the light Blueprint paper), turn on reduce motion, and export and restore your data. The Data card shows how much space the saved state takes and can clear one part (for example replay notes) after a confirming click, keeping the rest. The “About this build” button opens the About page.' },
+  { id: 'help', name: 'Help', what: 'This page.', how: 'How the trainer works, the practice guides, shortcuts, privacy and answers to common questions. The search box at the top matches every word across the sections, the guides and the answers — searching runs on this device only.' },
+  { id: 'settings', name: 'Settings', what: 'Profile, sync, appearance and data.', how: 'Edit your profile and legends, connect a Brawlhalla id for stats sync, pick one of four themes (Midnight, Noir, Arena or the light Blueprint paper), turn on reduce motion, and export and restore your data. The Data card exports a checksummed backup (the checksum is shown after export and again in the restore preview), a Markdown report, CSV files for the drill log, ranked sets, event debriefs, reminders and goals, a JSON Lines event log, and a calendar file (.ics) of planned sessions and reminders. Replacing a backup shows the file’s contents and checksum first and waits for confirmation. The card also shows how much space the saved state takes and can clear one part (for example replay notes) after a confirming click, keeping the rest. The “About this build” button opens the About page.' },
   { id: 'about', name: 'About', what: 'Version details and what this build does not do.', how: 'Reached from “About this build” in the sidebar or Settings. Shows the storage key and schema, the content version, what is bundled, credits, and the plain-language list of limits.' },
 ];
 
@@ -58,7 +59,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Does Forge send me reminders or notifications?',
-    a: 'No. Reminders you write in the weekly calendar are shown inside Forge on their day — on Home and in Progress. Forge does not run in the background and never sends system notifications or e-mails.',
+    a: 'No. Reminders you write in the weekly calendar are shown inside Forge on their day — on Home and in Progress. Forge does not run in the background and never sends system notifications or e-mails. If you want them in your own calendar app, Settings → Data can export a calendar file (.ics) of your reminders and the next two weeks of planned sessions; the file is a one-way copy, Forge never reads a calendar back.',
   },
   {
     q: 'Will Forge tell me what combos are true, or how to use a weapon?',
@@ -74,7 +75,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Can I move my data to another browser or computer?',
-    a: 'Yes: Settings → Data → Export backup downloads one JSON file with a checksum. Choose it under Restore from file: Forge first shows a preview (export date, app version and counts of everything in the file) and replaces your data only when you confirm. The same screen exports a Markdown report and CSV logs if you want to read your history elsewhere.',
+    a: 'Yes: Settings → Data → Export backup downloads one JSON file with a checksum, and Forge shows that checksum when the export finishes. Choose the file under Restore from file: Forge first shows a preview (export date, app version, checksum and counts of everything in the file) so you can eyeball the checksum against what the other device showed, and replaces your data only when you confirm. The same screen exports a Markdown report, CSV logs, a JSON Lines event log and a calendar file (.ics) if you want to read your history elsewhere; Review can also export all replay notes as one bundle file and import several sidecar or bundle files at once.',
   },
   {
     q: 'Can I clear one part of my data without resetting everything?',
@@ -161,14 +162,61 @@ const TERMS: [string, string][] = [
   ['Elo snapshot', 'A saved copy of your ranked rating from a stats sync. Up to 200 are kept, and the trend graph draws only what was actually synced.'],
   ['Replay note', 'Your written record of a match, linked to it by replay file name: summary, tags, markers and one next action. The .bhreplay file itself is never opened.'],
   ['Marker', 'A timestamped annotation on a replay note (time, tag, text). Markers appear in the Replay viewer as a rail you can jump along.'],
-  ['Sidecar', 'A small .forge.json file holding one replay note, exported from Review so it can be moved to another device or imported back.'],
+  ['Sidecar', 'A small .forge.json file holding one replay note, exported from Review so it can be moved to another device or imported back. A whole-notes bundle uses the same .forge.json ending and holds every note in one file.'],
+  ['Week plan share', 'A text summary or small JSON file of one week’s focus areas and drill ids, shared from the weekly calendar. It holds no profile, logs, notes or ratings, and previewing one never changes your own plan.'],
   ['Weekly session target', 'The number of practice sessions a week you chose in onboarding. It is a target to aim at, not a streak you owe.'],
   ['Goal', 'A target you set yourself in Progress: a weekly count, a check-in score in one area, or a ranked rating. Forge measures it and never changes your plan because of it.'],
   ['Event debrief', 'A short write-up after a tournament, crew battle or community event: result, what held up, what to fix and one next action.'],
-  ['Reminder', 'A note you write for a day and time in the weekly calendar. It shows inside Forge only — Forge never sends system notifications.'],
+  ['Reminder', 'A note you write for a day and time in the weekly calendar. It shows inside Forge only — Forge never sends system notifications. You can export reminders to a calendar file (.ics) for your own calendar app.'],
   ['Milestone', 'A one-time mark on Progress for things like a first review note, a seven-day streak or a first event debrief.'],
   ['Practice rhythm', 'The five-week grid on Progress. Each square is a day; brighter means more was logged — drills, ranked sets and replay notes all count.'],
 ];
+
+/* ------------------------------------------------------------------ */
+/* Help search index (client-side only)                                */
+/* ------------------------------------------------------------------ */
+
+interface HelpEntry {
+  section: string;
+  title: string;
+  text: string;
+  href: string;
+  faq?: number;
+  haystack: string;
+}
+
+function blockText(block: GuideBlock): string {
+  switch (block.kind) {
+    case 'paragraph':
+      return block.text;
+    case 'list':
+      return block.items.join(' ');
+    case 'steps':
+      return block.items.join(' ');
+    case 'callout':
+      return `${block.title} ${block.text}`;
+    case 'table':
+      return [block.columns.join(' '), ...block.rows.map((r) => r.join(' '))].join(' ');
+  }
+}
+
+const HELP_INDEX: HelpEntry[] = (() => {
+  const entries: Omit<HelpEntry, 'haystack'>[] = [];
+  const add = (section: string, title: string, text: string, href: string, faq?: number) => entries.push({ section, title, text, href, faq });
+  for (const step of QUICK_START) add('Start here', step.title, step.text, '#help-start');
+  for (const step of THE_LOOP) add('Training loop', step.title, step.text, '#help-loop');
+  for (const v of VIEW_HELP) add('The views', v.name, `${v.what} ${v.how}`, '#help-views');
+  for (const [keys, action] of SHORTCUTS) add('Shortcuts', keys, action, '#help-shortcuts');
+  for (const [term, meaning] of TERMS) add('Training terms', term, meaning, '#help-terms');
+  FAQ.forEach((item, i) => add('Questions & answers', item.q, item.a, `#faq-q-${i}`, i));
+  for (const guide of GUIDES) {
+    add('Practice guide', guide.title, guide.summary, `#${guide.id}-title`);
+    for (const section of guide.sections) {
+      add(`Guide · ${guide.title}`, section.heading, [section.lead ?? '', ...section.blocks.map(blockText)].join(' '), `#${guide.id}-${section.id}`);
+    }
+  }
+  return entries.map((e) => ({ ...e, haystack: `${e.title}\n${e.text}`.toLowerCase() }));
+})();
 
 /* ------------------------------------------------------------------ */
 /* Guide rendering                                                     */
@@ -312,7 +360,27 @@ const TOC: { href: string; label: string }[] = [
 
 export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: number } | null }) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [helpQuery, setHelpQuery] = useState('');
   const counts = useMemo(() => ({ guides: GUIDES.length, sections: GUIDES.reduce((n, g) => n + g.sections.length, 0) }), []);
+  const hits = useMemo(() => {
+    const words = helpQuery.toLowerCase().split(/\s+/).filter((w) => w !== '');
+    if (words.length === 0) return null;
+    return HELP_INDEX.filter((e) => words.every((w) => e.haystack.includes(w)));
+  }, [helpQuery]);
+  const searching = hits !== null;
+
+  const goToSection = (href: string) => {
+    setHelpQuery('');
+    window.setTimeout(() => {
+      const el = document.getElementById(href.replace(/^#/, ''));
+      if (el) el.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }, 0);
+  };
+
+  const openHit = (hit: HelpEntry) => {
+    if (hit.faq !== undefined) setOpenFaq(hit.faq);
+    goToSection(hit.href);
+  };
 
   /* Jump straight to a section when another screen opens Help with an anchor
      (e.g. Settings → "Where your data lives" opens #help-data). */
@@ -334,15 +402,88 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
           How the trainer fits together, how each view works, what every term means, what the Replay viewer can and cannot do, where your data lives,
           keyboard shortcuts, the practice guides, and straight answers to common questions. Version {APP_VERSION} · content {CONTENT_VERSION}.
         </p>
+        <div style={{ maxWidth: 560, marginTop: 14 }}>
+          <label className="label" htmlFor="help-search-input">
+            Search this page
+          </label>
+          <div className="row" style={{ gap: 8 }}>
+            <input
+              id="help-search-input"
+              className="input grow"
+              type="search"
+              maxLength={80}
+              autoComplete="off"
+              placeholder="e.g. backup, calendar, sidecar, hitbox"
+              value={helpQuery}
+              onChange={(e) => setHelpQuery(e.target.value)}
+            />
+            {helpQuery !== '' && (
+              <Button variant="quiet" size="sm" onClick={() => setHelpQuery('')}>
+                Clear
+              </Button>
+            )}
+          </div>
+          <p className="small muted" style={{ margin: '6px 0 0' }}>
+            Matches every word across this page, the guides and the answers. Searching runs on this device only.
+          </p>
+        </div>
         <nav className="help-toc" aria-label="Help contents">
           {TOC.map((t) => (
-            <a key={t.href} href={t.href} className="help-toc-link">
+            <a
+              key={t.href}
+              href={t.href}
+              className="help-toc-link"
+              onClick={(e) => {
+                if (searching) {
+                  e.preventDefault();
+                  goToSection(t.href);
+                }
+              }}
+            >
               {t.label}
             </a>
           ))}
         </nav>
       </header>
 
+      {searching && hits ? (
+        <section id="help-search" className="help-section" aria-labelledby="help-search-h">
+          <div className="help-section-head">
+            <span className="eyebrow">Search</span>
+            <h3 id="help-search-h">
+              {hits.length === 0
+                ? `No matches for “${helpQuery.trim()}”`
+                : `${hits.length} ${hits.length === 1 ? 'match' : 'matches'} for “${helpQuery.trim()}”`}
+            </h3>
+            <p className="muted help-section-lead">Open a result to jump to it. Clearing the search brings the full page back.</p>
+          </div>
+          {hits.length > 0 && (
+            <ul className="list">
+              {hits.map((hit, i) => (
+                <li key={`${hit.href}-${i}`} className="item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
+                  <div className="row-between" style={{ gap: 8 }}>
+                    <a
+                      href={hit.href}
+                      className="item-title"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openHit(hit);
+                      }}
+                    >
+                      {hit.title}
+                    </a>
+                    <span className="small muted">{hit.section}</span>
+                  </div>
+                  <p className="small" style={{ color: 'var(--text-2)', margin: 0 }}>
+                    {clampText(hit.text, 170)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
+        <>
       {/* ---------------------------------------------------------- */}
       <section id="help-start" className="help-section" aria-labelledby="help-start-h">
         <div className="help-section-head">
@@ -521,11 +662,17 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
           </Card>
           <Card title="Backups and exports">
             <p className="guide-p">
-              Settings → Data exports a checksummed JSON backup you can restore on the same or another device, and read-only copies of your logs: a Markdown
-              progress report (which also lists your goals, reminders and event debriefs), CSV files for the drill log, ranked sets and event debriefs, and a
-              JSON Lines event log covering every record type. Review exports a single replay note as a <code>.forge.json</code> sidecar.
+              Settings → Data exports a checksummed JSON backup you can restore on the same or another device (the checksum is shown after export and again in
+              the restore preview so you can match it by eye), and read-only copies of your logs: a Markdown progress report, CSV files for the drill log,
+              ranked sets, event debriefs, reminders and goals, a JSON Lines event log covering every record type, and a calendar file (.ics) of the next two
+              weeks of planned sessions plus your reminders. Review exports a single replay note as a <code>.forge.json</code> sidecar, exports all notes as
+              one bundle, and imports sidecars or bundles. The weekly calendar shares a plain-text or JSON week plan that holds only focus areas and drill
+              ids.
             </p>
-            <p className="guide-p">Exports are downloads created on your device. Forge never uploads them and never imports anything except its own backup.</p>
+            <p className="guide-p">
+              Exports are downloads created on your device. Forge never uploads them, the calendar file is one-way (no sync back), and Forge never imports
+              anything except its own backup, replay-note sidecars and bundles, and Lab files you pick in the inspector.
+            </p>
           </Card>
           <Card title="Artwork and content provenance">
             <p className="guide-p">
@@ -633,6 +780,12 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
         <div className="help-two-col">
           <Card title="Recently added">
             <ul className="guide-list">
+              <li>Lab file inspector: pick any file and Forge reads only its first bytes to show the file signature, the family it belongs to and any recognised header fields (image sizes, video and audio headers, archive and document headers, Bifrost stats/notes/frame logs and Forge’s own trial, drill-pack, script, profile and snapshot files). Executables, plugins, pickles and PEM files get a refusal card by name; the page carries a searchable reference of every signature and text kind, and nothing is uploaded or saved.</li>
+              <li>Lab sparring and controls: choose the arena opponent (the dummy, a ghost captured from the last 60 inputs, or a scripted partner with adjustable approach, retreat, jump, attack and dodge tendencies), run at full, half or quarter speed, rewind one frame, save up to four states to jump back to, and load trials, drill packs, dummy scripts, opponent profiles and snapshots through the file inspector.</li>
+              <li>Calendar export in Settings → Data: a one-way .ics file of the next two weeks of planned sessions and your reminders (no alarms, no sync back). Reminders and goals also get their own CSV exports, and the backup checksum is shown after export and in the restore preview.</li>
+              <li>All replay notes in one bundle file, exported from Review and imported back along with several sidecars at once; existing notes are kept and notes with the same id are replaced.</li>
+              <li>Share this week from the weekly calendar: a plain-text summary or a small JSON week plan with only focus areas and drill ids, plus a read-only preview for a shared plan file that never touches your own plan.</li>
+              <li>Help search: one box across the sections, guides and answers, matched by every word and running on this device only.</li>
               <li>A fifth practice guide: <em>Checking a move yourself: a Training Mode observation procedure</em> (Forge-authored method: fix the setup, step through one move at a time with frame step, repeat three runs, and write down the patch and anything the screen did not show).</li>
               <li><strong>Patterns in your log</strong> on Progress: your own logged drills and ranked sets grouped by time of day, and a comparison of ranked sets in weeks with logged drills against weeks without — labelled as a hint from your log, not evidence of cause.</li>
               <li><strong>From your review notes</strong> on Train: when a recent replay note has a next action or a mistake marker, a matching drill is suggested by area; nothing opens or is logged until you press Open.</li>
@@ -666,6 +819,8 @@ export function Help({ go, anchor }: { go: Go; anchor?: { id: string; seq: numbe
           <code>docs/recommendations.md</code> and the architecture decisions under <code>docs/decisions/</code>.
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }

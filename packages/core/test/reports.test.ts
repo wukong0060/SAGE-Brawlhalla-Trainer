@@ -4,17 +4,24 @@ import {
   buildDrillLogCsv,
   buildEventLogJsonl,
   buildEventsCsv,
+  buildGoalsCsv,
   buildRankedSetsCsv,
+  buildRemindersCsv,
   createEmptyState,
   csvCell,
   drillLogRows,
   eventDebriefRows,
   eventLogLines,
   exportDateStamp,
+  goalProgress,
+  goalRows,
   rankedSetRows,
+  reminderRows,
   type PersistedState,
+  type Reminder,
+  type TrainingGoal,
 } from '../src/index';
-import { NOW } from './helpers';
+import { NOW, at, baseState, result, withResults } from './helpers';
 
 function sampleState(): PersistedState {
   const state = createEmptyState(NOW);
@@ -390,5 +397,119 @@ describe('event debriefs CSV', () => {
 describe('export file names', () => {
   it('stamps dates from the local calendar date', () => {
     expect(exportDateStamp(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+  });
+});
+
+describe('reminders CSV', () => {
+  const reminders: Reminder[] = [
+    { id: 'r2', date: '2026-12-25', time: '09:00', label: '=Check, "notes"', repeat: 'none', doneAt: '2026-12-25T09:05:00.000Z' },
+    { id: 'r1', date: '2026-12-24', time: '18:00', label: 'Review replay', repeat: 'weekly', doneAt: null },
+  ];
+  const state: PersistedState = { ...createEmptyState(NOW), reminders };
+
+  it('writes a header and one row per reminder, sorted by date, time and id', () => {
+    const rows = reminderRows(state);
+    expect(rows[0]).toEqual(['date', 'time', 'label', 'repeat', 'done', 'done_at']);
+    expect(rows[1]).toEqual(['2026-12-24', '18:00', 'Review replay', 'Every week on this day', 'no', '']);
+    expect(rows[2]).toEqual(['2026-12-25', '09:00', '=Check, "notes"', 'Just this day', 'yes', '2026-12-25T09:05:00.000Z']);
+  });
+
+  it('produces a quoted, injection-safe CSV file', () => {
+    const out = buildRemindersCsv(state, NOW);
+    expect(out.fileName).toBe('sage-forge-reminders-2026-12-24.csv');
+    expect(out.mime).toBe('text/csv');
+    const lines = out.text.split('\r\n');
+    expect(lines[0]).toBe('"date","time","label","repeat","done","done_at"');
+    expect(lines[1]).toBe('"2026-12-24","18:00","Review replay","Every week on this day","no",""');
+    expect(lines[2]).toBe('"2026-12-25","09:00","\x27=Check, ""notes""","Just this day","yes","2026-12-25T09:05:00.000Z"');
+    expect(lines[3]).toBe('');
+  });
+
+  it('handles a state with no reminders', () => {
+    const out = buildRemindersCsv(createEmptyState(NOW), NOW);
+    expect(out.text.trim().split('\r\n')).toHaveLength(1);
+  });
+});
+
+describe('goals CSV', () => {
+  const goals: TrainingGoal[] = [
+    { id: 'g1', metric: 'sessions-week', target: 1, dimension: null, deadline: null, createdAt: '2026-12-20T10:00:00.000Z' },
+    { id: 'g2', metric: 'minutes-week', target: 60, dimension: null, deadline: '2026-12-31', createdAt: '2026-12-20T10:01:00.000Z' },
+    { id: 'g3', metric: 'dimension', target: 4, dimension: 'neutral', deadline: null, createdAt: '2026-12-20T10:02:00.000Z' },
+    { id: 'g4', metric: 'sessions-week', target: 3, dimension: null, deadline: '2026-12-20', createdAt: '2026-12-20T10:03:00.000Z' },
+  ];
+  const base = withResults({ ...createEmptyState(NOW), goals }, [
+    result({ id: 'r1', drillId: 'mv-dash-lines', dimension: 'movement', at: at(23, 18) }),
+  ]);
+  const state: PersistedState = {
+    ...base,
+    assessments: [
+      {
+        id: 'a1',
+        takenAt: at(22, 10).toISOString(),
+        answers: {},
+        scores: { movement: 3, recovery: 3, neutral: 4, composure: 3, review: 3, consistency: 3 },
+        priority: 'movement',
+        runnerUp: 'recovery',
+        order: ['movement', 'recovery', 'review', 'neutral', 'consistency', 'composure'],
+        focusNote: '',
+      },
+    ],
+  };
+  const minutes = { minutesByDrill: { 'mv-dash-lines': 6 } };
+
+  it('writes one row per goal with the progress measured at export time', () => {
+    const rows = goalRows(state, NOW, minutes);
+    expect(rows[0]).toEqual(['goal', 'metric', 'metric_label', 'target', 'current', 'progress', 'status', 'has_data', 'deadline', 'created_at']);
+    expect(rows).toHaveLength(5);
+    const expected = (goal: TrainingGoal) => {
+      const p = goalProgress(goal, state, NOW, minutes.minutesByDrill);
+      return [
+        p.title,
+        goal.metric,
+        expect.any(String),
+        goal.target,
+        p.current,
+        p.detail,
+        p.met ? 'met' : p.expired ? 'missed' : 'in progress',
+        p.hasData,
+        goal.deadline ?? '',
+        goal.createdAt,
+      ];
+    };
+    goals.forEach((goal, i) => expect(rows[i + 1]).toEqual(expected(goal)));
+  });
+
+  it('labels met, missed and open goals correctly', () => {
+    const rows = goalRows(state, NOW, minutes);
+    expect(rows[1]).toEqual(['1 practice session this week', 'sessions-week', 'Practice sessions this week', 1, 1, '1 of 1 session so far this week', 'met', true, '', '2026-12-20T10:00:00.000Z']);
+    expect(rows[2]).toEqual(['60 practice minutes this week', 'minutes-week', 'Practice minutes this week', 60, 6, '6 of 60 minutes so far this week', 'in progress', true, '2026-12-31', '2026-12-20T10:01:00.000Z']);
+    expect(rows[3]).toEqual(['Check-in score of 4 in Neutral & spacing', 'dimension', 'Check-in score in one area', 4, 4, 'Latest check-in: 4/5', 'met', true, '', '2026-12-20T10:02:00.000Z']);
+    expect(rows[4]).toEqual(['3 practice sessions this week', 'sessions-week', 'Practice sessions this week', 3, 1, '1 of 3 sessions so far this week', 'missed', true, '2026-12-20', '2026-12-20T10:03:00.000Z']);
+  });
+
+  it('marks goals without data as in progress with has_data false', () => {
+    const bare: PersistedState = {
+      ...createEmptyState(NOW),
+      goals: [
+        { id: 'g5', metric: 'dimension', target: 4, dimension: 'neutral', deadline: null, createdAt: '2026-12-20T10:00:00.000Z' },
+        { id: 'g6', metric: 'elo', target: 1400, dimension: null, deadline: null, createdAt: '2026-12-20T10:01:00.000Z' },
+      ],
+    };
+    const rows = goalRows(bare, NOW);
+    expect(rows[1]).toMatchObject([expect.any(String), 'dimension', 'Check-in score in one area', 4, 0, expect.any(String), 'in progress', false, '', '2026-12-20T10:00:00.000Z']);
+    expect(rows[2]).toMatchObject(['Reach a ranked rating of 1400', 'elo', 'Ranked rating to reach', 1400, 0, expect.any(String), 'in progress', false, '', '2026-12-20T10:01:00.000Z']);
+  });
+
+  it('builds the CSV file and handles a state with no goals', () => {
+    const out = buildGoalsCsv(state, NOW, minutes);
+    expect(out.fileName).toBe('sage-forge-goals-2026-12-24.csv');
+    expect(out.mime).toBe('text/csv');
+    const lines = out.text.split('\r\n');
+    expect(lines[0]).toBe('"goal","metric","metric_label","target","current","progress","status","has_data","deadline","created_at"');
+    expect(lines[1]).toBe('"1 practice session this week","sessions-week","Practice sessions this week",1,1,"1 of 1 session so far this week","met",true,"","2026-12-20T10:00:00.000Z"');
+    expect(lines).toHaveLength(6);
+    const empty = buildGoalsCsv(createEmptyState(NOW), NOW);
+    expect(empty.text.trim().split('\r\n')).toHaveLength(1);
   });
 });
