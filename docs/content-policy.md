@@ -51,7 +51,7 @@ provenance field or uses a status outside the vocabulary.
 | Weapons | 14 (12 API-confirmed, 2 `community` tags) | `verified` / `community` | Icon glyphs for the 12 API-confirmed weapons are the official in-game artwork from the Brawlhalla Wiki (Fandom). | 2026-12-24 |
 | File-type registry | 113 extensions in 12 categories | `authored` | Product policy, patch-independent. | — |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.12`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.13`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 
@@ -97,7 +97,13 @@ Brawlhalla's terms first.
   player's chosen legends only tag their notes and sessions.
 - **No frame data or true-combo claims.** The Library explains how to test a
   sequence in Training Mode; it does not say which sequences are true on any
-  patch.
+  patch. The Lab's simulator runs on `forgeModelMoveset()` model placeholders
+  for Forge's own `forge-trainee` actor (`evidence: "model"`); they are labelled
+  *Model placeholder* in the UI and are not Brawlhalla data. A mechanics record
+  becomes `training-mode-observed` only through the change queue with a written
+  procedure (ADR 0008). Bifrost frame logs are low-confidence candidates and
+  never admitted; imported stats and notes keep their provenance labels
+  ([BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md)).
 - **No game replay decoding.** `.bhreplay` and `.replay` files are referenced by
   name only. The Replay viewer plays ordinary video files and says so.
 - **No invented observations.** Forge never presents inferred coaching as

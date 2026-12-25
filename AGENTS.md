@@ -8,12 +8,13 @@ Brawlhalla public-API requests the player starts themselves.
 ## Read first
 
 - `README.md` — product, data sources, file-type policy, saved data.
-- `docs/decisions/` — ADRs 0001–0007. They are binding constraints, not history.
+- `docs/decisions/` — ADRs 0001–0009. They are binding constraints, not history.
 - `docs/content-policy.md` — the evidence vocabulary and content rules.
 - `docs/roadmap.md` — honest status ledger (shipped / unverified / out of scope).
 - `docs/plans/` and `docs/research/` — background archive from earlier planning
-  and research. Reference only: each plan carries a status, most conflict with
-  ADR 0004/0005/0006, and nothing there is adopted content or an instruction.
+  and research. Reference only: each plan carries a status; what is built is
+  recorded there and in ADRs 0008/0009, the rest still conflicts with ADR
+  0004/0005/0006, and nothing there is adopted content or an instruction.
 
 ## Non-negotiables
 
@@ -27,12 +28,24 @@ Brawlhalla public-API requests the player starts themselves.
   provenance-tagged data in `packages/content`; UI in `apps/web`.
 - Never invent game facts, frame data, hitboxes, patch notes, roster values or
   test results. Keep authored, community and verified content distinct.
+- Forge's simulator uses only its own `forge-trainee` model placeholders
+  (`evidence: "model"`). A record becomes `training-mode-observed` only through
+  the mechanics change queue with a written `testProcedure`; Bifrost frame logs
+  are low-confidence candidates and never admitted. Do not add Brawlhalla art,
+  sprites, audio or game inputs to the Lab (ADR 0008).
 - No weapon-use instructions, weapon-combo lessons, legend-specific drill text
   or true-combo claims (content policy).
 - Never decode `.bhreplay` / `.replay` game replays, extract video frames,
-  overlay hitboxes or analyse audio (ADR 0004). The Replay viewer plays ordinary
-  local video files through an object URL; nothing is copied into Forge storage.
+  overlay hitboxes or analyse audio (ADR 0004). Narrow exception (ADR 0009): a
+  by-hand, stdlib-only Python prototype fits boxes in **synthetic PPM frames**
+  passed on the command line, and the core reads an AVI header without decoding
+  frames. Video frame decoding, OCR of real footage, overlays and audio stay
+  closed. The Replay viewer plays ordinary local video files through an object
+  URL; nothing is copied into Forge storage.
 - Never open, run, convert or store catalogued or blocked file types (ADR 0005).
+  The Lab's file-signature inspector (ADR 0009) reads only the header bytes of a
+  user-picked file, refuses executables, plugins, pickles and PEM files by name,
+  and does not change any registry level.
 - Brawlhalla stays the authoritative game runtime: no process-memory access,
   input injection, anti-cheat bypass or ranked automation.
 - The desktop shell keeps `core:default` only — no filesystem, shell or HTTP
@@ -48,10 +61,14 @@ Brawlhalla public-API requests the player starts themselves.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (293 tests in 22 files) +
-  production build. Must stay green.
+- `npm run check` — typecheck (core + web) + Vitest (368 tests in 28 files) +
+  production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
+  has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
 - `python3 services/sidecar-python/sidecar.py --manifest` — the stub prints its
   JSON capability manifest (stdlib only, never started by the app).
+- `python services/sidecar-python/extractor.py --selftest` — the extractor
+  prototype's 8 checks over synthetic PPM frames (stdlib only, never started by
+  the app; not part of `npm run check`).
 - CI (`.github/workflows/ci.yml`) runs the same check on Node 20 plus
   `cargo check` for `apps/desktop/src-tauri`.
 - Roster or artwork changes: `node scripts/verify-roster.mjs` (needs network).

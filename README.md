@@ -27,13 +27,13 @@ window itself has not been launched yet).
 
 | Path | What it is |
 | --- | --- |
-| `packages/core` | Pure TypeScript domain logic: state + schema migrations, drills, planning, ranked logging, coach insights, progress math, Brawlhalla API parsing, rank tiers, backup/restore. No DOM, no network. |
+| `packages/core` | Pure TypeScript domain logic: state + schema migrations, drills, planning, ranked logging, coach insights, progress math, Brawlhalla API parsing, rank tiers, backup/restore, the Forge-owned simulator and training schemas, Bifrost export readers, AVI header probe and file-signature inspector. No DOM, no network. |
 | `packages/content` | Versioned content with provenance on every entry: drills, bot gates, library articles, practice guides, legend roster, weapons. |
-| `apps/web` | React + Vite UI (Home, Train, Ranked, Tracker, Review, Replays, Progress, Library, Help, Settings, About). |
+| `apps/web` | React + Vite UI (Home, Train, Lab, Ranked, Tracker, Review, Replays, Progress, Library, Help, Settings, About). |
 | `apps/desktop` | Tauri 2 shell around the same web build (status in [`apps/desktop/README.md`](apps/desktop/README.md)). |
-| `services/sidecar-python` | Design stub of the optional Python sidecar: prints a JSON capability manifest, no dependencies, never started by the app. |
+| `services/sidecar-python` | Design stub of the optional Python sidecar (prints a JSON capability manifest) plus one by-hand prototype, `extractor.py`, that fits boxes and tracks them over synthetic PPM frames. No dependencies, never started by the app. |
 | `tests/fixtures` | Synthetic fixtures (sidecar notes, a static-legends reply, a `.bhreplay` name placeholder) used by `packages/core/test/fixtures.test.ts`. |
-| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0007), [content policy](docs/content-policy.md), [file-type capability page](docs/file-types.md) (generated from the registry), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
+| `docs` | [Architecture decisions](docs/decisions/README.md) (ADRs 0001–0009), [content policy](docs/content-policy.md), [Forge simulator notes](docs/FORGE_SIMULATOR.md), [Bifrost integration notes](docs/BIFROST_INTEGRATION.md), [measurement pipeline notes](docs/MEASUREMENT_PIPELINE.md), [file-type capability page](docs/file-types.md) (generated from the registry), [status and roadmap](docs/roadmap.md), [recommendations register](docs/recommendations.md) (100 items), [plans archive](docs/plans/README.md) and [research archive](docs/research/README.md) (background only — not adopted, not bundled content). |
 | `CHANGELOG.md`, `AGENTS.md` | Version history, and the rules contributors and agents follow (privacy, boundaries, checks). |
 | `apps/web/public/samples` | `forge-sample-clip.webm` — a synthetic 8-second test pattern (burned-in frame number and timecode) that the Replay viewer loads with *Try the sample clip*. Not gameplay. |
 | `scripts/gen-app-icon.mjs` | Generates the desktop app icon PNG (no dependencies). |
@@ -44,10 +44,11 @@ window itself has not been launched yet).
 
 | Command | What it runs |
 | --- | --- |
-| `npm run check` | TypeScript checks for core and web, 293 Vitest tests in 22 files, and the production Vite build. |
+| `npm run check` | TypeScript checks for core and web, 368 Vitest tests in 28 files, and the production Vite build. |
 | `npm run test:watch` | Vitest in watch mode. |
 | `node scripts/verify-roster.mjs` | Compares the bundled roster, weapon pairs, base stats and portraits with the live Brawlhalla API and CMS (needs network). |
 | `python3 services/sidecar-python/sidecar.py --manifest` | Prints the sidecar stub's JSON capability manifest (stdlib only). |
+| `python3 services/sidecar-python/extractor.py --selftest` | Runs the extractor prototype's 8 checks on synthetic 64×48 PPM frames built in memory (stdlib only, never started by the app). |
 | GitHub Actions `CI` | `.github/workflows/ci.yml`: the web check on Node 20 (job `web`) and `cargo check` for the Tauri shell on Ubuntu (job `desktop`). First run, 2026-12-24: both jobs passed ([run 51596359394](https://github.com/wukong0060/SAGE-Brawlhalla-Trainer/actions/runs/51596359394)). |
 
 ## Documentation
@@ -57,14 +58,17 @@ window itself has not been launched yet).
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
 | [`AGENTS.md`](AGENTS.md) | The rules for contributors and agents: privacy, local-first storage, content provenance, boundaries, checks. |
 | [`docs/roadmap.md`](docs/roadmap.md) | Honest status ledger: shipped and how it is checked, built-but-unverified, open work, deliberately out of scope. |
-| [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0007 — the binding design decisions and what they do not promise. |
+| [`docs/decisions/`](docs/decisions/README.md) | ADRs 0001–0009 — the binding design decisions and what they do not promise. |
+| [`docs/FORGE_SIMULATOR.md`](docs/FORGE_SIMULATOR.md) | The Forge-owned simulator, Lab view, numpad notation, mechanics records and change queue, dummy slots, trials, ghosts and scripted partners (ADR 0008). |
+| [`docs/BIFROST_INTEGRATION.md`](docs/BIFROST_INTEGRATION.md) | What Forge reads from a user-picked Bifrost export (stats JSON, notes, frame-data log, AVI header), the provenance labels and what it never does (ADR 0009). |
+| [`docs/MEASUREMENT_PIPELINE.md`](docs/MEASUREMENT_PIPELINE.md) | File-signature inspector, AVI header probe, the offline extractor prototype over synthetic PPM frames, the OCR stub and what stays closed (ADR 0009). |
 | [`docs/content-policy.md`](docs/content-policy.md) | Evidence vocabulary (`authored` / `community` / `verified`), provenance rules, what content may and may not claim. |
 | [`docs/file-types.md`](docs/file-types.md) | Capability page generated from the file-type registry by `scripts/write-file-types-doc.mjs`; `content.test.ts` fails if it drifts. Do not edit by hand. |
 | [`docs/recommendations.md`](docs/recommendations.md) | 100 candidate additions with size estimates and boundary notes; shipped items are marked. |
 | [`docs/plans/`](docs/plans/README.md) | Archive of earlier plans (client plan, unblock roadmap, file hub, Bifrost bridge, AI and coaching, ranked next steps) with a status per document. Reference only — nothing there is adopted or promised. |
 | [`docs/research/`](docs/research/README.md) | Archive of research notes (guide catalogue, pro settings, Patch 11.02 meta, camera, Wukong manual notes, external repos triage) with evidence labels. Reference only — not bundled content. |
 | [`apps/desktop/README.md`](apps/desktop/README.md) | Desktop shell status, how CI checks it, first-run checklist. |
-| [`services/sidecar-python/README.md`](services/sidecar-python/README.md) | The optional Python sidecar stub and the contract a real helper would have to meet. |
+| [`services/sidecar-python/README.md`](services/sidecar-python/README.md) | The optional Python sidecar stub, the offline extractor prototype and the contract a real helper would have to meet. |
 | [`tests/fixtures/README.md`](tests/fixtures/README.md) | Synthetic fixtures and the `.forge.json` sidecar note contract. |
 | [`apps/web/public/samples/README.md`](apps/web/public/samples/README.md) | The synthetic sample clip the Replay viewer can load. |
 
@@ -278,6 +282,24 @@ overlay hitboxes or analyse audio.
   v3 state (missing → empty list without a repair notice) and travel with
   backups.
 
+## Lab (Forge simulator)
+
+The Lab is Forge's own practice sandbox — **not Brawlhalla**. It runs a
+deterministic 60 Hz simulator for an original trainee character whose four moves
+carry clearly-labelled *model placeholder* values; no Brawlhalla frame data,
+hitboxes, physics, legends, art or audio are used. Draw with original shapes
+only, step one frame at a time or play, switch the dummy's guard, record and
+loop a slot of your own inputs, type numpad notation (`236P`), read the frame
+meter (labelled *Model placeholder* / *Measured*), and run the three built-in
+trials. The same view reads a file you pick: a Bifrost stats JSON, notes,
+frame-data log (candidates only, never admitted) or AVI header (timing and
+dimensions only), and names or refuses other file types by their signature.
+Everything in the Lab is session-only — nothing is written to `localStorage`,
+and nothing is sent to or read from the game. Details:
+[`docs/FORGE_SIMULATOR.md`](docs/FORGE_SIMULATOR.md),
+[`docs/BIFROST_INTEGRATION.md`](docs/BIFROST_INTEGRATION.md),
+[`docs/MEASUREMENT_PIPELINE.md`](docs/MEASUREMENT_PIPELINE.md).
+
 ## Content boundaries
 
 * Drills, bot gates and coaching text are authored training design or clearly
@@ -287,7 +309,10 @@ overlay hitboxes or analyse audio.
   notes reference a file by name and store your own notes and timestamps. The
   Replay viewer plays ordinary video files you supply, on this device only.
 * The Python sidecar under [`services/sidecar-python`](services/sidecar-python/README.md)
-  is a design stub and is not started by the app.
+  is a design stub plus one by-hand PPM-frame prototype; neither is started by
+  the app. The Lab runs Forge's own simulator on labelled model placeholders —
+  it is not Brawlhalla, and it neither reads from nor sends anything to the
+  game.
 * What counts as authored, community or verified content, and the rules for
   adding it, are in [`docs/content-policy.md`](docs/content-policy.md). What is
   done, checked and still open is in [`docs/roadmap.md`](docs/roadmap.md).
@@ -312,7 +337,7 @@ One version string covers the workspace manifests, `APP_VERSION` (shown on the
 About page and Help footer, and written into backups and Markdown reports),
 `CONTENT_VERSION` (shown in Library, Help and About) and the Tauri package
 (`apps/desktop/src-tauri/{Cargo.toml,tauri.conf.json}`). It currently reads
-`3.0.0-remake.12`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
+`3.0.0-remake.13`. The state schema (`SCHEMA_VERSION = 3`) and the backup and
 sidecar format versions move only with a migration or format change that has
 tests on both sides. Per-version changes are recorded in
 [`CHANGELOG.md`](CHANGELOG.md).

@@ -37,6 +37,12 @@ export const IconTrain = (p: IconProps) => (
     <circle cx="12" cy="12" r="1" fill="currentColor" />
   </Svg>
 );
+export const IconLab = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M9 3h6M10 3v6l-5.2 8.5A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-3.5L14 9V3" />
+    <path d="M8.2 15h7.6" />
+  </Svg>
+);
 export const IconRanked = (p: IconProps) => (
   <Svg {...p}>
     <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />

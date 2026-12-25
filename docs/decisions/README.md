@@ -14,6 +14,10 @@ where it explains a boundary.
 | [0005](0005-file-type-registry-and-exports.md) | File-type capability registry and read-only exports | Accepted |
 | [0006](0006-desktop-shell-artwork-and-sidecar.md) | Tauri 2 shell, bundled game art, Python sidecar as a not-started stub | Accepted (`cargo check` passes in CI; window not launched) |
 | [0007](0007-help-guides-reminders-and-events.md) | Help guides as typed content, in-app-only reminders, event debriefs, additive state without a schema bump | Accepted |
+| [0008](0008-forge-simulator-and-training-parity.md) | Forge-owned simulator and Track B training-parity schemas (`fg-*`, model placeholders) | Accepted |
+| [0009](0009-user-provided-file-contracts.md) | User-provided file contracts: Bifrost imports, header probe, signature inspector, offline extractor prototype | Accepted (amends 0004/0005/0006 narrowly) |
+
+**Amendments recorded in place:** ADR 0004 — item 8 (no frame extraction / hitboxes / audio from video) is narrowed only by ADR 0009 item 5 (colour-mask extraction over synthetic PPM frames in a by-hand prototype; video frame decoding stays closed); game replays stay `filename-only`. ADR 0005 — item 3's list of consumers is extended by the Lab-side signature inspector (ADR 0009 item 3); registry levels and counts are unchanged. ADR 0006 — item 7 (sidecar as a not-started stub) is extended by ADR 0009 item 5 (one by-hand, stdlib-only prototype file `extractor.py` that the app never starts; `sidecar.py` stays a stub).
 
 Related documents: [content policy](../content-policy.md) · [roadmap](../roadmap.md) · [recommendations](../recommendations.md) · [`README.md`](../../README.md)
 

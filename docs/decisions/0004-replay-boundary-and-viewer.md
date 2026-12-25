@@ -130,3 +130,14 @@ and again by assigning the same file to the local-file input:
 - **Local file input.** The file input opened `forge-sample-clip.webm` with the
   "opened from this device" notice and decoded it (`readyState` 4, 8.008 s,
   640×360). The native OS picker dialog itself was not driven.
+
+## Update (2026-12-25)
+
+[ADR 0009](0009-user-provided-file-contracts.md) narrows item 8 only for
+**synthetic PPM frames in a by-hand Python prototype** (colour-mask box fitting
+over files passed on the command line; it reads no video container and decodes
+no frames from video) and adds header-only inspection of a user-picked AVI file
+(`probeAvi` in the core: timing and dimensions from the `avih` chunk, no frame
+decoding, no audio). The Replay viewer is unchanged. `.bhreplay` / `.replay` stay
+`filename-only` and are never opened. Extracting frames from real video,
+hitbox overlays over game footage and audio analysis remain refused.

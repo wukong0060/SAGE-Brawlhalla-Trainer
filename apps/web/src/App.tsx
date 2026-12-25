@@ -6,6 +6,7 @@ import { Banner, Button, ConfirmButton } from './shared/ui';
 import {
   IconAbout,
   IconHelp,
+  IconLab,
   IconLibrary,
   IconProgress,
   IconRanked,
@@ -22,6 +23,7 @@ import { applyTheme } from './shared/theme';
 import { Onboarding } from './features/Onboarding';
 import { Today } from './features/Today';
 import { Train } from './features/Train';
+import { Lab } from './features/Lab';
 import { Ranked } from './features/Ranked';
 import { Tracker } from './features/Tracker';
 import { Review } from './features/Review';
@@ -41,6 +43,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { id: 'today', label: 'Home', icon: IconToday },
   { id: 'train', label: 'Train', icon: IconTrain },
+  { id: 'lab', label: 'Lab', icon: IconLab },
   { id: 'ranked', label: 'Ranked', icon: IconRanked },
   { id: 'tracker', label: 'Tracker', icon: IconTracker },
   { id: 'review', label: 'Review', icon: IconReview },
@@ -223,6 +226,7 @@ function Shell() {
 
           {view === 'today' && <Today go={go} />}
           {view === 'train' && <Train initialDrillId={pendingDrillId} go={go} />}
+          {view === 'lab' && <Lab />}
           {view === 'ranked' && <Ranked />}
           {view === 'tracker' && <Tracker go={go} />}
           {view === 'review' && <Review />}

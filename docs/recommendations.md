@@ -182,3 +182,17 @@ notification model is revisited in a new ADR.
 * The boundary documents in [`docs/decisions/`](decisions/README.md) and
   [`content-policy.md`](content-policy.md): any item that would cross a boundary
   either carries a workaround or is not listed.
+
+## Built from the plans archive (not register rows)
+
+`3.0.0-remake.13` built the plan-archive items that had been waiting on an ADR
+(ADR 0008, ADR 0009): the Forge-owned simulator and Lab view with Track B
+schemas, numpad notation, dummy scripts, trials, frame meter, save states,
+ghosts and scripted partners ([FORGE_SIMULATOR.md](FORGE_SIMULATOR.md)); Bifrost
+export importers, the AVI header probe, the file-signature inspector and the
+offline extractor prototype ([BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md),
+[MEASUREMENT_PIPELINE.md](MEASUREMENT_PIPELINE.md)). None of these was a
+register item, so no row above changed. Register items still open include the
+ICS calendar export (R34), multi-note sidecar export (R25), plan sharing (R39),
+the PWA manifest (R87), platform installer builds (R88), desktop storage check
+(R89), shortcut remapping (R90) and Help search (R94).

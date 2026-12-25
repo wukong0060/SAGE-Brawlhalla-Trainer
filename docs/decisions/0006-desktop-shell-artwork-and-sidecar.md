@@ -81,3 +81,14 @@ tracked in `apps/desktop/README.md` and `docs/roadmap.md`. Decision item 3 is
 kept as written to record the authoring state; the rest of the ADR is unchanged.
 - The bundled art is not licensed for redistribution by this project.
 - The Python sidecar does no analysis; its manifest is a placeholder contract.
+
+## Update (2026-12-25)
+
+[ADR 0009](0009-user-provided-file-contracts.md) item 5 adds one runnable file
+next to the stub: `services/sidecar-python/extractor.py`, a standard-library-only
+measurement-extractor prototype run by hand on PPM frames (`--selftest`,
+`--manifest`, `--frame FILE.ppm`). `sidecar.py` stays a stub; its manifest lists
+the prototype and keeps `"startedByApp": false`. Neither file is launched by the
+web app or the desktop shell, neither makes a network request, and no Python
+dependency is added. The desktop shell, its capability file and its CSP are
+unchanged.

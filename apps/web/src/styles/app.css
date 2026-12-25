@@ -3430,3 +3430,46 @@ kbd {
   padding-bottom: 6px;
   font-size: 0.84rem;
 }
+
+/* Lab arena */
+.lab-arena {
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 10px);
+  overflow: hidden;
+  outline: none;
+  background: #0e141b;
+}
+.lab-arena:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent, #4fb3d9);
+}
+.lab-canvas {
+  display: block;
+  width: 100%;
+  max-width: 704px;
+  height: auto;
+}
+.lab-controls {
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.lab-hud {
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.lab-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+.lab-key {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}

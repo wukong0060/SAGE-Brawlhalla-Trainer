@@ -15,6 +15,7 @@ are in [`docs/decisions/`](decisions/README.md).
 | Home | Ranked mini-profile with synced Elo, tier banner, next-tier gap from labelled community cutoffs, and an **Elo trend line graph** built from saved syncs — segments are green when Elo rose and red when it dropped since the previous sync, grey on no change, with a "since first sync" summary and a **range selector** (7 days / 30 days / All, default All). Week plan and today's tasks. | `brawlhalla.test.ts` (`eloTrend` with and without a range window), live browser check with a synthetic 7-sync history |
 | Training | 20 authored drills with scoring, timers and a drill log; session logging; **search** by title, summary, step or success criteria (every word must match) plus area and tier filters; **Surprise me** starts a random drill from the filtered matches. **From your review notes**: when a replay note from the last 30 days has a next action or a mistake marker, a matching drill from that area is suggested (up to three, newest note first); nothing opens or is logged until the player presses Open. | `drills.test.ts` (`filterDrills`), `plan.test.ts`, `habits.test.ts` (`practiceSuggestions`), live browser check |
 | Guided assessment & planning | Self-assessment, dimension scores and a generated weekly plan. | `assessment.test.ts`, `plan.test.ts` |
+| Lab (Forge simulator) | A practice sandbox that runs **Forge's own** 60 Hz simulator on model placeholder values for its trainee character (not Brawlhalla data): keyboard-driven arena drawn with original shapes, step/play/reset, start presets, dummy guard modes, recorded dummy slots, numpad notation entry, frame meter labelled *Model placeholder*, three built-in trials, and a file reader for user-picked Bifrost exports, an AVI header probe and a file-signature inspector (refusing executables, plugins, pickles and PEM files by name). Session-only: nothing is written to `localStorage`. See [FORGE_SIMULATOR.md](FORGE_SIMULATOR.md), [BIFROST_INTEGRATION.md](BIFROST_INTEGRATION.md), [MEASUREMENT_PIPELINE.md](MEASUREMENT_PIPELINE.md), ADR 0008 and ADR 0009. | `fg.test.ts`, `mechanics.test.ts`, `sim.test.ts`, `training.test.ts`, `bifrost.test.ts`, `fileSignatures.test.ts`; in-app browser run on 25 Dec 2026 (hidden tab): nav entry, render of all six cards, step ×5 (`Frame 5`), arena key held (`d`) recorded in the input history, `99Q` rejected with "Unknown button “Q” at position 2", `236P` stepped 3 frames showing `↓`, `→↓`, `→L`, built-in *Close-range light* trial passed, and the file reader on a synthetic stats JSON, frame log, `.exe` (refused) and AVI header; `localStorage` length unchanged (991 → 991) throughout; 60 fps Play rate and a screenshot not observable in the hidden tab (see below) |
 | Ranked | Ranked session and set logging, opponent observations, stopping rule. When the newest event debrief wrote a next action, the session start form shows it with a *Use as intention* button that fills the intention field. | `ranked.test.ts`, `events.test.ts` (`latestEventFocus`), live browser check |
 | Events & tournaments | Event debriefs (name, date, event type, format, placement, sets won/lost, what held up, what to fix, one next action) with totals and a history list on Ranked. Pure record keeping — no brackets or fetched results. | `events.test.ts`, preview form + saved debrief |
 | Goals & targets | Goals the player writes for themselves on Progress: five weekly counts (sessions, minutes, drills, ranked sets, replay notes) that reset every Monday, an area check-in score (1–5 in 0.5 steps) and a ranked rating, each with an optional deadline. Measured from logged data only; Forge never edits the plan because of a goal. | `goals.test.ts`, preview add-goal flow |
@@ -26,21 +27,21 @@ are in [`docs/decisions/`](decisions/README.md).
 | Tracker | Brawlhalla player lookup by numeric ID on the public v1 API (it has no search by name; ID numbers are shown on the ladders), up to 12 tracked players with manual *Refresh* (ranked 1v1 stats, rating comparison against your own synced rating, top three legends), cached top-100 ladder for 1v1, 2v2, 3v3 or solo 2v2 in a chosen region with region, name and minimum-games filters, CSV export of the filtered table, and power rankings derived from the cached rows (best win rates with 20+ games, regional leaders, main legends of the players you track, where your rating would land among the cached rows). Every request is an explicit button press. | `tracker.test.ts`, `brawlhalla.test.ts` (URL rules, 1v1/2v2/3v3/solo 2v2 parsing, page merge, filters, rankings, CSV, `trackedLegendMains`, `ladderPosition`, `compareTracked`); client and parser run against the live v1 API on 24 Dec 2026 (100 rows per ladder, ID lookup, bad-ID message) |
 | About | Reached from *About this build* in the sidebar or Settings: app version, storage key and schema, content version, what is bundled, provenance and the plain-language "What this build does not do" list. | preview |
 | Settings | Stats sync, legend refresh, exports (Markdown report including goals, reminders and event debriefs; CSV drill log, ranked sets and event debriefs; JSON Lines event log), backup/restore with a confirm-first preview, **stored size** (UTF-8 bytes of the saved JSON) and **Clear one part** (nine sections, each behind a confirming click), reduce motion, theme picker (Midnight default / Noir / Arena / Blueprint paper), *About this build* link. | `reports.test.ts`, `brawlhalla.test.ts`, `storage-backup.test.ts`; Arena, the Help anchor and the clear flow checked in preview |
-| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and five practice guides (training mode, replay review, screen and controls, session structure, observation procedure — 7, 7, 7, 6 and 6 sections) rendered from typed content. | `content.test.ts`, preview |
-| Content | 20 drills, 5 bot gates, 8 library articles, 5 practice guides (3 `community`, 2 `authored`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.12`. | `content.test.ts` |
-| Docs | Seven ADRs, content policy, a [file-type capability page](file-types.md) generated from the registry by `scripts/write-file-types-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated page checked by `content.test.ts`; relative links checked by a one-off script on 24 Dec 2026 (123 links in 33 Markdown files, 0 broken) |
-| Sidecar contract | Stdlib-only Python stub printing its capability manifest; synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts` |
+| Help | The trainer explained in one place, laid out to read: five-step start, the six-step training loop, what each view does (including Lab, Tracker and About), Replay viewer limits, data & privacy, a 22-term glossary, shortcuts, a 16-question FAQ, "what's planned", and five practice guides (training mode, replay review, screen and controls, session structure, observation procedure — 7, 7, 7, 6 and 6 sections) rendered from typed content. | `content.test.ts`, preview |
+| Content | 20 drills, 5 bot gates, 8 library articles, 5 practice guides (3 `community`, 2 `authored`), 49 legends, 14 weapons, 113 file types — each with provenance. Content version `3.0.0-remake.13`. | `content.test.ts` |
+| Docs | Nine ADRs, content policy, [Forge simulator notes](FORGE_SIMULATOR.md), [Bifrost integration notes](BIFROST_INTEGRATION.md), [measurement pipeline notes](MEASUREMENT_PIPELINE.md), a [file-type capability page](file-types.md) generated from the registry by `scripts/write-file-types-doc.mjs`, a 100-item [recommendations register](recommendations.md), a [plans archive](plans/README.md) (6 plans) and a [research archive](research/README.md) (6 notes) with evidence labels, this roadmap, README, [CHANGELOG](../CHANGELOG.md), [`AGENTS.md`](../AGENTS.md), `.editorconfig`, `.gitattributes`. | review; generated page checked by `content.test.ts`; relative link check run on 25 Dec 2026 (161 links in 38 Markdown files, 0 broken) |
+| Sidecar contract | Stdlib-only Python stub printing its capability manifest, plus one by-hand measurement-extractor prototype (`extractor.py`, ADR 0009): colour-mask box fitting, centroid tracking and a self-check over synthetic PPM frames, with a stubbed damage-readout OCR step and no dependencies. Never started by the app. Synthetic fixtures for sidecars and roster payloads. | `fixtures.test.ts`; `python services/sidecar-python/extractor.py --selftest` (8 checks, synthetic 64×48 PPM frames) |
 
-Current automated check: **293 tests in 22 files** (including
-`packages/core/test/fixtures.test.ts`, `calendar.test.ts`, `events.test.ts`,
-`goals.test.ts`, `tracker.test.ts`, `legends.test.ts`, `habits.test.ts`), TypeScript checks for
+Current automated check: **368 tests in 28 files** (293 before this release plus
+`fg.test.ts`, `mechanics.test.ts`, `sim.test.ts`, `training.test.ts`,
+`bifrost.test.ts`, `fileSignatures.test.ts`), TypeScript checks for
 core and web, and a production Vite build. GitHub Actions `CI`
 (`.github/workflows/ci.yml`) runs the same check on Node 20 (job `web`) and
 `cargo check` for the Tauri shell on Ubuntu (job `desktop`); first green run
 2026-12-24, run 51596359394. Roster data and portraits were checked against the
 live API and CMS with `scripts/verify-roster.mjs` (49/49 legends matched on
 name, weapon pair and base stats; 49/49 portraits byte-identical). Workspace,
-app, content and Tauri versions all read `3.0.0-remake.12`; changes are listed
+app, content and Tauri versions all read `3.0.0-remake.13`; changes are listed
 in [`CHANGELOG.md`](../CHANGELOG.md).
 
 Four themes ship: Midnight (default), Noir, Arena (the game-like skin: sharp
@@ -75,6 +76,17 @@ shows a "sync again after more sets" note instead of a line.
   `media-src 'self' blob:` CSP rule.
 - **Codec coverage.** MOV and MKV play only when the webview's media element can
   decode them. There is no transcoding and no bundled codec.
+- **Parts of the Lab outside what the hidden browser tab could show.** Checked
+  in the in-app browser on 25 Dec 2026: the Lab nav entry and render, stepping
+  frames, arena key handling (a held `d` appeared as right-arrow input chips),
+  notation rejection and entry, the *Close-range light* trial passing, Reset,
+  Play/Pause advancing (throttled to about one frame per second because the
+  automated tab was hidden), and the file reader on synthetic inputs (stats
+  JSON, frame log, a refused `MZ` file, an AVI header). **Not** verified: the
+  60 fps Play rate in a visible browser, a screenshot of the canvas drawing
+  (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE` for a hidden tab), the native file
+  picker dialog, and any real Bifrost export or real AVI file — the readers
+  were exercised with synthetic bytes only.
 - **Downloaded export contents.** Export buttons and their notices are checked
   in the preview; the bytes of the downloaded files are checked through the
   pure builders in `reports.test.ts`, not by opening the downloads in a
@@ -102,9 +114,11 @@ Ordered roughly by value for a player.
 2. **Patch-versioned knowledge.** The roster and base stats can follow patches
    through the legend roster refresh; drills, bot gates and library entries are
    deliberately patch-independent and have no patch-tagged variants yet.
-3. **Optional local helper (Python sidecar).** Only a stub manifest exists. It is
-   not started by the app and has no dependencies. Anything it might do later
-   must first pass the rules in ADR 0002 (logic stays in core) and ADR 0006.
+3. **Optional local helper (Python sidecar).** `sidecar.py` is still a stub
+   manifest; `extractor.py` is a by-hand prototype over synthetic PPM frames
+   (ADR 0009). Not started by the app, no dependencies. Anything more — a vision
+   package, damage OCR, video frame decoding — needs a written proposal first.
+   Logic stays in core (ADR 0002).
 4. **Work through the [recommendations register](recommendations.md).** 100
    candidate additions in ten areas, each with a size estimate and its boundary
    note; pick by value, not by order.
@@ -228,13 +242,53 @@ a Forge-owned simulator, Bifrost importers, sidecar work — stay on paper until
 an ADR permits them. No state-schema change. Content data changed, so
 `CONTENT_VERSION` moved with the release version.
 
+Build-out pass (25 Dec 2026, `3.0.0-remake.13`): the plan-archive items that
+had been waiting on an ADR were built under two new decisions.
+[ADR 0008](decisions/0008-forge-simulator-and-training-parity.md) permits a
+Forge-owned simulator and the Track B training schemas:
+`packages/core/src/fg.ts` (numpad parser, opponent profiles, dummy scripts,
+trials, drill packs, frame meter), `mechanics.ts` (versioned move records,
+`forgeModelMoveset()` for Forge's own `forge-trainee` actor with evidence
+`model`, and a change queue that only accepts `training-mode-observed` changes
+with a written procedure), `sim.ts` (pure deterministic 60 Hz platform-fighter
+step on one authored stage) and `training.ts` (seeded RNG, dummy guard modes,
+recorded slots, position presets, JSON save states, trial runner, ghosts,
+scripted sparring partners). The new **Lab** view
+(`apps/web/src/features/Lab.tsx`, `IconLab`, nav entry, Help row) runs that
+simulator with original shapes only, keyboard and on-screen controls, a
+model-labelled frame meter, three built-in trials and a file reader; everything
+in it is session-only (`localStorage` untouched).
+[ADR 0009](decisions/0009-user-provided-file-contracts.md) narrows ADRs
+0004/0005/0006 for user-picked files only: `bifrost.ts` adapters for a Bifrost
+stats JSON, notes (+ optional index), frame-data log (candidates only, never
+admitted) and an AVI header probe (timing and dimensions, no frames);
+`fileSignatures.ts` (24 magic-byte signatures, six refused by name, text-head
+classification); and `services/sidecar-python/extractor.py`, a by-hand,
+standard-library-only prototype that fits boxes, tracks the largest box and
+runs the box-then-damage-change self-check over synthetic PPM frames, with
+damage-readout OCR left as a stub and no dependency added. `sidecar.py` stays a
+stub and its manifest now lists the prototype. `.replay` decoding, video frame
+decoding, overlays and audio stay closed. No state-schema change; content data
+unchanged (the version string moved with the release). Verification: `npm run
+check` green with 368 tests in 28 files; `extractor.py --selftest` 8/8;
+`extractor.py --manifest` and `sidecar.py --manifest` printed; link check 161
+links in 38 files; in-app browser run of the Lab in a hidden tab (see the Lab
+row and the unverified list above); `npm run typecheck -w @sage-forge/content`
+still fails on its pre-existing Node-type errors in `content.test.ts` and is
+not part of `npm run check`.
+
 ## Deliberately out of scope
 
 These are not "todo" items; they are boundaries the product states in its UI.
 
 - **Decoding `.bhreplay` / `.replay` game replays**, extracting inputs, or
   claiming frame/hitbox events from them ([ADR 0004](decisions/0004-replay-boundary-and-viewer.md)).
-- **Frame extraction, hitbox overlays or audio analysis** from video.
+- **Frame extraction, hitbox overlays or audio analysis** from video. The only
+  exception is [ADR 0009](decisions/0009-user-provided-file-contracts.md): a
+  by-hand Python prototype fits boxes in **synthetic PPM frames** passed on the
+  command line, and the core reads an AVI header (timing and dimensions) without
+  decoding frames. Video frame decoding, OCR of real footage, overlays over game
+  footage and audio stay refused.
 - **Opening, running or converting catalogued or blocked file types**
   ([ADR 0005](decisions/0005-file-type-registry-and-exports.md)).
 - **Weapon-use instructions, legend-specific drill text, frame data or

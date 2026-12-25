@@ -1,4 +1,4 @@
-export type View = 'today' | 'train' | 'ranked' | 'tracker' | 'review' | 'replays' | 'progress' | 'library' | 'help' | 'settings' | 'about';
+export type View = 'today' | 'train' | 'lab' | 'ranked' | 'tracker' | 'review' | 'replays' | 'progress' | 'library' | 'help' | 'settings' | 'about';
 
 /**
  * Navigate to a view. The optional second argument is a drill id when the

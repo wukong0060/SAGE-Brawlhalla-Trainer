@@ -5,6 +5,108 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.13 — 2026-12-25
+
+Build-out pass: the plan-archive items that were waiting on an ADR were built in
+one batch — a Forge-owned simulator and training-parity layer (ADR 0008) and
+user-provided file contracts for Bifrost exports, header probing, file
+signatures and an offline extractor prototype (ADR 0009). `.replay` decoding,
+video frame decoding, damage OCR and any new dependency stay closed.
+
+### Added
+
+- **ADR 0008 — Forge-owned simulator and Track B training parity**
+  (`docs/decisions/0008-forge-simulator-and-training-parity.md`):
+  - `packages/core/src/fg.ts` — Track B schemas (`forge.fg-input-sequence.v1`,
+    opponent profiles, dummy scripts, `forge.fg-trial.v1`, drill packs, frame
+    meter) and a strict numpad parser (`parseNumpad`, `formatNumpad`,
+    `sequenceToFrames`, `notationToFrames`).
+  - `packages/core/src/mechanics.ts` — versioned move records
+    (`forge.fg-move-record.v1`) with evidence `model` | `training-mode-observed`,
+    `forgeModelMoveset()` for Forge's own `forge-trainee` actor (four moves,
+    provenance marks them as placeholders, not Brawlhalla data),
+    `frameMeterFromRecords`, and a change queue (`forge.fg-mechanics-change.v1`,
+    `applyMechanicsChange`, `rejectMechanicsChange`) that only applies
+    `training-mode-observed` changes with a written procedure.
+  - `packages/core/src/sim.ts` — pure, deterministic 60 Hz platform-fighter
+    simulator on one authored stage (`FORGE_STAGE`): run, double jump, dash,
+    dodge, four trainee moves, hitstun/hitstop, blocking, stocks, blast zones
+    and respawn; events; JSON-clonable state.
+  - `packages/core/src/training.ts` — seeded RNG (`stepRng`), dummy guard
+    behaviours, recorded slots, position presets, save states
+    (`forge.fg-lab-snapshot.v1`), trial runner, ghosts and scripted sparring
+    partners.
+  - **Lab** view (`apps/web/src/features/Lab.tsx`, `IconLab`, nav entry, Help
+    row, styles): shape-drawn arena, keyboard and on-screen controls, step /
+    play / reset, HUD and input history, start presets, dummy guard and
+    playback slots, notation entry, model-labelled frame meter, three built-in
+    trials, and a pick-a-file reader card. Session-only — nothing is written to
+    `localStorage` and the state schema is unchanged.
+  - 59 tests in `packages/core/test/{fg,mechanics,sim,training}.test.ts`.
+- **ADR 0009 — user-provided file contracts**
+  (`docs/decisions/0009-user-provided-file-contracts.md`, narrowly amending
+  ADRs 0004/0005/0006; dated update notes added to those three):
+  - `packages/core/src/bifrost.ts` — `parseBifrostStats`,
+    `parseBifrostNotesIndex`, `parseBifrostFrameLog` (candidates only, `admitted:
+    false`) and `probeAvi` (RIFF/AVI header timing and dimensions, no frames),
+    each bounded and provenance-stamped.
+  - `packages/core/src/fileSignatures.ts` — `detectFileSignature` (24 signatures;
+    six refused by name), `knownSignatures`, `classifyTextHead`, `looksLikeText`.
+  - `services/sidecar-python/extractor.py` — stdlib-only, by-hand prototype
+    (`0.1.0-prototype`): PPM P6 decode, colour-mask segmentation, box fitting,
+    centroid tracking, damage-change self-check, `--selftest` (8 checks on
+    synthetic frames) and a stubbed damage-readout OCR.
+  - `services/sidecar-python/sidecar.py` manifest now lists the prototype and
+    keeps `"status": "stub"`; folder README updated.
+  - 16 tests in `packages/core/test/{bifrost,fileSignatures}.test.ts`.
+- Docs: `docs/FORGE_SIMULATOR.md`, `docs/BIFROST_INTEGRATION.md`,
+  `docs/MEASUREMENT_PIPELINE.md`.
+
+### Changed
+
+- `docs/decisions/README.md` index (ADRs 0008 and 0009 added, amendment notes);
+  `docs/plans/README.md` statuses (client plan, unblock roadmap, file hub and
+  parity, Bifrost bridge, AI and coaching); `docs/recommendations.md` note on
+  plan-archive items built outside the register; `docs/roadmap.md` (Lab row,
+  sidecar row, docs row, test count, open work, out-of-scope wording, pass
+  note); `README.md`, `AGENTS.md`, `docs/content-policy.md`; version pins and
+  `CONTENT_VERSION` moved to `3.0.0-remake.13` (content data itself unchanged).
+- Help FAQ answer on frame data now says the Lab runs on labelled model
+  placeholders for Forge's own trainee.
+
+### Verification
+
+- `npm run check` — PASS: core + web typecheck, **368 tests in 28 files**, Vite
+  production build.
+- `python services/sidecar-python/extractor.py --selftest` — PASS: 8 checks on
+  synthetic 64×48 PPM frames; `--manifest` and `sidecar.py --manifest` printed
+  valid JSON.
+- `node "$TEMP/linkcheck.mjs" .` — PASS: 161 relative links in 38 Markdown
+  files, 0 broken; `node scripts/write-file-types-doc.mjs --check` — PASS.
+- In-app browser, Lab view (25 Dec 2026, automated tab hidden): nav entry and
+  all cards rendered; Step ×5 reached `Frame 5`; a held `d` key produced
+  right-arrow input chips; `99Q` was rejected ("Unknown button “Q” at position
+  2"); `236P` stepped 3 frames (`↓`, `→↓`, `→L`); the built-in *Close-range
+  light* trial passed; Reset returned to `Frame 0`; synthetic stats JSON,
+  frame log, `MZ` file (refused) and AVI header (1280×720, 300 frames, 30.00
+  fps, 10.0 s) were read correctly; `localStorage` length stayed 991.
+  **Not** observed: the 60 fps Play rate (the hidden tab throttled the timer to
+  about one frame per second), a screenshot
+  (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`), the native file picker, and any real
+  Bifrost export or AVI file.
+- `npm run typecheck -w @sage-forge/content` — FAIL as before (pre-existing
+  Node-type errors in `packages/content/test/content.test.ts`; not part of
+  `npm run check`).
+
+### Not done / waiting on the owner
+
+- Real `.replay` / `.bhreplay` decoding, video frame decoding, damage OCR and
+  any vision dependency (`opencv-python` etc.) — closed or unbuilt; each needs
+  a decision or approval (ADR 0009).
+- A real Bifrost export, real AVI file and a real capture session to confirm
+  the importer shapes and exercise the extractor beyond synthetic frames.
+- No mechanics record has been promoted to `training-mode-observed`.
+
 ## 3.0.0-remake.12 — 2026-12-24
 
 First pass built from the compatible-in-principle items in `docs/plans/`; items

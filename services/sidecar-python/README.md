@@ -1,9 +1,34 @@
-# Python sidecar — design stub (not started)
+# Python sidecar — stub plus one offline prototype
 
-> **Status: stub.** `sidecar.py` prints a JSON capability manifest and does
-> nothing else. It has no dependencies beyond the Python 3 standard library, no
-> server, no file access and no network calls. Neither the web app nor the
-> desktop shell launches it.
+> **Status: stub + prototype.** `sidecar.py` prints a JSON capability manifest and
+> does nothing else. `extractor.py` is a measurement-extractor prototype
+> (ADR 0009) that runs only when a person runs it by hand on synthetic PPM frames.
+> Both use only the Python 3 standard library; neither starts a server, makes a
+> network call or is launched by the web app or the desktop shell.
+
+## The extractor prototype
+
+`extractor.py` is the first — and only — runnable file here. It exists to fix the
+shape of the measurement half of the Forge pipeline before any dependency is
+requested (see [ADR 0009](../../docs/decisions/0009-user-provided-file-contracts.md)):
+
+```sh
+python services/sidecar-python/extractor.py --selftest     # 8 synthetic checks, 64x48 PPM frames
+python services/sidecar-python/extractor.py --manifest     # capability manifest
+python services/sidecar-python/extractor.py --frame FILE.ppm
+```
+
+- Reads **only** a binary PPM (P6) frame passed on the command line (≤ 8 MB,
+  dimensions 1–4096, max value 255). It opens no video container and no game
+  file, and never extracts frames from video — frame decoding from video stays
+  closed under ADR 0004/0009.
+- Implements colour-mask segmentation, connected-component rectangle fitting,
+  largest-box centroid tracking and the frame-N-box / frame-N+1-damage-change
+  self-check.
+- **Damage OCR is a stub** (`read_damage_stub` returns nothing) on purpose:
+  reading digits needs a labelled clip set or a vision dependency, and both need
+  the owner's approval first. `opencv-python` is **not** added.
+- Not part of `npm run check`; the app does not depend on Python.
 
 ## Why it exists
 

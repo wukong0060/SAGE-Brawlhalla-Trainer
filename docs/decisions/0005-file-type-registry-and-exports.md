@@ -70,3 +70,14 @@ scripts, model pickles, private keys).
 - `.jsonl` being export-only means event logs are not read back.
 - The file-type list is taken as given from the brief; it is not an
   authoritative enumeration of every format those tools produce.
+
+## Update (2026-12-25)
+
+[ADR 0009](0009-user-provided-file-contracts.md) item 3 adds one Lab-side
+consumer: `detectFileSignature()` in `packages/core/src/fileSignatures.ts`
+classifies the first bytes of a file the player picked in the Lab (24 signatures,
+header only; executables, plugins, pickles and PEM files are refused by name).
+It does not change any registry level, count or note in
+`packages/content/data/file-types.json`, and it does not open, parse, run or
+store anything the registry calls `catalogued` or `blocked`. The registry
+remains the policy for the Library and Replay viewer.

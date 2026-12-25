@@ -43,15 +43,33 @@ MANIFEST = {
     },
     "capabilities": [],
     "plannedCapabilities": [],
+    "prototypes": [
+        {
+            "file": "extractor.py",
+            "name": "sage-forge-extractor",
+            "version": "0.1.0-prototype",
+            "status": "prototype",
+            "decision": "docs/decisions/0009-user-provided-file-contracts.md",
+            "launchedBySidecar": False,
+            "launchedByApp": False,
+            "opensFiles": "only a .ppm path passed on the command line",
+            "notImplemented": ["damage-readout-ocr"],
+        }
+    ],
     "notAllowed": [
         "Decoding .bhreplay or .replay game replays (docs/decisions/0004)",
+        "Reading video containers or decoding frames from video (docs/decisions/0009: the header probe lives in the TypeScript core)",
         "Opening, parsing or running catalogued or blocked file types (docs/decisions/0005)",
         "Any network request, telemetry or background sync (docs/decisions/0003)",
         "Owning product logic that the TypeScript core should own (docs/decisions/0002)",
+        "Being started by the app or running in the background (docs/decisions/0006)",
     ],
     "notes": (
-        "Nothing in this manifest is implemented. Adding the first real capability "
-        "needs a new ADR that names which existing decision it amends."
+        "sidecar.py itself implements nothing and stays a stub. The one runnable "
+        "prototype is extractor.py (ADR 0009): offline, standard-library only, "
+        "run by hand on synthetic PPM frames. Adding any further capability or "
+        "dependency still needs a written proposal and an ADR that names which "
+        "existing decision it amends."
     ),
 }
 
