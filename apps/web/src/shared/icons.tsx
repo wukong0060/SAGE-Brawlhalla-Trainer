@@ -217,3 +217,10 @@ export const IconTarget = (p: IconProps) => (
     <circle cx="12" cy="12" r="1" />
   </Svg>
 );
+
+export const IconFile = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6.5 3.5h7l4 4v13h-11v-17Z" />
+    <path d="M13.5 3.5v4h4M9 12h6M9 15.5h6" />
+  </Svg>
+);

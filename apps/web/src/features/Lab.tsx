@@ -53,7 +53,8 @@ import {
   type TrialResult,
 } from '@sage-forge/core';
 import { FILE_SIGNATURES, SIGNATURE_FAMILIES } from '@sage-forge/content';
-import { Card, Pill, Banner, Field, Button } from '../shared/ui';
+import { Card, Pill, Banner, Field, Button, EmptyState, FileDrop } from '../shared/ui';
+import { IconAlert, IconCheck, IconFile } from '../shared/icons';
 
 /**
  * The Lab: Forge's own practice simulator plus the Track B groundwork tools (notation
@@ -547,78 +548,79 @@ function SignatureReference() {
   const shownKinds = TEXT_KINDS.filter((k) => hit(k.id, k.label, k.disposition, k.note, k.ext));
 
   return (
-    <details style={{ marginTop: 12 }}>
-      <summary className="small">
-        Signature reference — {sigs.length} binary signatures and {TEXT_KINDS.length} text kinds (searchable)
+    <details className="ref-details sig-reference">
+      <summary>
+        Signature reference — {sigs.length} binary signatures and {TEXT_KINDS.length} text kinds
       </summary>
-      <label className="small" htmlFor="lab-sig-search" style={{ display: 'block', marginTop: 8 }}>
-        Filter the table
-      </label>
-      <input
-        id="lab-sig-search"
-        className="input"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="e.g. png, audio, refuse, archive"
-        style={{ display: 'block', marginTop: 4, maxWidth: 360 }}
-      />
-      <div style={{ overflowX: 'auto', marginTop: 8 }}>
-        <table className="table" aria-label="Binary signatures">
-          <thead>
-            <tr>
-              <th>Signature</th>
-              <th>Family</th>
-              <th>Container</th>
-              <th>Disposition</th>
-              <th>Magic bytes</th>
-              <th>Usually .ext</th>
-              <th>Why</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shownSigs.map((s) => (
-              <tr key={s.id}>
-                <td>
-                  <code>{s.id}</code> · {s.label}
-                </td>
-                <td>{familyLabel[s.family] ?? s.family}</td>
-                <td>{s.container}</td>
-                <td>{s.disposition === 'refuse-run' ? 'Refused' : 'Inspect header'}</td>
-                <td>
-                  <code>{s.magic}</code>
-                </td>
-                <td>{s.ext.map((e) => `.${e}`).join(', ')}</td>
-                <td className="small">{s.reason}</td>
+      <div className="ref-details-body">
+        <label className="small muted ref-filter" htmlFor="lab-sig-search">
+          Filter the table
+          <input
+            id="lab-sig-search"
+            className="input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="e.g. png, audio, refuse, archive"
+          />
+        </label>
+        <div className="table-scroll">
+          <table className="table" aria-label="Binary signatures">
+            <thead>
+              <tr>
+                <th>Signature</th>
+                <th>Family</th>
+                <th>Container</th>
+                <th>Disposition</th>
+                <th>Magic bytes</th>
+                <th>Usually .ext</th>
+                <th>Why</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div style={{ overflowX: 'auto', marginTop: 8 }}>
-        <table className="table" aria-label="Text kinds">
-          <thead>
-            <tr>
-              <th>Text kind</th>
-              <th>Disposition</th>
-              <th>Usually .ext</th>
-              <th>Note</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shownKinds.map((k) => (
-              <tr key={k.id}>
-                <td>
-                  <code>{k.id}</code> · {k.label}
-                </td>
-                <td>{k.disposition === 'refuse-run' ? 'Refused' : 'Inspect text'}</td>
-                <td>{k.ext.map((e) => `.${e}`).join(', ')}</td>
-                <td className="small">{k.note}</td>
+            </thead>
+            <tbody>
+              {shownSigs.map((s) => (
+                <tr key={s.id}>
+                  <td>
+                    <code>{s.id}</code> · {s.label}
+                  </td>
+                  <td>{familyLabel[s.family] ?? s.family}</td>
+                  <td>{s.container}</td>
+                  <td>{s.disposition === 'refuse-run' ? 'Refused' : 'Inspect header'}</td>
+                  <td>
+                    <code>{s.magic}</code>
+                  </td>
+                  <td>{s.ext.map((e) => `.${e}`).join(', ')}</td>
+                  <td className="small">{s.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="table-scroll">
+          <table className="table" aria-label="Text kinds">
+            <thead>
+              <tr>
+                <th>Text kind</th>
+                <th>Disposition</th>
+                <th>Usually .ext</th>
+                <th>Note</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {shownKinds.map((k) => (
+                <tr key={k.id}>
+                  <td>
+                    <code>{k.id}</code> · {k.label}
+                  </td>
+                  <td>{k.disposition === 'refuse-run' ? 'Refused' : 'Inspect text'}</td>
+                  <td>{k.ext.map((e) => `.${e}`).join(', ')}</td>
+                  <td className="small">{k.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {shownSigs.length === 0 && shownKinds.length === 0 && <p className="small muted">Nothing matches “{query}”.</p>}
       </div>
-      {shownSigs.length === 0 && shownKinds.length === 0 && <p className="small muted">Nothing matches “{query}”.</p>}
     </details>
   );
 }
@@ -912,11 +914,8 @@ export function Lab() {
     }
   }, [restoreSnap]);
 
-  const onFile = useCallback(
-    (input: HTMLInputElement) => {
-      const file = input.files?.[0];
-      input.value = '';
-      if (!file) return;
+  const inspectFile = useCallback(
+    (file: File) => {
       void file
         .slice(0, MAX_INSPECT_BYTES)
         .arrayBuffer()
@@ -936,21 +935,17 @@ export function Lab() {
   const player = sim.fighters[0];
   const dummy = sim.fighters[1];
   const trialPreset: PositionPresetName = importedTrial ? 'close' : trial.preset;
+  const report = importReport?.report ?? null;
+  const refused = report ? !report.ok : false;
+  const failed = report ? report.errors.length > 0 : false;
+  const reportTone = failed || refused ? 'danger' : report?.apply ? 'good' : 'accent';
+  const reportLabel = failed ? 'Not accepted' : refused ? 'Refused' : report?.apply ? 'Loaded into the tools' : 'Inspected';
 
   return (
-    <div className="grid lab-grid">
-      <Card className="span-12" eyebrow="Lab · Forge simulator" title="A practice arena Forge owns">
-        <Banner tone="info">
-          This is Forge’s own 60 Hz simulator, not Brawlhalla. Its trainee character, moves, hitboxes and numbers are placeholder <strong>model</strong> values made
-          for practice — no Brawlhalla frame data, physics or art, and nothing is sent to or read from the game. The Lab keeps its state in this page only; nothing
-          here is saved or uploaded.
-        </Banner>
-      </Card>
-
+    <div className="grid lab-grid view-enter">
       <Card
         className="span-8"
         eyebrow="Arena"
-        title="Forge trainee vs training dummy"
         action={
           <div className="row">
             <Button variant={playing ? 'primary' : 'default'} size="sm" onClick={() => setPlaying((p) => !p)} disabled={sim.over}>
@@ -1009,6 +1004,10 @@ export function Lab() {
         <p className="small muted" style={{ marginTop: 8 }}>
           Focus the arena, then hold A / D to move, W to jump, J for light, K for heavy, L to dodge; tap a direction twice to dash. Tap one of the buttons above to
           send a single frame. Use Play to run it live.
+        </p>
+        <p className="small lab-caveat">
+          Forge’s own 60 Hz simulator, not Brawlhalla: the trainee, moves, hitboxes and numbers are placeholder <strong>model</strong> values — no Brawlhalla frame
+          data, physics or art, and nothing is sent to or read from the game. State stays in this page only.
         </p>
         <div className="row lab-hud" aria-live="off">
           <Pill>Frame {sim.frame}</Pill>
@@ -1344,49 +1343,93 @@ export function Lab() {
         </p>
       </Card>
 
-      <Card className="span-12" eyebrow="Inspector · Bifrost readers · Forge formats" title="Inspect a file">
-        <p className="small muted" style={{ marginBottom: 8 }}>
-          Pick any file. The Lab names it from its first bytes (signature table or text head), never from the extension alone; a mismatched extension is shown as a
-          heads-up. Executables, plugins, pickles, PEM files and shebang scripts are refused by name and never read further. Images, audio and video have their{' '}
-          <strong>header fields</strong> read (dimensions, duration, sample rate, codec id) and nothing is decoded. JSON is read in memory: Bifrost{' '}
-          <code>replay-stats</code> and <code>replay-notes</code> exports are summarised, and Forge’s own <code>forge.fg-*.v1</code> files (trials, drill packs,
-          dummy scripts, opponent profiles, save states) load into the tools above. Only the first {MAX_INSPECT_BYTES.toLocaleString('en-US')} bytes are read;
-          nothing is uploaded, saved or executed, and Forge never installs, launches or hooks Bifrost.
-        </p>
-        <label className="small" htmlFor="lab-file">
-          Choose a file to inspect
-        </label>
-        <input id="lab-file" type="file" onChange={(e) => onFile(e.currentTarget)} style={{ display: 'block', marginTop: 4 }} />
-        {importReport && (
-          <div role="status" style={{ marginTop: 10 }}>
-            <p className="small">
-              <strong>{importReport.name}</strong>
-            </p>
-            {importReport.report.warnings.map((w, i) => (
-              <p key={`w${i}`} className="small" style={{ marginTop: 2, color: 'var(--warn, #d8a657)' }}>
-                <strong>Heads-up:</strong> {w}
-              </p>
-            ))}
-            {importReport.report.lines.map((line, i) => (
-              <p key={i} className="small" style={{ marginTop: 2 }}>
-                {line}
-              </p>
-            ))}
-            {importReport.report.errors.length > 0 && (
-              <div style={{ marginTop: 4 }}>
-                {importReport.report.errors.map((line, i) => (
-                  <p key={i} className="small" style={{ color: 'var(--danger, #e07070)', marginTop: 2 }}>
-                    {line}
-                  </p>
-                ))}
+      <Card
+        className="span-12 inspector-card"
+        eyebrow="Inspector"
+        title="Inspect a file"
+        action={<Pill tone="info">Read-only · never executed</Pill>}
+      >
+        <div className="inspector-grid">
+          <div className="stack">
+            <FileDrop
+              id="lab-file"
+              title="Drop a file here, or browse"
+              hint={`Forge names it from its first bytes, not the extension. Reads at most the first ${MAX_INSPECT_BYTES.toLocaleString('en-US')} bytes in memory.`}
+              cta="Choose file"
+              onFiles={(files) => {
+                const file = files[0];
+                if (file) inspectFile(file);
+              }}
+            />
+            <details className="ref-details">
+              <summary>What the inspector reads — and what stays out</summary>
+              <div className="ref-details-body">
+                <p className="small muted">
+                  The Lab names a file from its first bytes (signature table or text head); a mismatched extension is shown as a heads-up. Executables, plugins,
+                  pickles, PEM files and shebang scripts are refused by name and never read further. Images, audio and video have their <strong>header fields</strong>{' '}
+                  read (dimensions, duration, sample rate, codec id) and nothing is decoded. JSON is read in memory: Bifrost <code>replay-stats</code> and{' '}
+                  <code>replay-notes</code> exports are summarised, and Forge’s own <code>forge.fg-*.v1</code> files (trials, drill packs, dummy scripts, opponent
+                  profiles, save states) load into the tools above. Nothing is uploaded, saved or executed, and Forge never installs, launches or hooks Bifrost.
+                </p>
+                <p className="small muted">
+                  Not in the Lab: game replay decoding, extracting frames from video, hitbox overlays, audio analysis, input injection and anything that touches the
+                  running game.
+                </p>
               </div>
+            </details>
+          </div>
+
+          <div className="inspector-report" role="status" aria-live="polite">
+            {importReport ? (
+              <>
+                <div className="inspector-report-head">
+                  <span className="inspector-file-icon" aria-hidden="true">
+                    <IconFile size={17} />
+                  </span>
+                  <strong className="mono inspector-file">{importReport.name}</strong>
+                  <Pill tone={reportTone}>{reportLabel}</Pill>
+                </div>
+                {importReport.report.warnings.length > 0 && (
+                  <ul className="inspector-notes inspector-notes-warn" aria-label="Heads-up">
+                    {importReport.report.warnings.map((w, i) => (
+                      <li key={`w${i}`} className="inspector-note">
+                        <IconAlert size={15} />
+                        <span>
+                          <strong>Heads-up:</strong> {w}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {importReport.report.lines.length > 0 && (
+                  <ul className={`inspector-notes ${refused ? 'inspector-notes-danger' : 'inspector-notes-good'}`} aria-label={refused ? 'Why it was refused' : 'What was read'}>
+                    {importReport.report.lines.map((line, i) => (
+                      <li key={`l${i}`} className="inspector-note">
+                        {refused ? <IconAlert size={15} /> : <IconCheck size={15} />}
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {importReport.report.errors.length > 0 && (
+                  <ul className="inspector-notes inspector-notes-danger" aria-label="Why it was not accepted">
+                    {importReport.report.errors.map((line, i) => (
+                      <li key={`e${i}`} className="inspector-note">
+                        <IconAlert size={15} />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <EmptyState title="Nothing inspected yet">
+                Drop a file on the panel or browse for one. Forge names it from its first bytes, shows the header facts it could read, and says why when a file is
+                refused. Refused files are never read further, stored or executed.
+              </EmptyState>
             )}
           </div>
-        )}
-        <p className="small muted" style={{ marginTop: 10 }}>
-          Not in the Lab: game replay decoding, extracting frames from video, hitbox overlays, audio analysis, input injection and anything that touches the running
-          game.
-        </p>
+        </div>
         <SignatureReference />
       </Card>
     </div>

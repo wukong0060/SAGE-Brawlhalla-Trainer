@@ -1,7 +1,7 @@
 {
   "name": "sage-forge",
   "private": true,
-  "version": "3.0.0-remake.18",
+  "version": "3.0.0-remake.19",
   "description": "SAGE FORGE — a local-first Brawlhalla player-development workspace (v3 remake)",
   "type": "module",
   "engines": {

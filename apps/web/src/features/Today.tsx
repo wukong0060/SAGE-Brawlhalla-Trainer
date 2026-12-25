@@ -48,6 +48,36 @@ const TONE_LABEL = { next: 'Next', watch: 'Watch', strength: 'Strength' } as con
 /** How many coach insights Home shows; the rest stay out of the way. */
 const COACH_LIMIT = 2;
 
+/** Decorative wireframe lattice behind the Home hero (colour follows the active theme). */
+function HeroLattice() {
+  return (
+    <svg className="hero-art" viewBox="0 0 420 320" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="today-hero-fill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="var(--accent)" stopOpacity="0.55" />
+          <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="currentColor" strokeWidth="1">
+        <circle cx="300" cy="160" r="150" opacity="0.14" />
+        <circle cx="300" cy="160" r="106" opacity="0.2" />
+        <polygon points="300,34 400,96 400,224 300,286 200,224 200,96" opacity="0.5" />
+        <polygon points="300,78 354,110 354,180 300,212 246,180 246,110" opacity="0.36" />
+        <polygon points="300,122 320,134 320,158 300,170 280,158 280,134" opacity="0.5" fill="url(#today-hero-fill)" />
+        <path d="M300 34V286M200 96L400 224M400 96L200 224" opacity="0.2" />
+      </g>
+      <g fill="var(--accent-2)">
+        <circle cx="300" cy="34" r="2.6" />
+        <circle cx="400" cy="224" r="2.6" />
+        <circle cx="200" cy="224" r="2.6" />
+        <circle cx="246" cy="110" r="2" />
+        <circle cx="354" cy="180" r="2" />
+        <circle cx="300" cy="160" r="3" />
+      </g>
+    </svg>
+  );
+}
+
 export function Today({ go }: { go: Go }) {
   const { state, dismissWhatsNew, markWeeklyReviewSeen } = useForge();
   const now = useMemo(() => new Date(), [state.updatedAt]);
@@ -88,7 +118,8 @@ export function Today({ go }: { go: Go }) {
 
   return (
     <div className="bento view-enter">
-      <Card hero className="span-8">
+      <Card hero className="span-8 today-hero">
+        <HeroLattice />
         <span className="eyebrow">Home · {dateKeyWithWeekday(plan.date)}</span>
         <h1 style={{ margin: '8px 0 8px' }}>
           {plan.focusSource === 'assessment' ? `Focus: ${DIMENSION_LABELS[plan.focus]}` : 'Start with movement'}

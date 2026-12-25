@@ -28,7 +28,7 @@ import {
 import { DRILLS } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, ConfirmButton, EmptyState, Field, Pill } from '../shared/ui';
+import { Button, Card, ConfirmButton, EmptyState, Field, FileDrop, Pill } from '../shared/ui';
 import { clampText, dateKeyLabel, downloadTextFile, pluralize, shortDateTime } from '../shared/format';
 import { HelpLink } from '../shared/helpLink';
 
@@ -449,17 +449,14 @@ export function Review({ go }: { go: Go }) {
             htmlFor="rv-import"
             hint="Pick one or more single-note sidecars or a whole-notes bundle. Existing notes are kept; a note with the same id is replaced."
           >
-            <input
+            <FileDrop
               id="rv-import"
-              className="input"
-              type="file"
               accept=".json,application/json"
               multiple
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []);
-                if (files.length > 0) void importFiles(files);
-                e.target.value = '';
-              }}
+              title="Drop .forge.json files here"
+              hint="Single-note sidecars or a notes bundle — validated before anything is added."
+              cta="Choose files"
+              onFiles={(files) => void importFiles(files)}
             />
           </Field>
           {importErrors.length > 0 && (

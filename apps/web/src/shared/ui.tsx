@@ -1,5 +1,5 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { IconAlert, IconCheck } from './icons';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type DragEvent, type ReactNode } from 'react';
+import { IconAlert, IconCheck, IconUpload } from './icons';
 import { qualityLabel } from './format';
 
 /* ------------------------------------------------------------------ */
@@ -217,5 +217,86 @@ export function DoneMark({ done }: { done: boolean }) {
     >
       <IconCheck size={15} />
     </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* File picker                                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Styled file picker: one real button that opens the hidden native input, plus
+ * drag-and-drop onto the same surface. The input keeps its id so a Field label
+ * still points at it. Callers only ever receive the chosen File objects.
+ */
+export function FileDrop(props: {
+  id: string;
+  title: string;
+  hint?: string;
+  accept?: string;
+  multiple?: boolean;
+  cta?: string;
+  className?: string;
+  disabled?: boolean;
+  onFiles: (files: File[]) => void;
+}) {
+  const { id, title, hint, accept, multiple = false, cta = multiple ? 'Choose files' : 'Choose file', className = '', disabled = false, onFiles } = props;
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [over, setOver] = useState(false);
+
+  const open = () => {
+    if (!disabled) inputRef.current?.click();
+  };
+  const deliver = (list: FileList | null | undefined) => {
+    const files = Array.from(list ?? []);
+    if (files.length === 0) return;
+    onFiles(multiple ? files : files.slice(0, 1));
+  };
+  const carriesFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+
+  return (
+    <div
+      className={`file-drop${over ? ' is-over' : ''}${disabled ? ' is-disabled' : ''}${className ? ` ${className}` : ''}`}
+      onDragOver={(e) => {
+        if (disabled || !carriesFiles(e)) return;
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        if (disabled) return;
+        e.preventDefault();
+        setOver(false);
+        deliver(e.dataTransfer?.files);
+      }}
+    >
+      <input
+        ref={inputRef}
+        id={id}
+        className="visually-hidden"
+        type="file"
+        tabIndex={-1}
+        accept={accept}
+        multiple={multiple}
+        aria-hidden="true"
+        disabled={disabled}
+        onChange={(e) => {
+          deliver(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <button type="button" className="file-drop-target" onClick={open} disabled={disabled}>
+        <span className="file-drop-icon" aria-hidden="true">
+          <IconUpload size={19} />
+        </span>
+        <span className="file-drop-text">
+          <strong>{title}</strong>
+          {hint && <span className="small muted">{hint}</span>}
+        </span>
+        <span className="file-drop-cta" aria-hidden="true">
+          {cta}
+        </span>
+      </button>
+    </div>
   );
 }

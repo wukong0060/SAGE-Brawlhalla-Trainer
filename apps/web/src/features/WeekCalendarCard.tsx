@@ -20,7 +20,7 @@ import {
 import { DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, Field, Pill } from '../shared/ui';
+import { Button, Card, Field, FileDrop, Pill } from '../shared/ui';
 import { IconCalendar, IconChevronRight } from '../shared/icons';
 import { dateKeyLabel, downloadTextFile, formatMinutes, pluralize, weekdayShort } from '../shared/format';
 
@@ -433,15 +433,15 @@ export function WeekCalendarCard() {
             htmlFor="cal-plan-import"
             hint="Read-only preview: nothing is applied, and your own plan, drills and saved data are not changed."
           >
-            <input
+            <FileDrop
               id="cal-plan-import"
-              className="input"
-              type="file"
               accept=".json,application/json"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
+              title="Drop a shared week plan here"
+              hint="A sage-forge-week-plan .json file — previewed only, never applied."
+              cta="Choose file"
+              onFiles={(files) => {
+                const file = files[0];
                 if (file) void file.text().then((text) => setPlanImport({ fileName: file.name, result: parsePlanShare(text, DRILLS) }));
-                e.target.value = '';
               }}
             />
           </Field>

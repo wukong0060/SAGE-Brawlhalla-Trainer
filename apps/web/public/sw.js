@@ -9,7 +9,7 @@
  * Bump CACHE when the app shell changes: activate deletes older sage-forge-shell-*
  * caches. The page registers this file only in production builds.
  */
-const CACHE = 'sage-forge-shell-3.0.0-remake.18';
+const CACHE = 'sage-forge-shell-3.0.0-remake.19';
 const CACHE_PREFIX = 'sage-forge-shell-';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 

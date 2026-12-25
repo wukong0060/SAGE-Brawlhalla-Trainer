@@ -245,7 +245,7 @@ export function Library({ go }: { go: Go }) {
                   aria-pressed={selectedLegendId === l.id}
                   onClick={() => setSelectedLegendId(selectedLegendId === l.id ? null : l.id)}
                 >
-                  <LegendPortrait legend={l} size={64} />
+                  <LegendPortrait legend={l} size={72} />
                   <div className="legend-card-body">
                     <div className="legend-card-head">
                       <strong>{l.name}</strong>

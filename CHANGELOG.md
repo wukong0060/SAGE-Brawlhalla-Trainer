@@ -5,6 +5,114 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.19 — 2026-12-25
+
+A design refresh that blends the existing SAGE FORGE layout and five themes
+with darker surfaces, a new emblem, grouped navigation, a reorganised Lab and
+rebuilt file pickers. No domain rule, state field, export format, network
+call or content record changed, and the Lab still uses only Forge's own model
+placeholders (no Brawlhalla art, audio or inputs).
+
+### Added
+
+- **Forge emblem** (`apps/web/src/shared/brand.tsx`): the shield-and-diamond
+  mark from the app icon, drawn inline and coloured by the theme
+  (`--brand-from` / `--brand-to`), shown as a dark glass tile in the sidebar and
+  on the onboarding gate card. The sidebar brand is now an icon-only button
+  that goes Home (`aria-label="SAGE FORGE — Home"`); the visible "SAGE FORGE"
+  and "LOCAL-FIRST PLAYER DEVELOPMENT" sidebar text and the "SAGE FORGE"
+  topbar eyebrow are gone.
+- **Grouped sidebar navigation** (`NAV_GROUPS` in `App.tsx`): Practice (Home,
+  My Gameplay, Train, Lab), Compete (Ranked, Tracker), Review (Review, Replays,
+  Progress) and Reference (Library, Help, Settings), each with a small group
+  label. The mobile tab bar reads the same flat list and lays out as 6 × 2.
+- **`FileDrop` control** (`apps/web/src/shared/ui.tsx`): a hidden file input
+  behind one styled drop-or-browse button with a keyboard-reachable target,
+  drag-over highlight and single or multiple files. It replaces the native
+  `<input type="file">` in the Lab inspector (`#lab-file`), Review sidecar and
+  bundle import (`#rv-import`, multiple) and the Progress → Weekly calendar
+  shared-plan preview (`#cal-plan-import`); the My Gameplay, Replay viewer and
+  Settings pickers already used a hidden input with a styled button.
+- **Lab inspector rework**: the Inspector card is now a two-column panel — the
+  drop control and a collapsible *What the inspector reads — and what stays
+  out* note on the left, and a structured result card on the right showing the
+  file name, a status pill (*Inspected* / *Loaded into the tools* / *Not
+  accepted* / *Refused*) and colour-coded note lists for heads-up, facts read
+  and errors. Files refused by signature (for example an executable) now show a
+  red *Refused* pill and red notes; previously refusal lines were plain text.
+  The signature reference is collapsible, with a filter box and horizontally
+  scrollable tables.
+- **Home hero lattice** (`HeroLattice` in `Today.tsx`): decorative wireframe
+  SVG art in the hero card built from `--accent` / `--accent-2`; hidden at
+  narrow widths.
+- **Asset guard** (`apps/web/test/assets.test.ts`, 3 tests): every legend in
+  the roster must ship a real PNG portrait (≥ 128 × 128, ≥ 4 KB) and every
+  weapon a legend uses must ship a PNG icon (≥ 32 × 32, ≥ 512 B) that is also
+  listed in `WEAPON_ICON_IDS`; every bundled weapon icon must carry provenance
+  (URL, page, retrieval date). `vitest.config.ts` includes
+  `apps/web/test/**/*.test.ts`.
+- **Warn tokens** (`--warn`, `--warn-ink`, `--warn-line`, `--warn-soft`) in all
+  five themes; the inspector's heads-up notes use them.
+
+### Changed
+
+- **Midnight theme tokens refreshed** (`tokens.css`): deeper chrome, slightly
+  lifted panels, softer lines, larger radii (10 / 14 / 20 px) and updated page
+  glows. Noir, Arena, Blueprint paper and Contrast keep their palettes and
+  inherit the new radii through tokens; all colours still come from one file.
+- **Shell**: the sidebar adds a soft brand glow, grouped nav with labels and an
+  avatar-initial player chip; the topbar title is a large `h1`; cards gain a
+  faint top sheen and inset highlight; the legend grid uses 72 px portraits on
+  a warmer gradient card with a small hover lift. The legend roster continues
+  to use the bundled official portraits and weapon icons.
+- **Lab layout**: the "Lab · Forge simulator" disclaimer card, the "A practice
+  arena Forge owns" title and the "Forge trainee vs training dummy" heading
+  are removed; the cards sit in a 12-column grid (arena `span-8`, setup
+  `span-4`, move list and trial runner `span-6` each, inspector `span-12`)
+  and a compact note under the arena keeps the disclosure that it is Forge's
+  own 60 Hz simulator on placeholder **model** values, not Brawlhalla. The
+  `.lab-arena` radius now uses `--radius-m`.
+- **Version bump**: `CONTENT_VERSION` (data unchanged, so `CONTENT_PATCH_SCOPE`
+  is unchanged), `APP_VERSION`, the workspace manifests, `package-lock.json`,
+  the service-worker cache name, the Tauri package and `tauri.conf.json`,
+  `apps/desktop/README.md`, `release15.test.ts` and the `WHAT'S_NEW` card move
+  to `3.0.0-remake.19`.
+
+### Verification
+
+- `npm run check`: typecheck (core + web) green; **510 Vitest tests in 34
+  files** (507 + 3 asset guards); production build green (the existing
+  chunk-size warning is unchanged).
+- Generated pages: `write-file-types-doc.mjs --check`,
+  `write-signatures-doc.mjs --check`, `write-status-doc.mjs --check` all match
+  (100 register items: 87 shipped, 1 in part, 12 open — unchanged).
+- Link check (57 Markdown files, 332 relative links, 0 broken); `git diff
+  --check` clean; `sidecar.py --manifest` prints; `extractor.py --selftest`
+  8/8.
+- In-app browser run on the Vite dev server (`127.0.0.1:5173`, hidden tab,
+  pre-seeded synthetic profile; phone-width 509 × 545 and desktop-width
+  973 × 545 viewports): the sidebar brand button renders the inline emblem at
+  38 px with no visible "SAGE FORGE" or tagline, and the topbar shows only the
+  page title; at 973 px the sidebar shows four labelled groups (Practice 4,
+  Compete 2, Review 3, Reference 3) and the Home hero lattice renders; Lab
+  shows no old disclaimer card or headings, the model-only note is present and
+  the cards render in a grid, with a two-column inspector at 973 px; the
+  inspector rendered *Inspected* for a fetched legend PNG (PNG signature,
+  260 × 257), a heads-up for a plain-text file named `.js`, and a red *Refused*
+  pill for synthetic `MZ` bytes; the Library listed 49 legend cards and all 147
+  images (49 portraits + 98 weapon icons) decoded (`naturalWidth > 0`) once
+  forced eager in the hidden tab, and the legend showcase opened with the real
+  portrait and icons; Review and Progress showed the new drop controls; after
+  the version bump the What's-new card read `3.0.0-REMAKE.19` with the new
+  points and Help listed the `.19` bullet and `content 3.0.0-remake.19`; no
+  console errors or warnings and no cross-origin requests. Screenshots were
+  captured for Home at 973 px in Contrast (grouped sidebar and hero lattice),
+  Home at 509 px in Midnight, Arena and Paper (2 × 6 tab bar), the Lab and both
+  inspector results. A Library visual screenshot (its images are lazy and do
+  not load while the tab is hidden) and the native file-picker dialog were NOT
+  RUN; drag-and-drop was exercised with a synthetic drop event, not a pointer
+  drag.
+
 ## 3.0.0-remake.18 — 2026-12-25
 
 Phase 2 of the AI gameplay-intelligence expansion: **My Gameplay** — local

@@ -105,7 +105,9 @@ player-started requests named in ADR 0012 only.
   phase (no wildcard hosts, no `unsafe-eval`, no remote script sources).
 - Game art under `apps/web/public/{legends,ranks,weapons}` is Brawlhalla artwork
   (© Blue Mammoth Games), bundled for identification only. Record the source URL
-  and retrieval date for any new asset instead of guessing.
+  and retrieval date for any new asset instead of guessing. Every legend in the
+  roster must ship a real PNG portrait and every weapon a legend uses a real PNG
+  icon (`apps/web/test/assets.test.ts`); never fall back to placeholder tiles.
 - No secrets, tokens, personal recordings or player identifiers in commits or
   prompts. `.gitignore` excludes `*.replay` except synthetic fixtures.
 - Changing a shared format (backup envelope, `.forge.json` sidecar — version 2
@@ -122,7 +124,7 @@ player-started requests named in ADR 0012 only.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (507 tests in 33 files) +
+- `npm run check` — typecheck (core + web) + Vitest (510 tests in 34 files) +
   production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
   has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
 - `node scripts/write-file-types-doc.mjs --check`,

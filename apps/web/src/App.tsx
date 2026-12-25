@@ -30,6 +30,7 @@ import {
 } from './shared/icons';
 import { clampText, downloadTextFile } from './shared/format';
 import { applyTheme } from './shared/theme';
+import { BrandMark } from './shared/brand';
 import { Onboarding } from './features/Onboarding';
 import { Today } from './features/Today';
 import { MyGameplay } from './features/MyGameplay';
@@ -51,20 +52,46 @@ interface NavItem {
   icon: ComponentType<IconProps>;
 }
 
-const NAV: NavItem[] = [
-  { id: 'today', label: 'Home', icon: IconToday },
-  { id: 'mygameplay', label: 'My Gameplay', icon: IconVideo },
-  { id: 'train', label: 'Train', icon: IconTrain },
-  { id: 'lab', label: 'Lab', icon: IconLab },
-  { id: 'ranked', label: 'Ranked', icon: IconRanked },
-  { id: 'tracker', label: 'Tracker', icon: IconTracker },
-  { id: 'review', label: 'Review', icon: IconReview },
-  { id: 'replays', label: 'Replays', icon: IconReplays },
-  { id: 'progress', label: 'Progress', icon: IconProgress },
-  { id: 'library', label: 'Library', icon: IconLibrary },
-  { id: 'help', label: 'Help', icon: IconHelp },
-  { id: 'settings', label: 'Settings', icon: IconSettings },
+const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
+  {
+    id: 'practice',
+    label: 'Practice',
+    items: [
+      { id: 'today', label: 'Home', icon: IconToday },
+      { id: 'mygameplay', label: 'My Gameplay', icon: IconVideo },
+      { id: 'train', label: 'Train', icon: IconTrain },
+      { id: 'lab', label: 'Lab', icon: IconLab },
+    ],
+  },
+  {
+    id: 'compete',
+    label: 'Compete',
+    items: [
+      { id: 'ranked', label: 'Ranked', icon: IconRanked },
+      { id: 'tracker', label: 'Tracker', icon: IconTracker },
+    ],
+  },
+  {
+    id: 'review',
+    label: 'Review',
+    items: [
+      { id: 'review', label: 'Review', icon: IconReview },
+      { id: 'replays', label: 'Replays', icon: IconReplays },
+      { id: 'progress', label: 'Progress', icon: IconProgress },
+    ],
+  },
+  {
+    id: 'reference',
+    label: 'Reference',
+    items: [
+      { id: 'library', label: 'Library', icon: IconLibrary },
+      { id: 'help', label: 'Help', icon: IconHelp },
+      { id: 'settings', label: 'Settings', icon: IconSettings },
+    ],
+  },
 ];
+
+const NAV: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 
 /** Shown when stored data cannot be loaded safely. Never overwrites the stored value. */
 function BlockedScreen({ error }: { error: string }) {
@@ -223,32 +250,35 @@ function Shell() {
       </a>
 
       <aside className="sidebar" aria-label="Primary">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            S
-          </span>
-          <div>
-            <div className="brand-name">SAGE FORGE</div>
-            <div className="brand-sub">Local-first player development</div>
-          </div>
-        </div>
+        <button type="button" className="brand" onClick={() => go('today')} title="SAGE FORGE — Home" aria-label="SAGE FORGE — Home">
+          <BrandMark size={38} />
+        </button>
 
         <nav className="nav" aria-label="Views">
-          {NAV.map((item) => {
-            const Icon = item.icon;
-            const current = item.id === view;
-            return (
-              <button key={item.id} type="button" className="nav-item" aria-current={current ? 'page' : undefined} onClick={() => go(item.id)}>
-                <Icon size={18} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+          {NAV_GROUPS.map((group) => (
+            <div key={group.id} className="nav-group" role="group" aria-labelledby={`nav-group-${group.id}`}>
+              <span className="nav-group-label" id={`nav-group-${group.id}`}>
+                {group.label}
+              </span>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const current = item.id === view;
+                return (
+                  <button key={item.id} type="button" className="nav-item" aria-current={current ? 'page' : undefined} onClick={() => go(item.id)}>
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="sidebar-foot">
           <div className="player-chip" title={`${tag} · ${state.profile.platform}`}>
-            <span className="player-dot" aria-hidden="true" />
+            <span className="player-avatar" aria-hidden="true">
+              {tag.slice(0, 1).toUpperCase()}
+            </span>
             <div style={{ minWidth: 0 }}>
               <div className="player-name">{tag}</div>
               <div className="small muted">
@@ -257,7 +287,7 @@ function Shell() {
               </div>
             </div>
           </div>
-          <p className="small muted" style={{ marginTop: 10 }}>
+          <p className="small sidebar-note">
             Everything stays on this device. No account. Forge only goes online when you press a button — stats sync, legend refresh or a tracker lookup.
           </p>
           <button type="button" className="btn btn-quiet btn-sm sidebar-about" onClick={() => go('about')}>
@@ -268,10 +298,7 @@ function Shell() {
 
       <main className="main" id="main" tabIndex={-1}>
         <header className="topbar">
-          <div>
-            <span className="eyebrow">SAGE FORGE</span>
-            <h1 className="topbar-title">{active.label}</h1>
-          </div>
+          <h1 className="topbar-title">{active.label}</h1>
           <div className="row topbar-tools">
             <button type="button" className="btn btn-ghost btn-sm topbar-help" onClick={() => go('help')} title="Open Help — how the trainer works, guides and answers" aria-label="Open Help">
               <IconHelp size={16} />

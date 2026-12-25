@@ -16,6 +16,14 @@ export interface WhatsNew {
  */
 export const WHATS_NEW: readonly WhatsNew[] = [
   {
+    version: '3.0.0-remake.19',
+    items: [
+      'A refreshed look: darker Midnight surfaces, grouped sidebar navigation with labels, larger page titles, a new shield-and-diamond emblem and a wireframe lattice on the Home hero — all within the five existing themes.',
+      'The Lab has been reorganised into a card grid: the arena disclaimer moved into a short note under the arena, and the file inspector was rebuilt with a drop-or-browse panel and a structured result card.',
+      'Every file picker in the app is now a styled drop-or-browse control instead of a native file input; refused files show a red “Refused” result. The legend roster uses the bundled official portraits and weapon icons.',
+    ],
+  },
+  {
     version: '3.0.0-remake.18',
     items: [
       'My Gameplay is here: import a local video, Forge checks its bytes and header first, then plays it with the built-in player — nothing is uploaded or copied into Forge storage.',

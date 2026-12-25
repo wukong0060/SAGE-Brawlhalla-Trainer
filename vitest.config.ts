@@ -15,6 +15,7 @@ export default defineConfig({
       'packages/core/test/**/*.test.ts',
       'packages/content/test/**/*.test.ts',
       'apps/web/src/**/*.test.ts',
+      'apps/web/test/**/*.test.ts',
     ],
     environment: 'node',
   },

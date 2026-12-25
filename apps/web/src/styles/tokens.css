@@ -19,18 +19,18 @@
 :root {
   color-scheme: dark;
 
-  /* Surfaces: deep navy with lifted panels. */
-  --bg: #070b14;
-  --bg-elev: #0a101c;
-  --panel: #111a2b;
-  --panel-2: #162135;
-  --panel-3: #1e2c46;
-  --line: rgba(151, 176, 226, 0.14);
-  --line-strong: rgba(151, 176, 226, 0.3);
-  --hover-tint: rgba(151, 176, 226, 0.08);
-  --track: rgba(151, 176, 226, 0.14);
-  --page-glow-1: rgba(72, 108, 255, 0.18);
-  --page-glow-2: rgba(46, 170, 205, 0.1);
+  /* Surfaces: near-black with lifted charcoal panels (IQON-blended refresh). */
+  --bg: #07080f;
+  --bg-elev: #0b0d16;
+  --panel: #10131c;
+  --panel-2: #151925;
+  --panel-3: #1d2232;
+  --line: rgba(155, 175, 222, 0.12);
+  --line-strong: rgba(155, 175, 222, 0.27);
+  --hover-tint: rgba(155, 175, 222, 0.07);
+  --track: rgba(155, 175, 222, 0.13);
+  --page-glow-1: rgba(72, 108, 255, 0.2);
+  --page-glow-2: rgba(46, 180, 205, 0.1);
   --hero-glow: rgba(72, 108, 255, 0.22);
   --selection: rgba(107, 140, 255, 0.36);
   --placeholder-glow: rgba(107, 140, 255, 0.1);
@@ -62,6 +62,10 @@
   --info-ink: #7fd0e8;
   --info-line: rgba(77, 180, 214, 0.42);
   --info-soft: rgba(77, 180, 214, 0.13);
+  --warn: #e4b057;
+  --warn-ink: #f0c477;
+  --warn-line: rgba(228, 176, 87, 0.42);
+  --warn-soft: rgba(228, 176, 87, 0.12);
 
   /* Elo line graph: gains are green, drops are red, no-change is neutral. */
   --elo-up: #3ddc97;
@@ -83,17 +87,17 @@
   --chip-bg: rgba(151, 176, 226, 0.1);
 
   /* Chrome spine (sidebar, mobile bars): darker than the content so cards lift. */
-  --chrome: #05080f;
-  --chrome-2: #0c1322;
+  --chrome: #05060c;
+  --chrome-2: #0b0e17;
   --chrome-text: #f2f6fb;
   --chrome-text-2: #c2cfe3;
   --chrome-muted: #8394ad;
   --chrome-line: rgba(255, 255, 255, 0.09);
   --chrome-hover: rgba(255, 255, 255, 0.07);
-  --chrome-active: rgba(108, 138, 255, 0.26);
+  --chrome-active: rgba(110, 138, 255, 0.24);
   --chrome-active-ink: #f3f6ff;
   --chrome-active-icon: #a3b9ff;
-  --chrome-tab: rgba(5, 8, 15, 0.94);
+  --chrome-tab: rgba(6, 8, 14, 0.94);
   --tab-active: #9db4ff;
 
   /* Charts & heat (SVG in shared/charts.tsx). */
@@ -113,10 +117,10 @@
   --art-well-2: #0d1628;
   --shadow-art: rgba(0, 0, 0, 0.5);
 
-  /* Shape */
-  --radius-s: 9px;
-  --radius-m: 13px;
-  --radius-l: 18px;
+  /* Shape: rounder cards and controls (IQON-blended refresh). */
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 20px;
   --radius-pill: 999px;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 36px -24px rgba(0, 0, 0, 0.8);
 
@@ -181,6 +185,10 @@
   --info-ink: #7fc0da;
   --info-line: rgba(90, 167, 199, 0.4);
   --info-soft: rgba(90, 167, 199, 0.12);
+  --warn: #d9a24a;
+  --warn-ink: #e8b96c;
+  --warn-line: rgba(217, 162, 74, 0.4);
+  --warn-soft: rgba(217, 162, 74, 0.12);
 
   --elo-up: #5fbf8f;
   --elo-down: #e5674f;
@@ -282,6 +290,10 @@
   --info-ink: #7dd3fc;
   --info-line: rgba(56, 189, 248, 0.44);
   --info-soft: rgba(56, 189, 248, 0.13);
+  --warn: #ffb454;
+  --warn-ink: #ffc57d;
+  --warn-line: rgba(255, 180, 84, 0.44);
+  --warn-soft: rgba(255, 180, 84, 0.13);
 
   --elo-up: #3ddc97;
   --elo-down: #ff5a5a;
@@ -386,6 +398,10 @@
   --info-ink: #0b556c;
   --info-line: rgba(14, 111, 140, 0.36);
   --info-soft: rgba(14, 111, 140, 0.09);
+  --warn: #8a5a00;
+  --warn-ink: #6e4800;
+  --warn-line: rgba(138, 90, 0, 0.36);
+  --warn-soft: rgba(138, 90, 0, 0.08);
 
   --elo-up: #17804f;
   --elo-down: #c0392f;
@@ -486,6 +502,10 @@
   --info-ink: #a8e4ff;
   --info-line: #6fd3ff;
   --info-soft: rgba(111, 211, 255, 0.18);
+  --warn: #ffd400;
+  --warn-ink: #ffd400;
+  --warn-line: #ffd400;
+  --warn-soft: rgba(255, 212, 0, 0.16);
 
   --elo-up: #4dffa6;
   --elo-down: #ff8080;

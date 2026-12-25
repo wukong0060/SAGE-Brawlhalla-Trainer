@@ -3,6 +3,7 @@ import { GOAL_LABELS, validateProfileDraft, type Goal, type ProfileDraft } from 
 import { useForge } from '../state/store';
 import { Button, Field, OptionButton } from '../shared/ui';
 import { IconArrowRight } from '../shared/icons';
+import { BrandMark } from '../shared/brand';
 import { LegendOption, legendMatchesQuery } from '../shared/legend';
 
 const PLATFORMS = ['PC', 'PlayStation', 'Xbox', 'Switch', 'Mobile', 'Other'];
@@ -73,9 +74,7 @@ export function Onboarding() {
       <div className="gate-card card card-hero" id="gate-main">
         <div className="row-between" style={{ marginBottom: 14 }}>
           <div className="brand" style={{ padding: 0 }}>
-            <span className="brand-mark" aria-hidden="true">
-              S
-            </span>
+            <BrandMark size={38} />
             <div>
               <div className="brand-name">SAGE FORGE</div>
               <div className="brand-sub">Local-first player development</div>
