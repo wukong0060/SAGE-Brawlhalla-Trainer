@@ -31,7 +31,7 @@ import rawLegends from '../data/legends.json';
 import rawLibrary from '../data/library.json';
 import rawWeapons from '../data/weapons.json';
 
-export const CONTENT_VERSION = '3.0.0-remake.19';
+export const CONTENT_VERSION = '3.0.0-remake.20';
 
 /** Attach the shared roster provenance object to each roster row. */
 function withProvenance<T extends { id: string; name: string }>(rows: T[], provenance: Provenance): (T & { provenance: Provenance })[] {

@@ -5,6 +5,117 @@ manifests, `APP_VERSION`, `CONTENT_VERSION` and the Tauri package
 (`apps/desktop/src-tauri`). What is checked and what is still open is tracked
 in [`docs/roadmap.md`](docs/roadmap.md).
 
+## 3.0.0-remake.20 — 2026-12-25
+
+A calmer default layout and a Forge calendar. The repeated page-title header
+is gone, sidebar groups fold like subsections, secondary cards start collapsed
+so each view leads with its main task, and seasonal / holiday windows can tint
+the accents of the dark themes. One settings field was added (`eventThemes`,
+default on); the state schema stays at v3 and older saved data loads
+unchanged. No network call, export format, content record or Lab rule changed.
+
+### Added
+
+- **Forge calendar** (`packages/core/src/seasonal.ts`, exported from core):
+  seven authored calendar windows — New Year (30 Dec–5 Jan, wrapping the year
+  boundary), Valentine’s Day (7–15 Feb), spring (1 Mar–31 May), summer
+  (1 Jun–31 Aug), autumn (1 Sep–30 Nov), Halloween (25 Oct–2 Nov) and winter
+  (1–29 Dec) — each with a tone, a three-colour swatch, a short blurb and a
+  practice prompt. Windows resolve on the device’s local calendar day; when
+  two overlap the shorter, more specific window wins (Halloween over autumn).
+  `SEASONAL_NOTE` and `SEASONAL_LIMITATIONS` state plainly that these are
+  Forge’s calendar themes, not Brawlhalla events, patch dates or a game
+  schedule, and that nothing is fetched for them.
+- **Event accent palette** (`apps/web/src/styles/tokens.css`): `data-event` on
+  `<html>` (set by `App.tsx` from the active window, re-checked every minute)
+  swaps accent, brand, selection, glow, tab and heat tokens for six palettes
+  (New Year gold, Valentine rose, spring green, summer orange, Halloween /
+  autumn violet, winter ice). Paper and Contrast are excluded and keep their
+  palettes.
+- **Home event strip** (`apps/web/src/features/Today.tsx`): while a window is
+  active, a seasonal card shows the swatch, name, blurb, *Try today* prompt,
+  days left, day count and the “not a game schedule” note.
+- **Settings → Appearance**: a **Calendar event themes** switch (on by
+  default), the current window with days left or the next window with days
+  until, the limitations note, and the active window’s swatch and prompt when
+  the event theme applies. Saved as `settings.eventThemes`: a missing value
+  defaults to on, a non-boolean is repaired and reported, and a saved `false`
+  survives backup and restore (`storage-backup.test.ts`, `release15.test.ts`).
+- **`FoldCard` and `FoldGroup`** (`apps/web/src/shared/ui.tsx`): disclosure
+  cards (`<button aria-expanded aria-controls>` on the title; body unmounted
+  while closed) and a 12-column group wrapper. The sidebar’s Practice /
+  Compete / Review / Reference groups are collapsible toggles whose items are
+  the subsections; the active view’s group reopens on navigation, and a
+  group the player closed by hand stays closed during that visit.
+
+### Changed
+
+- The repeated visible page-title header (`.topbar-title`, e.g. “Home” above
+  the Home hero) is removed. The topbar keeps only the Help button and the
+  tag pill; non-Home views keep an `sr-only` h1 for screen readers.
+- Secondary cards start collapsed. Home: What’s new, This week, Weekly digest,
+  Milestones (the event strip, Daily plan, rest-week summary, Coach and
+  reminders stay visible). Train: Rotation & templates (open while rotating),
+  Bot ladder, Your roster. Lab: Move list, Inspector. Ranked: History, Season
+  archive, Crew / scrim log, Events debrief. Tracker: Players you follow, the
+  Power rankings group, Main legends. Review: Drill suggestions. Replays:
+  Tips. Progress: Self-rated quality, Small multiples, Week by week,
+  Comparison, Milestones, Brawlhalla sync (Recent drill results stays open).
+  Library: the article list and each article, the roster card, the guide
+  directory and the file-types reference. My Gameplay: My clips, What comes
+  later. About: the four secondary cards. Settings: Data, Brawlhalla stats
+  sync, Accessibility & display, Keyboard. Cards that hold unsaved drafts or
+  the view’s main task (Player card, Appearance, Ranked session, Review note
+  editor, drill runner, import cards) stay visible.
+
+### Tests
+
+- `packages/core/test/seasonal.test.ts` (7 tests): table shape and unique ids,
+  every window’s boundary dates on both sides, overlap priority (Halloween
+  over autumn), day / days-left arithmetic including the wrapping New Year
+  window, the next window and its day count, local-day handling at 00:00 and
+  23:59:59, and the tone set.
+- `storage-backup.test.ts` gains a default / repair / backup round-trip test
+  for `eventThemes`; `Settings` literals in `reports.test.ts` and
+  `release15.test.ts` include the new field.
+
+### Verification
+
+- `npm run check` green: typecheck for web and core, 518 tests in 35 files,
+  production build.
+- Generated-page checks pass (`file-types`, `file-signatures`, `status`),
+  link check 57 Markdown files / 332 relative links / 0 broken,
+  `git diff --check` clean (one CRLF notice for `ui.tsx`), `sidecar.py
+  --manifest` prints, `extractor.py --selftest` 8/8.
+- In-app browser run on the Vite dev server (`127.0.0.1:5173`, hidden tab,
+  1320 × 728 after `activate()`): on 25 Dec 2026 the root carried
+  `data-event="winter"`; Home showed the Winter strip (swatch, blurb, *Try
+  today* prompt, “Forge calendar theme — not a game schedule.”, 4 days left,
+  Day 25 of 29, 985 × 138 px) and the What’s-new card read
+  `3.0.0-REMAKE.20`; no view showed a visible topbar/page-title h1 (Home keeps
+  its hero h1, other views an `sr-only` h1). Sidebar: collapsing Compete
+  unmounted its items and set `aria-expanded="false"`; navigating Home through
+  the shortcut handler while Practice was collapsed reopened Practice;
+  `aria-controls` targets resolved on every fold (0 mismatches). Folds start
+  closed on every view as listed above; expanding mounts a matching
+  `.fold-body` (Progress “What you are working towards”, Library “8 articles
+  to read” → first article with provenance badge; typing in the article search
+  switched it to “1 article match this filter” open; roster fold showed 147
+  images; Tracker power rankings opened to its empty card). Event themes:
+  Midnight + winter gave accent `#5bb8f0` / accent-2 `#a8e0ff`; the Calendar
+  event themes switch off removed `data-event`, restored `#4a6cf0` and saved
+  `eventThemes: false`; on again saved `true` and `#5bb8f0`; Blueprint paper
+  stayed `#2445cf` and High contrast `#ffd400` with `data-event` present;
+  Settings showed “Right now: Winter · day 25 of 29 · 4 days left” with the
+  limitations note; Help listed the `.20` bullet above `.19` and About read
+  `SAGE FORGE 3.0.0-remake.20`. No console errors or warnings; one network
+  request (a `data:` favicon image), no cross-origin and no non-GET requests.
+  Screenshots were NOT RUN: the tab was hidden (`visibilityState=hidden`) and
+  screenshot calls returned `NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`; layout was
+  checked through DOM geometry instead. The automation `pressKey` did not
+  deliver shortcut keys, so the shortcut path was exercised with a synthetic
+  `keydown` event on `window`.
+
 ## 3.0.0-remake.19 — 2026-12-25
 
 A design refresh that blends the existing SAGE FORGE layout and five themes

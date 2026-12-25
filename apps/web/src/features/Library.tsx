@@ -3,7 +3,7 @@ import { DIMENSION_LABELS, pickRandomLegend, type LibraryEntry } from '@sage-for
 import { CONTENT_PATCH_SCOPE, CONTENT_VERSION, DRILLS, LIBRARY, WEAPONS, searchContent, statusLabel, type ContentSearchResult } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, Field, Pill } from '../shared/ui';
+import { Button, Card, Field, FoldCard, FoldGroup, Pill } from '../shared/ui';
 import { clampText, pluralize } from '../shared/format';
 import { ProvenanceBadge } from '../shared/provenance';
 import { HelpLink } from '../shared/helpLink';
@@ -136,39 +136,59 @@ export function Library({ go }: { go: Go }) {
         )}
       </Card>
 
-      {entries.map((entry) => (
-        <Card key={entry.id} className="span-6" eyebrow={CATEGORY_LABELS[entry.category]} title={entry.title} action={<ProvenanceBadge provenance={entry.provenance} />}>
-          <p style={{ color: 'var(--text-2)' }}>
-            <strong style={{ color: 'var(--text)' }}>{entry.question}</strong>
-          </p>
-          <p className="small" style={{ color: 'var(--text-2)', marginTop: 8 }}>
-            {entry.whatWeKnow}
-          </p>
-          <div className="banner banner-info" role="note" style={{ marginTop: 10 }}>
-            <div>
-              <strong>Not verified:</strong> {entry.whatIsUnverified}
-            </div>
-          </div>
-          <p className="small muted" style={{ marginTop: 10 }}>
-            {entry.provenance.origin}
-            {entry.provenance.patchScope ? ` · ${entry.provenance.patchScope}` : ''}
-          </p>
-          {entry.relatedDrillIds.length > 0 && (
-            <div className="row" style={{ marginTop: 10, flexWrap: 'wrap' }}>
-              {entry.relatedDrillIds.map((id) => {
-                const drill = DRILLS.find((d) => d.id === id);
-                if (!drill) return null;
-                return (
-                  <Button key={id} variant="ghost" size="sm" onClick={() => go('train', id)}>
-                    Try it in Train: {drill.title} · {DIMENSION_LABELS[drill.dimension]}
-                  </Button>
-                );
-              })}
-            </div>
-          )}
-        </Card>
-      ))}
-      {entries.length === 0 && (
+      {entries.length > 0 ? (
+        <FoldGroup
+          key={`${category}:${query.trim().toLowerCase()}`}
+          eyebrow="Articles"
+          title={
+            category === 'all' && query.trim() === ''
+              ? `${pluralize(entries.length, 'article')} to read`
+              : `${pluralize(entries.length, 'article')} match this filter`
+          }
+          summary="Short answers on mechanics, movement, recovery, ranked, review, mental game and tournaments — each labelled with what is and is not verified."
+          defaultOpen={category !== 'all' || query.trim() !== ''}
+        >
+          {entries.map((entry) => (
+            <FoldCard
+              key={entry.id}
+              className="span-6"
+              eyebrow={CATEGORY_LABELS[entry.category]}
+              title={entry.title}
+              summary={entry.question}
+              action={<ProvenanceBadge provenance={entry.provenance} />}
+            >
+              <p style={{ color: 'var(--text-2)' }}>
+                <strong style={{ color: 'var(--text)' }}>{entry.question}</strong>
+              </p>
+              <p className="small" style={{ color: 'var(--text-2)', marginTop: 8 }}>
+                {entry.whatWeKnow}
+              </p>
+              <div className="banner banner-info" role="note" style={{ marginTop: 10 }}>
+                <div>
+                  <strong>Not verified:</strong> {entry.whatIsUnverified}
+                </div>
+              </div>
+              <p className="small muted" style={{ marginTop: 10 }}>
+                {entry.provenance.origin}
+                {entry.provenance.patchScope ? ` · ${entry.provenance.patchScope}` : ''}
+              </p>
+              {entry.relatedDrillIds.length > 0 && (
+                <div className="row" style={{ marginTop: 10, flexWrap: 'wrap' }}>
+                  {entry.relatedDrillIds.map((id) => {
+                    const drill = DRILLS.find((d) => d.id === id);
+                    if (!drill) return null;
+                    return (
+                      <Button key={id} variant="ghost" size="sm" onClick={() => go('train', id)}>
+                        Try it in Train: {drill.title} · {DIMENSION_LABELS[drill.dimension]}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
+            </FoldCard>
+          ))}
+        </FoldGroup>
+      ) : (
         <Card className="span-12">
           <div className="empty">
             <strong>Nothing matches that filter</strong>
@@ -177,10 +197,11 @@ export function Library({ go }: { go: Go }) {
         </Card>
       )}
 
-      <Card
+      <FoldCard
         className="span-12"
         eyebrow="Roster"
         title={`${pluralize(legends.length, 'legend')} · ${pluralize(WEAPONS.length, 'weapon')}`}
+        summary="Verified names, weapon pairs and base stats from the Brawlhalla API — search the roster, open a legend or roll one for today."
         action={<Pill tone={rosterFetchedAt ? 'good' : 'default'}>{rosterFetchedAt ? 'Refreshed from API' : 'Bundled snapshot'}</Pill>}
       >
         <p className="small muted" style={{ marginBottom: 6, maxWidth: '80ch' }}>
@@ -269,7 +290,7 @@ export function Library({ go }: { go: Go }) {
             {legends[0].provenance.limitations}
           </p>
         )}
-      </Card>
+      </FoldCard>
 
       <div id="lib-directory" style={{ scrollMarginTop: 20 }} className="span-12">
         <GuideDirectoryCard />

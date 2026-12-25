@@ -3,6 +3,7 @@ import {
   CONFIDENCE_LABELS,
   DIMENSION_LABELS,
   RANK_THRESHOLDS_NOTE,
+  SEASONAL_NOTE,
   activityByDay,
   buildInsights,
   daysBetweenKeys,
@@ -19,6 +20,7 @@ import {
   rankForRating,
   rankProgress,
   restWeekSummary,
+  seasonalEventState,
   startOfWeek,
   tierIdFromApiName,
   trendGlyph,
@@ -31,7 +33,7 @@ import {
 import { BOT_TIERS, DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, DoneMark, EmptyState, Pill, ProgressMeter, Stat } from '../shared/ui';
+import { Button, Card, DoneMark, EmptyState, FoldCard, Pill, ProgressMeter, Stat } from '../shared/ui';
 import { HelpLink } from '../shared/helpLink';
 import { EloRangePicker, EloTrendChart, WeekBars } from '../shared/charts';
 import { IconArrowRight, IconPlay, IconSpark } from '../shared/icons';
@@ -174,11 +176,14 @@ export function Today({ go }: { go: Go }) {
 
       <RankedProfileCard go={go} now={now} />
 
+      <SeasonalEventCard now={now} />
+
       {news && (
-        <Card
+        <FoldCard
           className="span-12 whats-new-card"
           eyebrow={`Updated to ${news.version}`}
           title="What’s new in this build"
+          summary={news.items[0] ?? 'Read what changed in this build.'}
           action={
             <div className="row">
               <Button variant="quiet" size="sm" onClick={() => go('help', 'help-whats-new')}>
@@ -197,7 +202,7 @@ export function Today({ go }: { go: Go }) {
               </li>
             ))}
           </ul>
-        </Card>
+        </FoldCard>
       )}
 
       {restWeek && (
@@ -359,7 +364,7 @@ export function Today({ go }: { go: Go }) {
 
       <TodayReminders onOpenCalendar={() => go('progress')} go={go} />
 
-      <Card className="span-12" eyebrow="Last 7 days" title="This week">
+      <FoldCard className="span-12" eyebrow="Last 7 days" title="This week" summary="Practice bars, totals and your weekly target">
         <div className="week-layout">
           <WeekBars days={weekDays} />
           <div>
@@ -384,9 +389,14 @@ export function Today({ go }: { go: Go }) {
             </div>
           </div>
         </div>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Weekly digest" title="Last 7 days vs the 7 before">
+      <FoldCard
+        className="span-6"
+        eyebrow="Weekly digest"
+        title="Last 7 days vs the 7 before"
+        summary={`${formatMinutes(digest.current.minutes)} practice · ${pluralize(digest.current.sessions, 'session')} · ${digest.current.activeDays}/7 active days`}
+      >
         <div className="stat-grid">
           <Stat
             label="Practice time"
@@ -407,9 +417,18 @@ export function Today({ go }: { go: Go }) {
         <p className="small muted" style={{ marginTop: 8 }}>
           Counts only what you logged on this device. ▲ means more than the week before, ▼ means less.
         </p>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Milestones" title={`${earnedMilestones.length} earned`}>
+      <FoldCard
+        className="span-6"
+        eyebrow="Milestones"
+        title={`${earnedMilestones.length} earned`}
+        summary={
+          earnedMilestones.length === 0
+            ? 'Nothing earned yet. Your first logged block is the first milestone.'
+            : `Latest: ${earnedMilestones[earnedMilestones.length - 1]!.label}`
+        }
+      >
         <ul className="list">
           {earnedMilestones.slice(-4).reverse().map((m) => (
             <li key={m.id} className="item">
@@ -426,8 +445,43 @@ export function Today({ go }: { go: Go }) {
             <li className="small muted">Nothing earned yet. Your first logged block is the first milestone.</li>
           )}
         </ul>
-      </Card>
+      </FoldCard>
     </div>
+  );
+}
+
+/** Authored Forge-calendar window on Home; absent between windows. Never a game schedule. */
+function SeasonalEventCard({ now }: { now: Date }) {
+  const active = seasonalEventState(now);
+  if (!active) return null;
+  const { event, day, totalDays, daysLeft } = active;
+  return (
+    <section className="card span-12 seasonal-card" aria-label={`Forge calendar: ${event.name}`}>
+      <span className="seasonal-swatch" aria-hidden="true">
+        {event.swatch.map((colour) => (
+          <span key={colour} style={{ background: colour }} />
+        ))}
+      </span>
+      <div className="seasonal-main">
+        <span className="eyebrow">Forge calendar</span>
+        <h2>{event.name}</h2>
+        <p className="small" style={{ color: 'var(--text-2)', margin: '0 0 4px' }}>
+          {event.blurb}
+        </p>
+        <p className="small" style={{ margin: 0 }}>
+          <strong>Try today:</strong> {event.prompt}
+        </p>
+        <p className="small muted" style={{ margin: '4px 0 0' }}>
+          {SEASONAL_NOTE}
+        </p>
+      </div>
+      <div className="seasonal-meta">
+        <Pill tone="accent">{daysLeft === 0 ? 'Last day' : `${pluralize(daysLeft, 'day')} left`}</Pill>
+        <span className="small muted">
+          Day {day} of {totalDays}
+        </span>
+      </div>
+    </section>
   );
 }
 

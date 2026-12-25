@@ -18,7 +18,7 @@ import {
 import { FILE_SIGNATURES, FILE_TYPES, viewerSupportForName } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Banner, Button, Card, ConfirmButton, Pill } from '../shared/ui';
+import { Banner, Button, Card, ConfirmButton, FoldCard, Pill } from '../shared/ui';
 import { formatBytes, pluralize, shortDateTime } from '../shared/format';
 
 /** Synthetic test clip bundled with the app (apps/web/public/samples). Not gameplay. */
@@ -392,10 +392,15 @@ export function MyGameplay({ go }: { go: Go }) {
         )}
       </Card>
 
-      <Card
+      <FoldCard
         className="span-8"
         eyebrow="My clips"
         title={`Saved clip list · ${pluralize(clips.length, 'clip')}`}
+        summary={
+          clips.length === 0
+            ? 'Imported clip names and their verified header facts are listed here.'
+            : 'Base names and verified header facts only — never the video itself.'
+        }
         action={
           <Button variant="primary" size="sm" onClick={() => openPicker({ kind: 'new' })} disabled={busy}>
             Import video
@@ -449,15 +454,15 @@ export function MyGameplay({ go }: { go: Go }) {
           </Button>
           . Clear this list in Settings → Data whenever you like; the video files on your device are never touched.
         </p>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-4" eyebrow="Next" title="What comes later">
+      <FoldCard className="span-4" eyebrow="Next" title="What comes later" summary="Frame sampling, visual estimates and what stays closed.">
         <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>
           <li>Frame sampling and visual estimates arrive in a later phase, each labelled with method and confidence.</li>
           <li>Analysis is refused when no detector is available, and it never claims exact game state from pixels.</li>
           <li>Nothing is uploaded; cloud processing, if ever added, needs your explicit consent per request.</li>
         </ul>
-      </Card>
+      </FoldCard>
     </div>
   );
 }

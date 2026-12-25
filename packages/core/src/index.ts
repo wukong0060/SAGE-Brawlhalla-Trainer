@@ -18,6 +18,7 @@ export * from './ranks';
 export * from './reports';
 export * from './calendar';
 export * from './events';
+export * from './seasonal';
 export * from './goals';
 export * from './tracker';
 export * from './random';

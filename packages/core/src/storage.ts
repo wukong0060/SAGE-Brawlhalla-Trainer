@@ -169,6 +169,10 @@ export function migrateState(raw: unknown, now: Date): MigrateResult {
   if (rawTheme !== undefined && !isThemeId(rawTheme)) note('settings.theme: unknown theme was reset to Midnight.');
   const rawFontSize = isRecord(settings) ? settings.fontSize : undefined;
   if (rawFontSize !== undefined && !isFontSize(rawFontSize)) note('settings.fontSize: unknown text size was reset to Comfortable.');
+  const rawEventThemes = isRecord(settings) ? settings.eventThemes : undefined;
+  // A missing flag (data saved before seasonal themes existed) quietly takes the default (on); a wrong value counts as damage.
+  if (rawEventThemes !== undefined && typeof rawEventThemes !== 'boolean') note('settings.eventThemes: invalid value was reset to on.');
+  const eventThemes = typeof rawEventThemes === 'boolean' ? rawEventThemes : true;
   const rawShortcuts = isRecord(settings) ? settings.shortcuts : undefined;
   const shortcuts: Record<string, string> = {};
   if (isRecord(rawShortcuts)) {
@@ -190,6 +194,7 @@ export function migrateState(raw: unknown, now: Date): MigrateResult {
     plainLanguage: isRecord(settings) && settings.plainLanguage === true,
     largeTargets: isRecord(settings) && settings.largeTargets === true,
     chime: isRecord(settings) && settings.chime === true,
+    eventThemes,
     shortcuts,
   };
   state.settings = nextSettings;

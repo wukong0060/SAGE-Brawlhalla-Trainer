@@ -55,7 +55,7 @@ provenance field or uses a status outside the vocabulary.
 | File-signature table | 40 signatures in 10 families (34 `inspect-header`, 6 `refuse-run`) | `authored` | Forge-authored inspection table (ADR 0010): magic bytes, container framing and text heuristics from the public format specifications. Never changes a file-type registry level. | — |
 | Guide directory | 62 public links | `community` | Links only, curated from the research sweeps recorded in [`docs/research/guides-catalogue.md`](research/guides-catalogue.md): title, creator, source type, level, topics, an estimated patch-fragility and the date the link was last checked. Forge does not host, embed, endorse or verify them, and the app fetches nothing until a link is pressed. | 2026-12-24 |
 
-`CONTENT_VERSION` (currently `3.0.0-remake.19`) is exported from
+`CONTENT_VERSION` (currently `3.0.0-remake.20`) is exported from
 `packages/content` and shown in Library together with the patch scope above.
 Bump it whenever content or the meaning of a record changes.
 

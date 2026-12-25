@@ -174,6 +174,7 @@ export interface ForgeStore {
   setPlainLanguage: (value: boolean) => void;
   setLargeTargets: (value: boolean) => void;
   setChime: (value: boolean) => void;
+  setEventThemes: (value: boolean) => void;
   setShortcut: (id: string, key: string) => void;
   resetShortcuts: () => void;
   /** Remember (or forget) the player's Brawlhalla id. Does not make a network request. */
@@ -594,6 +595,13 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const setEventThemes = useCallback(
+    (value: boolean) => {
+      update((current) => ({ ...current, settings: { ...current.settings, eventThemes: value } }));
+    },
+    [update],
+  );
+
   const setShortcut = useCallback(
     (id: string, key: string) => {
       const clean = key.trim().slice(0, 1);
@@ -850,6 +858,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       setPlainLanguage,
       setLargeTargets,
       setChime,
+      setEventThemes,
       setShortcut,
       resetShortcuts,
       setBrawlhallaId,
@@ -916,6 +925,7 @@ export function ForgeProvider({ children }: { children: ReactNode }) {
       setPlainLanguage,
       setLargeTargets,
       setChime,
+      setEventThemes,
       setShortcut,
       resetShortcuts,
       setBrawlhallaId,

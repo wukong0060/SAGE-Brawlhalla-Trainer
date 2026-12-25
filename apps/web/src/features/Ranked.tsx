@@ -28,7 +28,7 @@ import {
 } from '@sage-forge/core';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Banner, Button, Card, ConfirmButton, EmptyState, Field, Pill, QualityPicker, Stat } from '../shared/ui';
+import { Banner, Button, Card, ConfirmButton, EmptyState, Field, FoldCard, Pill, QualityPicker, Stat } from '../shared/ui';
 import { dateKeyLabel, formatMinutes, formatPercent, shortDateTime } from '../shared/format';
 import { HelpLink } from '../shared/helpLink';
 import { EventsCard } from './EventsCard';
@@ -407,7 +407,7 @@ export function Ranked({ go }: { go: Go }) {
         </p>
       </Card>
 
-      <Card className="span-12" eyebrow="History" title="Recent sessions">
+      <FoldCard className="span-12" eyebrow="History" title="Recent sessions" summary="Every ranked session you logged, newest first.">
         {finished.length === 0 ? (
           <EmptyState title="No finished sessions yet">Start a session, set your stopping rule, and log sets as you play.</EmptyState>
         ) : (
@@ -460,9 +460,9 @@ export function Ranked({ go }: { go: Go }) {
           Logged sets by legend: {legends.map((l) => ({ l, n: state.rankedSets.filter((s) => s.legendId === l.id).length })).filter((x) => x.n > 0).map((x) => `${x.l.name} (${x.n})`).join(', ') || 'none yet'}. Area tags:{' '}
           {Object.values(DIMENSION_LABELS).join(', ')}. Session time total: {formatMinutes(state.rankedSets.length * 4)}.
         </p>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Season archive" title="Save this season’s totals">
+      <FoldCard className="span-6" eyebrow="Season archive" title="Save this season’s totals" summary="Record the numbers so far before a new season starts.">
         <p className="small muted" style={{ marginBottom: 10 }}>
           Before a new season starts, record the numbers so far. Archiving copies the totals into saved state; it never deletes a session or a set.
         </p>
@@ -513,9 +513,9 @@ export function Ranked({ go }: { go: Go }) {
             ))}
           </ul>
         )}
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Crew / scrim log" title="Scrims and crew battles">
+      <FoldCard className="span-6" eyebrow="Crew / scrim log" title="Scrims and crew battles" summary="Log crew battles and scrims you played, with the score.">
         <p className="small muted" style={{ marginBottom: 10 }}>
           A short local log of who you played and the score. Typed in by you; nothing is looked up or verified.
         </p>
@@ -576,7 +576,7 @@ export function Ranked({ go }: { go: Go }) {
         <div style={{ marginTop: 8 }}>
           <HelpLink go={go} anchor="help-terms" label="What a stopping rule and an opponent tag are" />
         </div>
-      </Card>
+      </FoldCard>
 
       <EventsCard />
     </div>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { practiceOutcomeHint, timeOfDayPatterns } from '@sage-forge/core';
 import { useForge } from '../state/store';
-import { Card, EmptyState } from '../shared/ui';
+import { EmptyState, FoldCard } from '../shared/ui';
 import { formatPercent, pluralize } from '../shared/format';
 
 /**
@@ -18,7 +18,12 @@ export function PatternsCard() {
   const totalSets = buckets.reduce((sum, b) => sum + b.rankedSets, 0);
 
   return (
-    <Card className="span-12" eyebrow="Habits · from your own logs" title="Patterns in your log">
+    <FoldCard
+      className="span-12"
+      eyebrow="Habits · from your own logs"
+      title="Patterns in your log"
+      summary="When you practise, and how practice weeks line up with ranked sets."
+    >
       {totalDrills === 0 && totalSets === 0 ? (
         <EmptyState title="Nothing to compare yet">
           Log a few drill blocks and ranked sets and Forge will show when you practise and how practice weeks line up with ranked sets. It only
@@ -73,6 +78,6 @@ export function PatternsCard() {
           </div>
         </>
       )}
-    </Card>
+    </FoldCard>
   );
 }

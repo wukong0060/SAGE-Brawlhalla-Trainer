@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType }
 import {
   SHORTCUT_DEFS,
   STORAGE_KEY,
+  activeSeasonalEvent,
   dueRemindersToday,
   localDateKey,
   resolveShortcuts,
@@ -14,6 +15,7 @@ import { GuidedTour, tourForView } from './shared/tour';
 import { playChime } from './shared/chime';
 import {
   IconAbout,
+  IconChevronRight,
   IconHelp,
   IconLab,
   IconLibrary,
@@ -151,11 +153,13 @@ function Shell() {
   /** Help section to scroll to after navigating to Help (e.g. 'help-data'). `seq` re-triggers repeats. */
   const [helpAnchor, setHelpAnchor] = useState<{ id: string; seq: number } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const reduceMotion = state.settings.reduceMotion;
   const theme = state.settings.theme;
   const fontSize = state.settings.fontSize;
   const largeTargets = state.settings.largeTargets;
   const chimeOn = state.settings.chime;
+  const eventThemes = state.settings.eventThemes;
   const shortcuts = useMemo(() => resolveShortcuts(state.settings.shortcuts), [state.settings.shortcuts]);
 
   useEffect(() => {
@@ -191,6 +195,33 @@ function Shell() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  /* Forge calendar theme: <html data-event> while an authored seasonal/holiday window is active. */
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!eventThemes) {
+      delete root.dataset.event;
+      return undefined;
+    }
+    const apply = () => {
+      const event = activeSeasonalEvent(new Date());
+      if (event) root.dataset.event = event.id;
+      else delete root.dataset.event;
+    };
+    apply();
+    const timer = window.setInterval(apply, 60000);
+    return () => {
+      window.clearInterval(timer);
+      delete root.dataset.event;
+    };
+  }, [eventThemes]);
+
+  const activeGroupId = NAV_GROUPS.find((group) => group.items.some((item) => item.id === view))?.id ?? null;
+  /* Opening a view always reveals its group in the sidebar, even if the player folded it earlier. */
+  useEffect(() => {
+    if (!activeGroupId) return;
+    setClosedGroups((prev) => (prev[activeGroupId] ? { ...prev, [activeGroupId]: false } : prev));
+  }, [activeGroupId, view]);
 
   const go = useCallback<Go>((next, target) => {
     setView(next);
@@ -255,23 +286,40 @@ function Shell() {
         </button>
 
         <nav className="nav" aria-label="Views">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.id} className="nav-group" role="group" aria-labelledby={`nav-group-${group.id}`}>
-              <span className="nav-group-label" id={`nav-group-${group.id}`}>
-                {group.label}
-              </span>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const current = item.id === view;
-                return (
-                  <button key={item.id} type="button" className="nav-item" aria-current={current ? 'page' : undefined} onClick={() => go(item.id)}>
-                    <Icon size={18} />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+          {NAV_GROUPS.map((group) => {
+            const collapsed = closedGroups[group.id] === true;
+            const itemsId = `nav-group-items-${group.id}`;
+            return (
+              <div key={group.id} className="nav-group" role="group" aria-labelledby={`nav-group-${group.id}`}>
+                <button
+                  type="button"
+                  className="nav-group-toggle"
+                  aria-expanded={!collapsed}
+                  aria-controls={itemsId}
+                  onClick={() => setClosedGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
+                >
+                  <span className="nav-group-label" id={`nav-group-${group.id}`}>
+                    {group.label}
+                  </span>
+                  <IconChevronRight size={14} className="nav-group-chevron" />
+                </button>
+                {!collapsed && (
+                  <div id={itemsId} className="nav-group-items">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const current = item.id === view;
+                      return (
+                        <button key={item.id} type="button" className="nav-item" aria-current={current ? 'page' : undefined} onClick={() => go(item.id)}>
+                          <Icon size={18} />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="sidebar-foot">
@@ -298,7 +346,6 @@ function Shell() {
 
       <main className="main" id="main" tabIndex={-1}>
         <header className="topbar">
-          <h1 className="topbar-title">{active.label}</h1>
           <div className="row topbar-tools">
             <button type="button" className="btn btn-ghost btn-sm topbar-help" onClick={() => go('help')} title="Open Help — how the trainer works, guides and answers" aria-label="Open Help">
               <IconHelp size={16} />
@@ -309,6 +356,7 @@ function Shell() {
         </header>
 
         <div className="main-inner">
+          {view !== 'today' && <h1 className="sr-only">{active.label}</h1>}
           {saveFailed && (
             <div style={{ marginBottom: 14 }}>
               <Banner tone="danger">

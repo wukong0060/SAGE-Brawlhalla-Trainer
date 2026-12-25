@@ -9,7 +9,7 @@ import {
   fileTypeCounts,
   statusLabel,
 } from '@sage-forge/content';
-import { Card, Field, Pill } from './ui';
+import { Field, FoldCard, Pill } from './ui';
 
 const SUPPORT_TONE: Record<FileSupport, 'good' | 'accent' | 'info' | 'default' | 'danger'> = {
   'import-export': 'good',
@@ -36,7 +36,12 @@ export function FileTypesCard() {
   }, [category]);
 
   return (
-    <Card className="span-12" eyebrow="File types" title={`${FILE_TYPES.length} extensions · what Forge does with each`}>
+    <FoldCard
+      className="span-12"
+      eyebrow="File types"
+      title={`${FILE_TYPES.length} extensions · what Forge does with each`}
+      summary="Reference only: which formats Forge reads, exports or plays, and which are never opened."
+    >
       <p className="small muted" style={{ maxWidth: '86ch', marginBottom: 8 }}>
         A file type is only called supported if Forge actually reads, writes or plays it. Everything else is listed so the boundary is explicit:{' '}
         {counts['import-export']} import/export (Forge’s own JSON backup), {counts.export} export-only downloads (Markdown report, CSV logs, JSON Lines event
@@ -81,6 +86,6 @@ export function FileTypesCard() {
         Registry policy: {FILE_TYPE_POLICY.origin}. Status: {statusLabel(FILE_TYPE_POLICY.status)}. Scope: {FILE_TYPE_POLICY.patchScope}. The registry is
         reference only: it grants no new import or playback capability.
       </p>
-    </Card>
+    </FoldCard>
   );
 }

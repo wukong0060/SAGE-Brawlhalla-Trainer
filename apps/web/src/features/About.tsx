@@ -10,7 +10,7 @@ import {
 import { BOT_TIERS, CONTENT_VERSION, DRILLS, FILE_TYPES, GUIDE_DIRECTORY, GUIDES, LEGENDS, LIBRARY, WEAPONS } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, Pill, Stat } from '../shared/ui';
+import { Button, Card, FoldCard, Pill, Stat } from '../shared/ui';
 
 /**
  * About page: the build details that used to sit in Settings, plus the single
@@ -43,10 +43,11 @@ export function About({ go }: { go: Go }) {
         </div>
       </Card>
 
-      <Card
+      <FoldCard
         className="span-6"
         eyebrow="About this build"
         title="Storage and content"
+        summary="Where your data lives, how it is stored and what the content versions mean."
       >
         <ul className="list">
           <li className="item">
@@ -77,9 +78,14 @@ export function About({ go }: { go: Go }) {
             <Pill>Offline</Pill>
           </li>
         </ul>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="About this build" title="What this build does not do">
+      <FoldCard
+        className="span-6"
+        eyebrow="About this build"
+        title="What this build does not do"
+        summary="No account, no cloud, no telemetry, no game inputs — the boundaries by design."
+      >
         <ul className="list about-limits">
           <li className="item">
             <div className="item-main">No account, no cloud sync, no analytics and no background network. Forge only goes online when you start a stats sync, a legend roster refresh, or a tracker lookup (player ID lookup, tracked player stats, ladder fetch).</div>
@@ -97,9 +103,9 @@ export function About({ go }: { go: Go }) {
             <div className="item-main">It does not connect to Brawlhalla, Steam, console or Ubisoft accounts, and nothing you enter is sent anywhere except the public stats requests you start.</div>
           </li>
         </ul>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Contents" title="What is inside this build">
+      <FoldCard className="span-6" eyebrow="Contents" title="What is inside this build" summary="Drills, legends, weapons and content versions in this build.">
         <div className="stat-grid">
           <Stat label="Drills" value={DRILLS.length} hint={`${CONTENT_VERSION}`} />
           <Stat label="Legends" value={LEGENDS.length} hint="roster tags only" />
@@ -111,9 +117,9 @@ export function About({ go }: { go: Go }) {
           <Stat label="Replay file types" value={FILE_TYPES.length} />
           <Stat label="Tracked players" value={state.trackedPlayers.length} hint="on this device" />
         </div>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Credits & provenance" title="Where the numbers come from">
+      <FoldCard className="span-6" eyebrow="Credits & provenance" title="Where the numbers come from" summary="Bundled authored content, the Brawlhalla API and attribution.">
         <p className="small muted" style={{ marginBottom: 10 }}>
           Guides, drills and the roster are written for SAGE FORGE and bundled offline with this build. Brawlhalla stats, player lookups, legend stats and
           leaderboards come from the public Brawlhalla v1 Developer API, and only after you press a button.
@@ -126,7 +132,7 @@ export function About({ go }: { go: Go }) {
             Brawlhalla Developer API docs
           </a>
         )}
-      </Card>
+      </FoldCard>
 
       <p className="small muted span-12">
         Version details, the storage schema and the list of limits live on this page. How the trainer works and how each screen fits together is

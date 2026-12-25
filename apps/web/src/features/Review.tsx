@@ -28,7 +28,7 @@ import {
 import { DRILLS } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, ConfirmButton, EmptyState, Field, FileDrop, Pill } from '../shared/ui';
+import { Button, Card, ConfirmButton, EmptyState, Field, FileDrop, FoldCard, Pill } from '../shared/ui';
 import { clampText, dateKeyLabel, downloadTextFile, pluralize, shortDateTime } from '../shared/format';
 import { HelpLink } from '../shared/helpLink';
 
@@ -469,7 +469,13 @@ export function Review({ go }: { go: Go }) {
         </div>
       </Card>
 
-      <Card className="span-12" eyebrow="From your notes" title="Drill suggestions" action={<HelpLink go={go} anchor="help-replays" label="How replay notes work" />}>
+      <FoldCard
+        className="span-12"
+        eyebrow="From your notes"
+        title="Drill suggestions"
+        summary="Drills matched to the next actions and mistakes written in your notes."
+        action={<HelpLink go={go} anchor="help-replays" label="How replay notes work" />}
+      >
         <SuggestionsList
           state={state}
           now={now}
@@ -483,7 +489,7 @@ export function Review({ go }: { go: Go }) {
             {pinMsg}
           </div>
         )}
-      </Card>
+      </FoldCard>
     </div>
   );
 }

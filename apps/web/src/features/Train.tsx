@@ -19,7 +19,7 @@ import {
 import { BOT_TIERS, DRILLS } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, ConfirmButton, EmptyState, Field, Pill, ProgressMeter, QualityPicker } from '../shared/ui';
+import { Button, Card, ConfirmButton, EmptyState, Field, FoldCard, Pill, ProgressMeter, QualityPicker } from '../shared/ui';
 import { dateKeyLabel, formatMinutes, formatTimer, pluralize, qualityLabel, shortDateTime } from '../shared/format';
 import { LegendPortrait, LegendStatBars } from '../shared/legend';
 import { WeaponList } from '../shared/weapon';
@@ -626,10 +626,12 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
         )}
       </Card>
 
-      <Card
+      <FoldCard
         className="span-6"
         eyebrow="Rotation & templates"
         title={rotating ? 'Rotation running' : 'Run a set of drills'}
+        summary="Run drills back to back on a timer, or save your own drill sets."
+        defaultOpen={rotating}
       >
         {rotating && rotation.length >= ROTATION_MIN ? (
           <RotationRunner
@@ -742,7 +744,7 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
             <HelpLink go={go} anchor="help-terms" label="What a rotation and a template are" />
           </div>
         )}
-      </Card>
+      </FoldCard>
 
       <Card
         className="span-8"
@@ -768,11 +770,11 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
         </Card>
       )}
 
-      <Card className="span-7" eyebrow="Bot ladder" title="Chosen-bot gates">
+      <FoldCard className="span-7" eyebrow="Bot ladder" title="Chosen-bot gates" summary="Five practice tiers, from Bronze to Valhallan, each with a bot partner.">
         <BotLadder />
-      </Card>
+      </FoldCard>
 
-      <Card className="span-5" eyebrow="Your roster" title="Legends you play">
+      <FoldCard className="span-5" eyebrow="Your roster" title="Legends you play" summary="Your chosen legends, their weapons and a printable practice sheet.">
         {legends.length === 0 ? (
           <EmptyState title="No legends chosen yet">Pick up to three in Settings. Forge is legend-agnostic: drills never mention a legend, and no legend is the default.</EmptyState>
         ) : (
@@ -808,7 +810,7 @@ export function Train({ initialDrillId, go }: { initialDrillId: string | null; g
             Print practice sheet
           </Button>
         </div>
-      </Card>
+      </FoldCard>
     </div>
   );
 }

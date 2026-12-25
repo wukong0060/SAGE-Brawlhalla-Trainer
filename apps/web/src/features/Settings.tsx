@@ -9,6 +9,11 @@ import {
   FONT_SIZES,
   FONT_SIZE_LABELS,
   GOAL_LABELS,
+  SEASONAL_EVENTS,
+  SEASONAL_LIMITATIONS,
+  SEASONAL_NOTE,
+  seasonalEventState,
+  nextSeasonalEvent,
   SHORTCUT_DEFS,
   resolveShortcuts,
   buildAnalysisReport,
@@ -39,7 +44,7 @@ import {
 import { DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Banner, Button, Card, ConfirmButton, Field, OptionButton, Pill } from '../shared/ui';
+import { Banner, Button, Card, ConfirmButton, Field, FoldCard, OptionButton, Pill } from '../shared/ui';
 import { LegendOption, RefreshLegendsButton, legendMatchesQuery, rosterStatusText } from '../shared/legend';
 import { downloadTextFile, formatBytes, pluralize, shortDateTime } from '../shared/format';
 import { THEMES, THEME_ORDER } from '../shared/theme';
@@ -110,10 +115,14 @@ export function Settings({ go }: { go: Go }) {
     setPlainLanguage,
     setLargeTargets,
     setChime,
+    setEventThemes,
     setShortcut,
     resetShortcuts,
   } = useForge();
   const profile = state.profile!;
+  const eventState = seasonalEventState(new Date());
+  const nextEvent = eventState ? null : nextSeasonalEvent(new Date());
+  const eventApplies = state.settings.eventThemes && state.settings.theme !== 'contrast' && state.settings.theme !== 'paper';
   const snapshot: ProfileDraft = useMemo(
     () => ({
       tag: profile.tag,
@@ -391,7 +400,13 @@ export function Settings({ go }: { go: Go }) {
         </div>
       </Card>
 
-      <Card className="span-5" eyebrow="Data" title="Backup, restore, reset" action={<HelpLink go={go} anchor="help-data" label="About data and privacy" />}>
+      <FoldCard
+        className="span-5"
+        eyebrow="Data"
+        title="Backup, restore, reset"
+        summary="Download a backup, export your logs, restore a backup or reset sections of your data."
+        action={<HelpLink go={go} anchor="help-data" label="About data and privacy" />}
+      >
         <div className="stack">
           <p className="small muted">
             Everything lives in this browser or app window on this device. A backup is a single JSON file with a checksum. The checksum detects accidental
@@ -577,12 +592,13 @@ export function Settings({ go }: { go: Go }) {
             </div>
           )}
         </div>
-      </Card>
+      </FoldCard>
 
-      <Card
+      <FoldCard
         className="span-6"
         eyebrow="Optional connection"
         title="Brawlhalla stats sync"
+        summary="Optional: connect your Brawlhalla ID and press Sync to see rating, tier and legend records from the public API."
         action={
           <div className="row">
             {connected ? <Pill tone="good">Connected</Pill> : <Pill>Off</Pill>}
@@ -685,7 +701,7 @@ export function Settings({ go }: { go: Go }) {
             )}
           </p>
         </div>
-      </Card>
+      </FoldCard>
 
       <Card
         className="span-12"
@@ -733,13 +749,44 @@ export function Settings({ go }: { go: Go }) {
             ))}
           </div>
         </div>
+        <div className="event-theme-block">
+          <Toggle
+            label="Calendar event themes"
+            hint={`Shifts the accent colour during seasonal and holiday windows: ${SEASONAL_EVENTS.map((e) => e.name).join(', ')}. ${SEASONAL_NOTE} Paper and Contrast keep their own palette.`}
+            checked={state.settings.eventThemes}
+            onChange={setEventThemes}
+          />
+          <p className="small muted" style={{ marginTop: 8, marginBottom: 0 }}>
+            {eventState
+              ? `Right now: ${eventState.event.name} · day ${eventState.day} of ${eventState.totalDays}${eventState.daysLeft === 0 ? ' · last day' : ` · ${pluralize(eventState.daysLeft, 'day')} left`}.`
+              : nextEvent
+                ? `No event window today. Next: ${nextEvent.event.name} in ${pluralize(nextEvent.daysUntil, 'day')}.`
+                : 'No event window today.'}{' '}
+            {SEASONAL_LIMITATIONS}
+          </p>
+          {eventState && eventApplies && (
+            <div className="row" style={{ marginTop: 8 }}>
+              <span className="seasonal-swatch" aria-hidden="true">
+                {eventState.event.swatch.map((colour) => (
+                  <span key={colour} style={{ background: colour }} />
+                ))}
+              </span>
+              <span className="small muted">{eventState.event.prompt}</span>
+            </div>
+          )}
+        </div>
         <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>
-          The theme and font size are saved with your local data, apply straight away and are part of backups. The Replay viewer always keeps its dark
-          stage.
+          The theme, font size and event theme switch are saved with your local data, apply straight away and are part of backups. The Replay viewer
+          always keeps its dark stage.
         </p>
       </Card>
 
-      <Card className="span-6" eyebrow="Accessibility & display" title="Motion, wording, targets and sound">
+      <FoldCard
+        className="span-6"
+        eyebrow="Accessibility & display"
+        title="Motion, wording, targets and sound"
+        summary="Reduce motion, plain-language labels, larger tap targets and the optional synthesised chime."
+      >
         <div className="stack" style={{ gap: 12 }}>
           <Toggle
             label="Reduce motion"
@@ -774,12 +821,13 @@ export function Settings({ go }: { go: Go }) {
             About this build
           </Button>
         </div>
-      </Card>
+      </FoldCard>
 
-      <Card
+      <FoldCard
         className="span-6"
         eyebrow="Keyboard"
         title="Shortcuts"
+        summary="Remap single-key shortcuts; defaults stay unless you change them."
         action={
           <div className="row">
             {Object.keys(state.settings.shortcuts).length === 0 ? <Pill>Defaults</Pill> : <Pill tone="accent">{pluralize(Object.keys(state.settings.shortcuts).length, 'remap')}</Pill>}
@@ -820,7 +868,7 @@ export function Settings({ go }: { go: Go }) {
             Reset to defaults
           </Button>
         </div>
-      </Card>
+      </FoldCard>
     </div>
   );
 }

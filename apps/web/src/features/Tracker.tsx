@@ -30,7 +30,7 @@ import { getLegendByBrawlhallaId } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import { lookupBrawlhallaPlayer } from '../state/brawlhallaClient';
 import type { Go } from '../types';
-import { Button, Card, EmptyState, Field, OptionButton, Pill, Stat } from '../shared/ui';
+import { Button, Card, EmptyState, Field, FoldCard, FoldGroup, OptionButton, Pill, Stat } from '../shared/ui';
 import { LegendPortrait } from '../shared/legend';
 import { clampText, downloadTextFile, formatPercent, pluralize, relativeDay, shortDateTime } from '../shared/format';
 
@@ -276,10 +276,11 @@ export function Tracker({ go }: { go: Go }) {
       </Card>
 
       {/* ---------------------------------------------------------- */}
-      <Card
+      <FoldCard
         className="span-12"
         eyebrow={`Players you follow · ${tracked.length} of ${TRACKED_PLAYERS_MAX}`}
         title={tracked.length === 0 ? 'Nobody tracked yet' : `${pluralize(tracked.length, 'player')} on your board`}
+        summary={tracked.length === 0 ? 'Look up and track players to compare ratings and mains.' : 'Latest saved snapshots for the players you track.'}
       >
         {tracked.length === 0 ? (
           <EmptyState title="Track a player to compare with them">
@@ -309,7 +310,7 @@ export function Tracker({ go }: { go: Go }) {
             touched.
           </p>
         )}
-      </Card>
+      </FoldCard>
 
       {/* ---------------------------------------------------------- */}
       <Card
@@ -493,12 +494,17 @@ export function Tracker({ go }: { go: Go }) {
       </Card>
 
       {/* ---------------------------------------------------------- */}
-      {!snapshot || entries.length === 0 ? (
-        <Card className="span-12" eyebrow="Power rankings" title="Derived from the ladder you fetch">
-          <EmptyState title="Nothing to rank yet">Cache a leaderboard above and the power rankings fill in here.</EmptyState>
-        </Card>
-      ) : (
-        <>
+      <FoldGroup
+        eyebrow="Power rankings"
+        title="Derived from the ladder you fetch"
+        summary="Best win rates, regional leaders and where your synced rating would land."
+      >
+        {!snapshot || entries.length === 0 ? (
+          <Card className="span-12">
+            <EmptyState title="Nothing to rank yet">Cache a leaderboard above and the power rankings fill in here.</EmptyState>
+          </Card>
+        ) : (
+          <>
           <Card className="span-6" eyebrow="Power rankings" title="Best win rates in the cached rows">
             <p className="small muted" style={{ marginBottom: 10 }}>
               Players with at least 20 games in the cached rows, ranked by share of games won.
@@ -577,10 +583,11 @@ export function Tracker({ go }: { go: Go }) {
               </>
             )}
           </Card>
-        </>
-      )}
+          </>
+        )}
+      </FoldGroup>
 
-      <Card className="span-6" eyebrow="Power rankings" title="Main legends of the players you track">
+      <FoldCard className="span-6" eyebrow="Power rankings" title="Main legends of the players you track" summary="Rolled up from each tracked player’s last saved snapshot.">
         {power.mains.length === 0 ? (
           <p className="small muted">
             Look up and track a few players above. This board counts each tracked player’s most-played legend from their saved ranked snapshot — ladder
@@ -613,7 +620,7 @@ export function Tracker({ go }: { go: Go }) {
             </ul>
           </>
         )}
-      </Card>
+      </FoldCard>
 
       <p className="small muted span-12 tr-attribution">
         {BRAWLHALLA_ATTRIBUTION} Tracker lookups are explicit: nothing is fetched until you press Look up, Track, Refresh or Fetch, and the last ladder and

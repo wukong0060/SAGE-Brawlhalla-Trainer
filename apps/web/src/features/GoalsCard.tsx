@@ -15,7 +15,7 @@ import {
 } from '@sage-forge/core';
 import { minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
-import { Button, Card, ConfirmButton, Field, Pill, ProgressMeter } from '../shared/ui';
+import { Button, ConfirmButton, Field, FoldCard, Pill, ProgressMeter } from '../shared/ui';
 import { IconTarget } from '../shared/icons';
 import { pluralize } from '../shared/format';
 
@@ -111,10 +111,15 @@ export function GoalsCard() {
   };
 
   return (
-    <Card
+    <FoldCard
       className="span-12 goals-card"
       eyebrow="Goals & targets"
       title="What you are working towards"
+      summary={
+        summary.total === 0
+          ? 'Set weekly session, minute, rating or check-in targets and Forge measures them from your logs.'
+          : `${summary.met} of ${summary.total} met — open to see each goal and add another.`
+      }
       action={
         <Pill tone={summary.total > 0 && summary.open === 0 && summary.missed === 0 ? 'good' : 'default'}>
           {summary.total === 0 ? 'No goals yet' : `${summary.met} of ${summary.total} met`}
@@ -242,6 +247,6 @@ export function GoalsCard() {
           </p>
         )}
       </form>
-    </Card>
+    </FoldCard>
   );
 }

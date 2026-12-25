@@ -10,7 +10,7 @@ import {
   guideDirectoryTopicLabel,
   statusLabel,
 } from '@sage-forge/content';
-import { Card, Field, Pill, buttonClass } from './ui';
+import { Field, FoldCard, Pill, buttonClass } from './ui';
 import { ProvenanceBadge } from './provenance';
 
 const FRAGILITY_TONE: Record<GuideDirectoryEntry['patchFragility'], 'good' | 'info' | 'danger'> = {
@@ -61,10 +61,11 @@ export function GuideDirectoryCard() {
   const checked = GUIDE_DIRECTORY_POLICY.retrievedAt?.slice(0, 10) ?? '';
 
   return (
-    <Card
+    <FoldCard
       className="span-12"
       eyebrow="Guide directory · Links only"
       title={`${GUIDE_DIRECTORY.length} community resources to read elsewhere`}
+      summary="Public guides, videos, wikis, threads and tournament pages. Links only: nothing is fetched or embedded until you press a link."
       action={<ProvenanceBadge provenance={GUIDE_DIRECTORY_POLICY} />}
     >
       <p className="small muted" style={{ maxWidth: '86ch', marginBottom: 8 }}>
@@ -156,6 +157,6 @@ export function GuideDirectoryCard() {
         {list.length === GUIDE_DIRECTORY.length ? `All ${GUIDE_DIRECTORY.length} links shown.` : `${list.length} of ${GUIDE_DIRECTORY.length} links shown.`} Provenance:{' '}
         {GUIDE_DIRECTORY_POLICY.origin}. Status: {statusLabel(GUIDE_DIRECTORY_POLICY.status)}. {GUIDE_DIRECTORY_POLICY.limitations}
       </p>
-    </Card>
+    </FoldCard>
   );
 }

@@ -11,7 +11,7 @@ import {
   type EventGame,
 } from '@sage-forge/core';
 import { useForge } from '../state/store';
-import { Button, Card, ConfirmButton, EmptyState, Field, Pill, Stat } from '../shared/ui';
+import { Button, ConfirmButton, EmptyState, Field, FoldCard, Pill, Stat } from '../shared/ui';
 import { IconTrophy } from '../shared/icons';
 import { dateKeyLabel, formatPercent, pluralize } from '../shared/format';
 
@@ -64,10 +64,11 @@ export function EventsCard() {
   };
 
   return (
-    <Card
+    <FoldCard
       className="span-12 events-card"
       eyebrow="Events & tournaments"
       title="Write up an event while it is fresh"
+      summary="A short debrief: how you did, what held up and the one thing to fix next time."
       action={
         <Pill tone={totals.events > 0 ? 'good' : 'default'}>
           {totals.events > 0 ? `${totals.wins}W–${totals.losses}L across ${pluralize(totals.events, 'event')}` : 'No events yet'}
@@ -249,6 +250,6 @@ export function EventsCard() {
           </ul>
         )}
       </div>
-    </Card>
+    </FoldCard>
   );
 }

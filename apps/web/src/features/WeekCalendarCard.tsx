@@ -20,7 +20,7 @@ import {
 import { DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, Field, FileDrop, Pill } from '../shared/ui';
+import { Button, Card, Field, FileDrop, FoldCard, Pill } from '../shared/ui';
 import { IconCalendar, IconChevronRight } from '../shared/icons';
 import { dateKeyLabel, downloadTextFile, formatMinutes, pluralize, weekdayShort } from '../shared/format';
 
@@ -114,10 +114,11 @@ export function WeekCalendarCard() {
   const weekReminders = overview.days.flatMap((d) => d.reminders.map((r) => ({ day: d, ...r })));
 
   return (
-    <Card
+    <FoldCard
       className="span-12 calendar-card"
       eyebrow="Weekly calendar"
       title={weekTitle}
+      summary="Plan rest days, reminders and pinned drills across the week."
       action={
         <div className="row calendar-nav" role="group" aria-label="Change week">
           <Button variant="ghost" size="sm" onClick={() => setWeekOffset((w) => w - 1)}>
@@ -491,7 +492,7 @@ export function WeekCalendarCard() {
           )}
         </div>
       </details>
-    </Card>
+    </FoldCard>
   );
 }
 

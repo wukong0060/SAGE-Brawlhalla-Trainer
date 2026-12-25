@@ -841,7 +841,7 @@ describe('print builders and export-everything (R60, R63, R79)', () => {
 
 describe('what’s-new card and keyboard shortcuts (R90, R92, R99)', () => {
   it('shows the what’s-new entry for the current version until dismissed', () => {
-    expect(APP_VERSION).toBe('3.0.0-remake.19');
+    expect(APP_VERSION).toBe('3.0.0-remake.20');
     expect(WHATS_NEW[0]!.version).toBe(APP_VERSION);
     expect(whatsNewFor(null)?.version).toBe(APP_VERSION);
     expect(whatsNewFor(APP_VERSION)).toBeNull();
@@ -886,7 +886,7 @@ describe('storage for the 3.0.0-remake.15 additions', () => {
     toursSeen: ['train', 'ranked'],
     seenWhatsNew: '3.0.0-remake.15',
     reminders: [{ id: 'r1', date: '2026-12-24', time: '18:00', label: 'Review', repeat: 'none', doneAt: null, drillId: 'mv-1' }],
-    settings: { reduceMotion: false, brawlhallaId: null, theme: 'contrast', fontSize: 'large', plainLanguage: true, largeTargets: true, chime: true, shortcuts: { train: 't' } },
+    settings: { reduceMotion: false, brawlhallaId: null, theme: 'contrast', fontSize: 'large', plainLanguage: true, largeTargets: true, chime: true, eventThemes: false, shortcuts: { train: 't' } },
   });
 
   it('keeps the new fields through the backup round trip', () => {
@@ -930,7 +930,7 @@ describe('storage for the 3.0.0-remake.15 additions', () => {
     raw.seenWhatsNew = 99;
     raw.scrims = { not: 'a list' };
     raw.rosterCache = { fetchedAt: 'bad', legends: [{ brawlhallaId: 1 }] };
-    raw.settings = { ...(raw.settings as object), theme: 'neon', fontSize: 'huge', shortcuts: { train: 't', home: '!!', lab: 5 } };
+    raw.settings = { ...(raw.settings as object), theme: 'neon', fontSize: 'huge', eventThemes: 'sometimes', shortcuts: { train: 't', home: '!!', lab: 5 } };
 
     const out = migrateState(raw, NOW);
     expect(out.ok).toBe(true);
@@ -946,6 +946,7 @@ describe('storage for the 3.0.0-remake.15 additions', () => {
     expect(out.state.rosterCache).toBeNull();
     expect(out.state.settings.theme).toBe('midnight');
     expect(out.state.settings.fontSize).toBe('comfortable');
+    expect(out.state.settings.eventThemes).toBe(true);
     expect(out.state.settings.shortcuts).toEqual({ train: 't' });
     expect(out.repairs).toEqual(
       expect.arrayContaining([
@@ -958,6 +959,7 @@ describe('storage for the 3.0.0-remake.15 additions', () => {
         'rosterCache: damaged legend cache was dropped; the bundled roster is used.',
         'settings.theme: unknown theme was reset to Midnight.',
         'settings.fontSize: unknown text size was reset to Comfortable.',
+        'settings.eventThemes: invalid value was reset to on.',
         'settings.shortcuts: 2 invalid bindings were removed.',
       ]),
     );

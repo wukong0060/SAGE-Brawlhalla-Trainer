@@ -121,10 +121,20 @@ player-started requests named in ADR 0012 only.
   no audio files, in-app only; ADR 0007, ADR 0011). Printing puts plain text in
   a print-only block and calls the browser print dialog on the player's press;
   nothing is uploaded or saved.
+- The Forge calendar (`packages/core/src/seasonal.ts`) is Forge's own authored
+  calendar theme set (seasons and widely observed holidays on the device's
+  local date). It is not a Brawlhalla schedule: copy must keep the “not a game
+  schedule” disclosure, nothing is fetched for it, and `data-event` on `<html>`
+  only swaps CSS accent tokens for the dark themes — Paper and Contrast keep
+  their palette. `settings.eventThemes` (default on) is the switch.
+- Secondary cards fold with `FoldCard` / `FoldGroup` (`apps/web/src/shared/ui.tsx`)
+  so each view leads with its main task; cards holding unsaved drafts or the
+  main task stay visible. Sidebar groups (`NAV_GROUPS`) collapse to their
+  labels and reopen for the active view.
 
 ## Checks
 
-- `npm run check` — typecheck (core + web) + Vitest (510 tests in 34 files) +
+- `npm run check` — typecheck (core + web) + Vitest (518 tests in 35 files) +
   production build. Must stay green. (`npm run typecheck -w @sage-forge/content`
   has pre-existing Node-type errors in `content.test.ts` and is not part of it.)
 - `node scripts/write-file-types-doc.mjs --check`,

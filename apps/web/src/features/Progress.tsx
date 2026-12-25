@@ -26,7 +26,7 @@ import {
 import { BOT_TIERS, DRILLS, minutesByDrill } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Button, Card, EmptyState, Pill, ProgressMeter, Stat } from '../shared/ui';
+import { Button, Card, EmptyState, FoldCard, Pill, ProgressMeter, Stat } from '../shared/ui';
 import { ActivityStrip, DimensionBars, EloRangePicker, EloTrendChart, RadarChart, SmallMultiples, WeekBars } from '../shared/charts';
 import { HelpLink } from '../shared/helpLink';
 import { pickPlain } from '../shared/plain';
@@ -98,7 +98,12 @@ export function Progress({ go }: { go: Go }) {
 
       <PatternsCard />
 
-      <Card className="span-6" eyebrow="Logged drills · last 14 days" title={pickPlain(plain, 'How you rated your drills, by area', 'Self-rated quality by area')}>
+      <FoldCard
+        className="span-6"
+        eyebrow="Logged drills · last 14 days"
+        title={pickPlain(plain, 'How you rated your drills, by area', 'Self-rated quality by area')}
+        summary="Average rating per area, next to the previous window."
+      >
         <DimensionBars values={averages} />
         <ul className="list" style={{ marginTop: 10 }}>
           {DIMENSIONS.map((d) => {
@@ -124,17 +129,27 @@ export function Progress({ go }: { go: Go }) {
             );
           })}
         </ul>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Small multiples · last 14 days" title={pickPlain(plain, 'Daily ratings, one chart per area', 'Daily quality, one chart per area')}>
+      <FoldCard
+        className="span-6"
+        eyebrow="Small multiples · last 14 days"
+        title={pickPlain(plain, 'Daily ratings, one chart per area', 'Daily quality, one chart per area')}
+        summary="One small daily chart per area over the last 14 days."
+      >
         <SmallMultiples series={trends} />
         <p className="small muted" style={{ marginTop: 10 }}>
           Each chart plots the average self-rated quality for that area on days you logged a drill in it, on the same 1-5 scale. Days with nothing
           logged are left blank. The top line is 5, the dashed line is 1.
         </p>
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Week by week" title="This week compared with last week">
+      <FoldCard
+        className="span-6"
+        eyebrow="Week by week"
+        title="This week compared with last week"
+        summary="Practice time, sessions, ranked sets and notes: this week vs last."
+      >
         {(() => {
           const c = comparison.current;
           const p = comparison.previous;
@@ -180,9 +195,14 @@ export function Progress({ go }: { go: Go }) {
             </>
           );
         })()}
-      </Card>
+      </FoldCard>
 
-      <Card className="span-6" eyebrow="Comparison" title={pickPlain(plain, 'Your check-in compared with your drill ratings', 'Self-report vs logged practice')}>
+      <FoldCard
+        className="span-6"
+        eyebrow="Comparison"
+        title={pickPlain(plain, 'Your check-in compared with your drill ratings', 'Self-report vs logged practice')}
+        summary="Your self-check-in next to the drill ratings you logged."
+      >
         {assessment ? (
           <div className="row" style={{ alignItems: 'center', gap: 20 }}>
             <div style={{ width: 'min(270px, 100%)' }}>
@@ -214,9 +234,15 @@ export function Progress({ go }: { go: Go }) {
             Your six-area self-rating will appear here once you complete the two-minute check-in.
           </EmptyState>
         )}
-      </Card>
+      </FoldCard>
 
-      <Card className="span-5" eyebrow="Milestones" title={`${earned} of ${marks.length} reached`} action={<Pill>{pluralize(marks.length - earned, 'to go')}</Pill>}>
+      <FoldCard
+        className="span-5"
+        eyebrow="Milestones"
+        title={`${earned} of ${marks.length} reached`}
+        summary={`${pluralize(marks.length - earned, 'mark')} still to reach.`}
+        action={<Pill>{pluralize(marks.length - earned, 'to go')}</Pill>}
+      >
         <ul className="list">
           {marks.map((m) => (
             <li key={m.id} className="item" style={{ opacity: m.earned ? 1 : 0.6 }}>
@@ -230,12 +256,17 @@ export function Progress({ go }: { go: Go }) {
             </li>
           ))}
         </ul>
-      </Card>
+      </FoldCard>
 
-      <Card
+      <FoldCard
         className="span-12"
         eyebrow="Brawlhalla sync"
         title={state.settings.brawlhallaId ? 'Rating from the Brawlhalla API' : 'No Brawlhalla account connected'}
+        summary={
+          state.settings.brawlhallaId
+            ? 'Synced rating, Elo trend and best-played legends from the Brawlhalla API.'
+            : 'Optional: connect your Brawlhalla ID in Settings to see synced numbers here.'
+        }
         action={state.settings.brawlhallaId ? <Pill tone="good">Synced data</Pill> : undefined}
       >
         {(() => {
@@ -365,9 +396,9 @@ export function Progress({ go }: { go: Go }) {
             </div>
           );
         })()}
-      </Card>
+      </FoldCard>
 
-      <Card className="span-7" eyebrow="History" title="Recent drill results">
+      <FoldCard className="span-7" eyebrow="History" title="Recent drill results" summary="Your last logged drill blocks." defaultOpen>
         {recent.length === 0 ? (
           <EmptyState title="Nothing logged yet">Complete a block in Train and it will appear here.</EmptyState>
         ) : (
@@ -406,7 +437,7 @@ export function Progress({ go }: { go: Go }) {
           14 days: {formatPercent(summary.rankedSets > 0 ? summary.wins / summary.rankedSets : null)}. Last active:{' '}
           {activity.length > 0 ? dateKeyLabel(activity[activity.length - 1]!.date, now) : '—'}.
         </p>
-      </Card>
+      </FoldCard>
     </div>
   );
 }

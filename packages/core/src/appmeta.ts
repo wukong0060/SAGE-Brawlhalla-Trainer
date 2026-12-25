@@ -16,6 +16,14 @@ export interface WhatsNew {
  */
 export const WHATS_NEW: readonly WhatsNew[] = [
   {
+    version: '3.0.0-remake.20',
+    items: [
+      'Pages open calmer: the repeated page-title header is gone, sidebar groups fold like subsections, and secondary cards on Home, Train, Lab, Ranked, Tracker, Review, Replays, Progress, Library, My Gameplay, About and Help start collapsed so each view shows its main task first.',
+      'Forge calendar: seasonal and holiday windows (New Year, Valentine’s Day, spring, summer, autumn, Halloween, winter) shift the accent colour for the dark themes, and Home shows the current window with a small practice prompt. Paper and Contrast keep their own palette, and the windows are not a game schedule.',
+      'Settings → Appearance has a “Calendar event themes” switch (on by default). Older saved data loads unchanged: the new setting quietly takes its default.',
+    ],
+  },
+  {
     version: '3.0.0-remake.19',
     items: [
       'A refreshed look: darker Midnight surfaces, grouped sidebar navigation with labels, larger page titles, a new shield-and-diamond emblem and a wireframe lattice on the Home hero — all within the five existing themes.',

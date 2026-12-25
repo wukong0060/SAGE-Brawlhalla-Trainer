@@ -194,7 +194,7 @@ function sampleState(): PersistedState {
       { id: 'g1', metric: 'sessions-week', target: 3, dimension: null, deadline: '2026-12-27', createdAt: '2026-12-21T09:00:00.000Z' },
       { id: 'g2', metric: 'elo', target: 1300, dimension: null, deadline: null, createdAt: '2026-12-21T09:05:00.000Z' },
     ],
-    settings: { reduceMotion: true, brawlhallaId: 1234567, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, shortcuts: {} },
+    settings: { reduceMotion: true, brawlhallaId: 1234567, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, eventThemes: true, shortcuts: {} },
   };
 }
 

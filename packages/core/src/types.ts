@@ -6,7 +6,7 @@ import type { LeaderboardSnapshot, TrackedPlayer } from './tracker';
 import type { MediaClip } from './media';
 
 export const APP_NAME = 'SAGE FORGE';
-export const APP_VERSION = '3.0.0-remake.19';
+export const APP_VERSION = '3.0.0-remake.20';
 
 /** Bump when the shape of PersistedState changes; add a migration in storage.ts. */
 export const SCHEMA_VERSION = 3;
@@ -799,6 +799,8 @@ export interface Settings {
   largeTargets: boolean;
   /** Optional synthesised chime for timers and due reminders while the app is open (R07, R40). Off by default. */
   chime: boolean;
+  /** Shifts the accent colour for the Forge calendar's seasonal/holiday windows. On by default; Contrast and Paper keep their palettes. */
+  eventThemes: boolean;
   /** Keyboard shortcut overrides keyed by shortcut id (R90); an absent id uses its default key. */
   shortcuts: Record<string, string>;
 }
@@ -897,6 +899,7 @@ export function createEmptyState(now: Date): PersistedState {
       plainLanguage: false,
       largeTargets: false,
       chime: false,
+      eventThemes: true,
       shortcuts: {},
     },
     updatedAt: now.toISOString(),

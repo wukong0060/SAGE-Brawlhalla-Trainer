@@ -53,7 +53,7 @@ import {
   type TrialResult,
 } from '@sage-forge/core';
 import { FILE_SIGNATURES, SIGNATURE_FAMILIES } from '@sage-forge/content';
-import { Card, Pill, Banner, Field, Button, EmptyState, FileDrop } from '../shared/ui';
+import { Card, Pill, Banner, Field, Button, EmptyState, FileDrop, FoldCard } from '../shared/ui';
 import { IconAlert, IconCheck, IconFile } from '../shared/icons';
 
 /**
@@ -1177,7 +1177,12 @@ export function Lab() {
         </Field>
       </Card>
 
-      <Card className="span-6" eyebrow="Frame meter · model data" title="Move list">
+      <FoldCard
+        className="span-6"
+        eyebrow="Frame meter · model data"
+        title="Move list"
+        summary="Forge-trainee model placeholder moves — not Brawlhalla data."
+      >
         <p className="small muted" style={{ marginBottom: 8 }}>
           These rows are Forge’s <strong>model placeholders</strong> for its own simulator, not measured game data. Advantage stays “—” until a record is measured
           with the observation procedure.
@@ -1215,7 +1220,7 @@ export function Lab() {
         <p className="small muted" style={{ marginTop: 8 }}>
           Measured rows: {meter.measured ? 'yes' : 'no'}.
         </p>
-      </Card>
+      </FoldCard>
 
       <Card className="span-6" eyebrow="Trial runner" title="Notation trials">
         <Field label="Built-in trial" htmlFor="lab-trial">
@@ -1343,10 +1348,11 @@ export function Lab() {
         </p>
       </Card>
 
-      <Card
+      <FoldCard
         className="span-12 inspector-card"
         eyebrow="Inspector"
         title="Inspect a file"
+        summary="Drop or choose a file: Forge names it from its first bytes and reads only the header. Nothing is opened, run or stored."
         action={<Pill tone="info">Read-only · never executed</Pill>}
       >
         <div className="inspector-grid">
@@ -1431,7 +1437,7 @@ export function Lab() {
           </div>
         </div>
         <SignatureReference />
-      </Card>
+      </FoldCard>
     </div>
   );
 }

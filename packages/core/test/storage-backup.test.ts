@@ -40,7 +40,7 @@ function sampleState(): PersistedState {
       onboardedAt: at(1).toISOString(),
     },
     rosterCache: null,
-    settings: { reduceMotion: true, brawlhallaId: null, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, shortcuts: {} },
+    settings: { reduceMotion: true, brawlhallaId: null, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, eventThemes: true, shortcuts: {} },
     updatedAt: at(23).toISOString(),
   };
 }
@@ -125,6 +125,7 @@ describe('storage', () => {
         plainLanguage: false,
         largeTargets: false,
         chime: false,
+        eventThemes: true,
         shortcuts: {},
       });
       expect(outcome.state.sessions).toEqual([]);
@@ -138,7 +139,7 @@ describe('storage', () => {
     expect(kept).toMatchObject({ ok: true, repaired: false });
     if (kept.ok) expect(kept.state.settings.theme).toBe('paper');
     // A saved theme survives a backup round trip.
-    const backup = backupToText(createBackup({ ...baseState(), settings: { reduceMotion: false, brawlhallaId: null, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, shortcuts: {} } }, NOW));
+    const backup = backupToText(createBackup({ ...baseState(), settings: { reduceMotion: false, brawlhallaId: null, theme: 'noir', fontSize: 'comfortable', plainLanguage: false, largeTargets: false, chime: false, eventThemes: true, shortcuts: {} } }, NOW));
     const restored = restoreFromText(backup, NOW);
     expect(restored.ok).toBe(true);
     if (restored.ok) expect(restored.state.settings.theme).toBe('noir');
@@ -150,6 +151,28 @@ describe('storage', () => {
     const bad = migrateState({ schemaVersion: 3, settings: { reduceMotion: false, brawlhallaId: null, theme: 'neon' } }, NOW);
     expect(bad).toMatchObject({ ok: true, repaired: true });
     if (bad.ok) expect(bad.state.settings.theme).toBe('midnight');
+  });
+
+  it('defaults a missing event-theme switch to on, repairs a wrong value and keeps a saved off choice', () => {
+    const legacy = migrateState({ schemaVersion: 3, settings: { reduceMotion: false, brawlhallaId: null } }, NOW);
+    expect(legacy).toMatchObject({ ok: true, repaired: false });
+    if (legacy.ok) expect(legacy.state.settings.eventThemes).toBe(true);
+
+    const bad = migrateState({ schemaVersion: 3, settings: { reduceMotion: false, brawlhallaId: null, eventThemes: 'sometimes' } }, NOW);
+    expect(bad).toMatchObject({ ok: true, repaired: true });
+    if (bad.ok) {
+      expect(bad.state.settings.eventThemes).toBe(true);
+      expect(bad.repairs).toContain('settings.eventThemes: invalid value was reset to on.');
+    }
+
+    const off = migrateState({ schemaVersion: 3, settings: { reduceMotion: false, brawlhallaId: null, eventThemes: false } }, NOW);
+    expect(off).toMatchObject({ ok: true, repaired: false });
+    if (!off.ok) return;
+    expect(off.state.settings.eventThemes).toBe(false);
+    const backup = backupToText(createBackup({ ...baseState(), settings: off.state.settings }, NOW));
+    const restored = restoreFromText(backup, NOW);
+    expect(restored.ok).toBe(true);
+    if (restored.ok) expect(restored.state.settings.eventThemes).toBe(false);
   });
 
   it('keeps valid saved clips, repairs damaged rows and defaults a missing clip list', () => {

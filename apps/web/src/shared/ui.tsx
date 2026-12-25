@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type DragEvent, type ReactNode } from 'react';
-import { IconAlert, IconCheck, IconUpload } from './icons';
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type DragEvent, type ReactNode } from 'react';
+import { IconAlert, IconCheck, IconChevronRight, IconUpload } from './icons';
 import { qualityLabel } from './format';
 
 /* ------------------------------------------------------------------ */
@@ -29,6 +29,95 @@ export function Card(props: {
         </div>
       )}
       {children}
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* FoldCard / FoldGroup — collapsible secondary sections               */
+/* ------------------------------------------------------------------ */
+
+function FoldHead(props: { eyebrow?: string; title: string; summary?: string; open: boolean; bodyId: string; onToggle: () => void; large?: boolean }) {
+  const { eyebrow, title, summary, open, bodyId, onToggle, large = false } = props;
+  return (
+    <>
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      <h2 className={large ? 'fold-heading fold-heading-lg' : 'fold-heading'}>
+        <button type="button" className="fold-toggle" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
+          <span className="fold-chevron" aria-hidden="true">
+            <IconChevronRight size={large ? 18 : 16} />
+          </span>
+          <span>{title}</span>
+        </button>
+      </h2>
+      {!open && summary && <span className="fold-summary small muted">{summary}</span>}
+    </>
+  );
+}
+
+/**
+ * A card whose body is hidden until the player opens it. Use it for secondary
+ * detail so a page opens compact; the heading (eyebrow, title, summary) stays
+ * visible and the body is not rendered while closed.
+ */
+export function FoldCard(props: {
+  eyebrow?: string;
+  title: string;
+  summary?: string;
+  action?: ReactNode;
+  className?: string;
+  defaultOpen?: boolean;
+  id?: string;
+  ariaLabel?: string;
+  children?: ReactNode;
+}) {
+  const { eyebrow, title, summary, action, className = '', defaultOpen = false, id, ariaLabel, children } = props;
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+  return (
+    <section id={id} className={`card fold-card ${open ? 'is-open' : ''} ${className}`} aria-label={ariaLabel ?? title}>
+      <div className="card-head fold-head">
+        <div className="card-title">
+          <FoldHead eyebrow={eyebrow} title={title} summary={summary} open={open} bodyId={bodyId} onToggle={() => setOpen((v) => !v)} />
+        </div>
+        {action && <div className="row">{action}</div>}
+      </div>
+      {open && (
+        <div id={bodyId} className="fold-body">
+          {children}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** A collapsible subsection that holds its own grid of cards (span-12 in the parent grid). */
+export function FoldGroup(props: {
+  eyebrow?: string;
+  title: string;
+  summary?: string;
+  action?: ReactNode;
+  className?: string;
+  defaultOpen?: boolean;
+  id?: string;
+  children?: ReactNode;
+}) {
+  const { eyebrow, title, summary, action, className = '', defaultOpen = false, id, children } = props;
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+  return (
+    <section id={id} className={`fold-group span-12 ${open ? 'is-open' : ''} ${className}`} aria-label={title}>
+      <div className="fold-group-head">
+        <div className="card-title">
+          <FoldHead eyebrow={eyebrow} title={title} summary={summary} open={open} bodyId={bodyId} onToggle={() => setOpen((v) => !v)} large />
+        </div>
+        {action && <div className="row">{action}</div>}
+      </div>
+      {open && (
+        <div id={bodyId} className="bento fold-group-body">
+          {children}
+        </div>
+      )}
     </section>
   );
 }

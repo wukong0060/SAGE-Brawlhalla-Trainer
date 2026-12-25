@@ -572,3 +572,85 @@ html[data-font-size='large'] {
 :root[data-reduce-motion='true'] {
   --dur: 0ms;
 }
+
+/* ------------------------------------------------------------------ */
+/* Forge calendar event accents                                       */
+/* Set on <html data-event="…"> while an authored calendar window is   */
+/* active and the player keeps event themes on. Paper and Contrast     */
+/* keep their own palettes so contrast is never lowered.               */
+/* ------------------------------------------------------------------ */
+
+:root[data-event='new-year'] {
+  --ev-a: #f0b23e;
+  --ev-b: #ffd97a;
+  --ev-a-hover: #ffc65c;
+  --ev-b-hover: #e8a52f;
+  --ev-ink: #1f1503;
+  --ev-rgb: 240, 178, 62;
+}
+:root[data-event='valentines'] {
+  --ev-a: #f26d95;
+  --ev-b: #ff9db8;
+  --ev-a-hover: #ff86a8;
+  --ev-b-hover: #e25682;
+  --ev-ink: #2a0a15;
+  --ev-rgb: 242, 109, 149;
+}
+:root[data-event='spring'] {
+  --ev-a: #5fd08a;
+  --ev-b: #a7e8a0;
+  --ev-a-hover: #74de9b;
+  --ev-b-hover: #4dbb77;
+  --ev-ink: #06210f;
+  --ev-rgb: 95, 208, 138;
+}
+:root[data-event='summer'] {
+  --ev-a: #f58a3c;
+  --ev-b: #ffc15e;
+  --ev-a-hover: #ff9d56;
+  --ev-b-hover: #ec7a2c;
+  --ev-ink: #221004;
+  --ev-rgb: 245, 138, 60;
+}
+:root[data-event='halloween'],
+:root[data-event='autumn'] {
+  --ev-a: #b06bff;
+  --ev-b: #e2a1ff;
+  --ev-a-hover: #c184ff;
+  --ev-b-hover: #9a55ec;
+  --ev-ink: #150626;
+  --ev-rgb: 176, 107, 255;
+}
+:root[data-event='winter'] {
+  --ev-a: #5bb8f0;
+  --ev-b: #a8e0ff;
+  --ev-a-hover: #74c6f7;
+  --ev-b-hover: #47a3dc;
+  --ev-ink: #041a29;
+  --ev-rgb: 91, 184, 240;
+}
+
+:root[data-event]:not([data-theme='paper']):not([data-theme='contrast']) {
+  --accent: var(--ev-a);
+  --accent-2: var(--ev-b);
+  --accent-ink: var(--ev-ink);
+  --accent-soft: rgba(var(--ev-rgb), 0.18);
+  --accent-line: rgba(var(--ev-rgb), 0.5);
+  --primary-from: var(--ev-a);
+  --primary-to: var(--ev-b);
+  --primary-hover-from: var(--ev-a-hover);
+  --primary-hover-to: var(--ev-b-hover);
+  --brand-from: var(--ev-b);
+  --brand-to: var(--ev-a-hover);
+  --brand-shadow: rgba(var(--ev-rgb), 0.35);
+  --selection: rgba(var(--ev-rgb), 0.34);
+  --page-glow-1: rgba(var(--ev-rgb), 0.16);
+  --page-glow-2: rgba(var(--ev-rgb), 0.08);
+  --hero-glow: rgba(var(--ev-rgb), 0.26);
+  --tab-active: var(--ev-b);
+  --chrome-active: rgba(var(--ev-rgb), 0.22);
+  --chrome-active-icon: var(--ev-b);
+  --chart-area: rgba(var(--ev-rgb), 0.22);
+  --heat-1: rgba(var(--ev-rgb), 0.26);
+  --heat-2: rgba(var(--ev-rgb), 0.6);
+}

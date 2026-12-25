@@ -1130,20 +1130,12 @@ button.brand:hover .brand-mark {
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   padding: 0 0 20px;
   max-width: var(--content-max);
   margin: 0 auto;
   width: 100%;
-}
-.topbar-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
 }
 @media (max-width: 860px) {
   .topbar {
@@ -2994,7 +2986,6 @@ kbd {
 /* Uppercase display headings — tight tracking so long titles still fit. */
 [data-theme='arena'] .card-title h2,
 [data-theme='arena'] .card-title h3,
-[data-theme='arena'] .topbar-title,
 [data-theme='arena'] .brand-name,
 [data-theme='arena'] .help-title,
 [data-theme='arena'] .help-section-head h3,
@@ -4253,4 +4244,185 @@ html.is-printing body > .print-area {
 }
 .sig-reference .table-scroll table {
   min-width: 760px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Collapsible nav groups and folded cards / subsections              */
+/* ------------------------------------------------------------------ */
+
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 8px 4px 11px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-group-toggle:hover {
+  background: var(--hover-tint);
+}
+.nav-group-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nav-group-toggle .nav-group-label {
+  padding: 0;
+}
+.nav-group-chevron {
+  flex: none;
+  color: var(--faint);
+  transition: transform var(--dur) var(--ease);
+}
+.nav-group-toggle[aria-expanded='true'] .nav-group-chevron {
+  transform: rotate(90deg);
+}
+[data-theme='contrast'] .nav-group-chevron {
+  color: var(--chrome-muted);
+}
+.nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fold-card .fold-head {
+  margin-bottom: 0;
+}
+.fold-card.is-open .fold-head {
+  margin-bottom: 14px;
+}
+.fold-group {
+  min-width: 0;
+}
+.fold-group-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+}
+.fold-group.is-open .fold-group-head {
+  margin-bottom: 12px;
+}
+.fold-heading {
+  margin: 0;
+}
+.fold-heading-lg {
+  font-size: 1.2rem;
+}
+.fold-toggle {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fold-toggle:hover {
+  color: var(--accent-2);
+}
+.fold-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.fold-chevron {
+  flex: none;
+  display: inline-flex;
+  margin-top: 0.22em;
+  color: var(--muted);
+  transition: transform var(--dur) var(--ease);
+}
+.fold-toggle:hover .fold-chevron {
+  color: var(--accent-2);
+}
+.fold-toggle[aria-expanded='true'] .fold-chevron {
+  transform: rotate(90deg);
+}
+.fold-summary {
+  margin-top: 2px;
+  max-width: 72ch;
+}
+.fold-body {
+  min-width: 0;
+}
+.event-theme-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* Home: Forge calendar event strip */
+.seasonal-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px var(--pad);
+  border-color: var(--accent-line);
+  background:
+    radial-gradient(420px 160px at 0% 50%, var(--accent-soft), transparent 70%),
+    var(--panel);
+}
+.seasonal-swatch {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}
+.seasonal-swatch span {
+  display: block;
+  width: 12px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.seasonal-main {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.seasonal-main h2 {
+  margin: 2px 0 4px;
+  font-size: 1.08rem;
+}
+.seasonal-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+.seasonal-meta .pill {
+  white-space: nowrap;
+}
+@media (max-width: 680px) {
+  .seasonal-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-group-chevron,
+  .fold-chevron {
+    transition: none;
+  }
+}
+[data-reduce-motion='true'] .nav-group-chevron,
+[data-reduce-motion='true'] .fold-chevron {
+  transition: none;
 }

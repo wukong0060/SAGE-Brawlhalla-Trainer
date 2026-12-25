@@ -6,7 +6,7 @@
 
 SAGE FORGE helps players plan practice, log ranked matches, review recordings, follow their progress, and turn observations into next steps. The current release runs locally, needs no SAGE FORGE account, and has no analytics or cloud synchronization.
 
-> **Current release:** `3.0.0-remake.19`. **Future direction:** a companion that can launch the **official Brawlhalla client** for Training Mode, with optional evidence-based coaching and professional gameplay study. These future capabilities are **not shipped**.
+> **Current release:** `3.0.0-remake.20`. **Future direction:** a companion that can launch the **official Brawlhalla client** for Training Mode, with optional evidence-based coaching and professional gameplay study. These future capabilities are **not shipped**.
 
 ## Quick start
 
@@ -107,7 +107,7 @@ Bundled legend portraits, weapon icons and rank banners are Brawlhalla game artw
 
 ## Quality and verification
 
-The documented `3.0.0-remake.19` baseline is **510 Vitest tests in 34 files** (including an asset guard that checks every bundled legend portrait and roster weapon icon is a real PNG with provenance), TypeScript checks for core and web, and a production Vite build. GitHub Actions also runs `cargo check` for the desktop shell. The first documented green CI run was **24 December 2026** (`51596359394`). These figures describe the release ledger in [`docs/roadmap.md`](docs/roadmap.md), not a new verification run.
+The documented `3.0.0-remake.20` baseline is **518 Vitest tests in 35 files** (including an asset guard that checks every bundled legend portrait and roster weapon icon is a real PNG with provenance), TypeScript checks for core and web, and a production Vite build. GitHub Actions also runs `cargo check` for the desktop shell. The first documented green CI run was **24 December 2026** (`51596359394`). These figures describe the release ledger in [`docs/roadmap.md`](docs/roadmap.md), not a new verification run.
 
 ```bash
 npm run check
@@ -142,11 +142,11 @@ Generated references: [`docs/file-types.md`](docs/file-types.md), [`docs/file-si
 
 ## Themes and accessibility
 
-Five themes ship: **Midnight**, **Noir**, **Arena**, **Blueprint paper**, and **Contrast**. Settings also provide font sizing, reduced motion, larger targets, plain-language mode, remappable shortcuts and an optional timer chime. Theme tokens live in `apps/web/src/styles/tokens.css`.
+Five themes ship: **Midnight**, **Noir**, **Arena**, **Blueprint paper**, and **Contrast**. Settings also provide font sizing, reduced motion, larger targets, plain-language mode, remappable shortcuts, an optional timer chime and calendar event themes (on by default: seasonal and holiday windows tint the dark themes’ accents, while Paper and Contrast keep their palette). Theme tokens live in `apps/web/src/styles/tokens.css`.
 
 ## Versioning and contributing
 
-Workspace, application, content and Tauri versions are aligned at `3.0.0-remake.19`. The state schema and export formats have separate version numbers and change only with tested migrations or format updates.
+Workspace, application, content and Tauri versions are aligned at `3.0.0-remake.20`. The state schema and export formats have separate version numbers and change only with tested migrations or format updates.
 
 Before contributing, read [`AGENTS.md`](AGENTS.md), preserve provenance and privacy boundaries, and run `npm run check`. New official-client integration work must be documented in superseding ADRs **before** old restrictions are described as removed.
 

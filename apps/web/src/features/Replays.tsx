@@ -34,7 +34,7 @@ import {
 import { viewerSupportForName } from '@sage-forge/content';
 import { useForge } from '../state/store';
 import type { Go } from '../types';
-import { Banner, Button, Card, EmptyState, Field, Pill } from '../shared/ui';
+import { Banner, Button, Card, EmptyState, Field, FoldCard, Pill } from '../shared/ui';
 import { shortDateTime } from '../shared/format';
 
 /** How many recent frame intervals are kept to estimate the file's frame duration. */
@@ -840,7 +840,7 @@ export function Replays({ go }: { go: Go }) {
         )}
       </Card>
 
-      <Card className="span-12" eyebrow="Tips" title="Getting the most out of the viewer">
+      <FoldCard className="span-12" eyebrow="Tips" title="Getting the most out of the viewer" summary="Step and loop, slow down or speed up, and where markers live.">
         <ul className="replay-scope-list replay-tips">
           <li>
             <strong>Pause first, then step.</strong> Frame stepping uses the file’s real frame interval when your browser reports it, otherwise 1/60 s — the
@@ -868,7 +868,7 @@ export function Replays({ go }: { go: Go }) {
             Replay viewer in Help
           </Button>
         </div>
-      </Card>
+      </FoldCard>
     </div>
   );
 }
